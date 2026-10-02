@@ -70,3 +70,28 @@ Tailwind CSS v4 with CSS variables in **oklch** color space; light (`:root`) and
 - Buttons get `cursor: pointer` via the base layer in `globals.css`.
 - Dark variant: `@custom-variant dark (&:is(.dark *))` — use `dark:` Tailwind variants.
 - Accessibility: Radix primitives provide keyboard/focus semantics for free — do not break them with custom handlers.
+
+## 6. Component Inventory & Usage Rules (ADR-0005)
+
+`components/ui/` now holds the full pinned-preset set (52 components). Category map:
+
+| Category | Components |
+|---|---|
+| Surface | card, separator, skeleton, aspect-ratio, resizable |
+| Charts | **chart** (Recharts wrapper — Area, Bar, Line, Pie, Radial, Scatter via composition) |
+| Tables | table (primitives) + `@tanstack/react-table` (headless logic — build wrappers per feature; no registry `data-table` exists) |
+| Modals / overlays | dialog, alert-dialog, sheet, drawer, command, popover, tooltip, hover-card, dropdown-menu, context-menu, menubar, navigation-menu |
+| Forms | input, input-group, input-otp, textarea, select, native checkbox/switch/slider/radio-group, calendar (react-day-picker), combobox, **field + item** (this preset's form layout system — replaces the classic `form` component, which is NOT in this registry) |
+| Feedback | alert, badge, spinner, progress, sonner (toast), empty, avatar, kbd |
+| Navigation | tabs, accordion, collapsible, pagination, breadcrumb, sidebar, carousel |
+| Misc | toggle, toggle-group, button |
+
+**Rules:**
+
+- **Charts** — always use `components/ui/chart.tsx` (`ChartContainer`, `ChartTooltipContent`, `ChartLegendContent`); it wires the `--chart-1..5` theme tokens automatically. Never import `recharts` directly in app code. Recharts is SVG-based and composable; if a future feature needs 10k+ data points, re-evaluate (canvas-based alternative) via a new ADR.
+- **Tables** — `table.tsx` for static/presentational tables; for sorting/filtering/pagination compose with `@tanstack/react-table` in a feature-level wrapper, not in `components/ui/`.
+- **Toast** — use `sonner` (`toast()` from `sonner`, `<Toaster />` already mounted in the root layout). Do NOT add the legacy `toast`/`use-toast` pattern.
+- **Icons** — Phosphor only (`@phosphor-icons/react`): import per-icon (e.g. `import { MagnifyingGlassIcon } from "@phosphor-icons/react/dist/ssr"` for server components) to keep bundles small. Do not add another icon library.
+- **Tooltips** — `TooltipProvider` is mounted once in the root layout; use `Tooltip`/`TooltipTrigger`/`TooltipContent` directly.
+- **Scrollbars** — apply the `scrollbar-thin` utility class to scrollable containers (`ScrollArea` remains the preferred component for app-level panels; the utility covers native-scroll cases like page bodies and code blocks). `scrollbar-gutter: stable` is applied globally to prevent layout shift.
+- **Client/server** — most of these components are client components; keep them in client subtrees (interactive leaves), per ARCHITECTURE.md §4.

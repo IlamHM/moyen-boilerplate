@@ -3,6 +3,28 @@
 > Append-only. Newest entry at the top. Never rewrite history; add a corrective entry instead.
 > Entry IDs are sequential (CHG-0001, CHG-0002, ...). Read the latest ID before assigning the next.
 
+## [CHG-0003] UI Foundation: full shadcn component set + Recharts + TanStack Table + sonner
+- **Date:** 2026-03-10 07:10 (UTC+7)
+- **Type:** feature
+- **Scope/Context:** A / UI components
+- **Task Ref:** TASK-0003
+- **Why:** The boilerplate needs a complete reusable UI foundation (cards, charts, tables, modals, forms, icons, extra styles) before feature development starts. User approved the full set (±45+ components) referencing the my-erp component folder as scope guide.
+- **What Changed:**
+  - `components/ui/*` — CREATE × 52 via `shadcn add` from pinned preset `b27Gdmim` (card verified first; then accordion, alert, alert-dialog, aspect-ratio, avatar, badge, breadcrumb, calendar, carousel, chart, checkbox, collapsible, combobox, command, context-menu, dialog, drawer, dropdown-menu, empty, field, hover-card, input, input-group, input-otp, item, kbd, label, menubar, navigation-menu, pagination, popover, progress, radio-group, resizable, scroll-area, select, separator, sheet, sidebar, skeleton, slider, sonner, spinner, switch, table, tabs, textarea, toggle, toggle-group, tooltip; `button` skipped — already present/identical)
+  - `hooks/use-mobile.ts` — CREATE (sidebar dependency)
+  - `package.json` — dependencies added by CLI: `@base-ui/react`, `cmdk`, `date-fns`, `embla-carousel-react`, `input-otp`, `react-day-picker`, `react-resizable-panels`, `recharts@^3.8.0`, `sonner@^2.0.8`, `vaul`; manual: `@tanstack/react-table`
+  - `pnpm-lock.yaml` — DELETE (ADR-0006: npm is the single package manager)
+  - `app/globals.css` — EDIT: `scrollbar-gutter: stable` on html; new `scrollbar-thin` utility (WebKit + Firefox, theme-aware)
+  - `app/layout.tsx` — EDIT: mount `TooltipProvider` (delayDuration 200) + sonner `Toaster` inside ThemeProvider
+  - `docs/PROJECT_STATE.md`, `docs/DESIGN.md`, `docs/ARCHITECTURE.md` — EDIT (stack table, ADR-0005/0006, KI-1 update, task board/journal, drift log, lockfile note, UI conventions)
+- **DB / Infra Impact:** none
+- **Breaking?:** no
+- **Verification:** RUN: `npm run typecheck` PASS; `npm run build` PASS (compiled 14.9s, 4/4 static pages). Registry gap discovered: `data-table` and `form` NOT in radix-rhea registry (CLI error) — handled via TanStack + `field`/`item`.
+- **Rollback Plan:** `git revert` TASK-0003 commit on `dev`; restore `pnpm-lock.yaml` from history if needed
+- **Follow-ups:** kitchen-sink demo page; test runner (KI-2); manual `data-table` wrapper using TanStack when first needed
+- **Assumptions Made:** user's "full set" choice includes form components; Phosphor remains the icon library (no new icon dep needed)
+- **Confidence:** High
+
 ## [CHG-0002] Split AGENT_MASTER_SKILL.md into docs/ structure
 - **Date:** 2026-03-10 05:30 (UTC+7)
 - **Type:** docs
