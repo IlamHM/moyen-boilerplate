@@ -1,8 +1,8 @@
 # PROJECT_STATE.md
 
-**Last Updated:** 2026-03-10 05:30 (UTC+7) by AI (Claude)
+**Last Updated:** 2026-03-10 07:10 (UTC+7) by AI (Claude)
 **Active Context:** A (Next.js) — evidence: `next@16.3.6` in `package.json`, `app/` dir present, `components.json` present
-**Current Branch:** dev
+**Current Branch:** feat/ui-foundation (to merge into `dev`)
 
 ## 1. Project Summary
 
@@ -22,6 +22,9 @@ project starts with identical tooling, conventions, and documentation structure.
 | Icons      | Phosphor Icons         | ^2.1.10  | `package.json`                      |
 | Theming    | next-themes            | ^0.4.6   | `package.json`                      |
 | Class util | cn                     | ^0.4.0   | `package.json` + `lib/utils.ts`     |
+| Charts     | Recharts (via shadcn `chart`) | ^3.8.0 | `package.json` + `components/ui/chart.tsx` |
+| Tables     | @tanstack/react-table (headless) | ^8 | `package.json` |
+| Toast      | sonner (via shadcn `sonner`)  | ^2.0.8 | `package.json` + `components/ui/sonner.tsx` |
 | Lint       | ESLint (eslint-config-next) | ^9 | `package.json` + `eslint.config.mjs`|
 | Format     | Prettier (+tailwind plugin) | ^3.9.9 | `package.json`                  |
 | DB         | — NOT INSTALLED        | —        | see `docs/SCHEMA_DATABASE.md`       |
@@ -32,13 +35,14 @@ project starts with identical tooling, conventions, and documentation structure.
 
 - **Folder conventions** (repo root = app root; alias `@/*` → repo root):
   - `app/` — routes, layouts (App Router), `globals.css`
-  - `components/` — app components; `components/ui/` — shadcn preset components
-  - `hooks/`, `lib/` — shared utilities (`lib/utils.ts` re-exports `cn`)
+  - `components/` — app components; `components/ui/` — shadcn preset components (52 components, see §6 ADR-0005)
+  - `hooks/`, `lib/` — shared utilities (`lib/utils.ts` re-exports `cn`); `hooks/use-mobile.ts` (from sidebar preset)
   - `public/` — static assets
   - `docs/` — all documentation (see `docs/guides/HOW_TO_WRITE_DOCS.md`)
 - **Data flow:** none yet (no DB / API layer). UI-only.
 - **Auth model:** none installed.
 - **Key external services:** none.
+- **Root layout providers:** `ThemeProvider` (next-themes) → `TooltipProvider` (delay 200ms) → children; `Toaster` (sonner) mounted inside `ThemeProvider`.
 - **Fonts:** Instrument Sans (`--font-sans`), Geist Mono (`--font-mono`) via `next/font/google`.
 - **Theming:** `next-themes` class strategy, `defaultTheme="system"`, dark-mode hotkey `d`
   (implemented in `components/theme-provider.tsx`).
@@ -60,24 +64,27 @@ No database yet. When one is added, document tables/relations here and in
 | ADR-0002 | App lives at repo root (not `next-app/` subfolder)           | 2026-03-10 | Single source of truth for tooling; one `.gitignore`; simpler CI | Accepted |
 | ADR-0003 | All docs centralized in `docs/`; `AGENT_MASTER_SKILL.md` is a thin entry point pointing there | 2026-03-10 | One documentation home; entry point stays small and stable | Accepted |
 | ADR-0004 | Branch model: `main` (stable) + `dev` (integration); feature/fix/release/docs branches off `dev` | 2026-03-10 | Standard git-flow-lite, local-only until a remote is added | Accepted |
+| ADR-0005 | UI foundation: full shadcn radix-rhea component set (52 files); charts = Recharts via `chart`; interactive tables = `@tanstack/react-table` (headless, `data-table` not in this registry); toast = sonner | 2026-03-10 | Recharts is composable, themeable via CSS vars, the shadcn-blessed path; TanStack Table is headless so presentational cost stays zero; sonner replaces legacy `toast`/`use-toast` | Accepted |
+| ADR-0006 | npm is the single package manager; `pnpm-lock.yaml` deleted | 2026-03-10 | Two coexisting lockfiles cause phantom "missing dependency" bugs; npm was the last used and lockfile is committed | Accepted |
 
 ## 7. Known Issues / Tech Debt
 
 | ID  | Description                                                          | Severity | Workaround | Owner |
 |-----|----------------------------------------------------------------------|----------|------------|-------|
-| KI-1| Many shadcn preset components not yet added (only `button` exists)   | Medium   | Add per `docs/guides/HOW_TO_ADD_FEATURES.md` | — |
+| KI-1| shadcn preset component set incomplete vs. my-erp reference: `form`, `data-table` NOT in radix-rhea registry (form handling via `field`/`item` instead); my-erp customs (`attachment`, `bubble`, `message`, `questionnaire`, `use-toast`) absent — build manually per feature when needed | Medium | Add per `docs/guides/HOW_TO_ADD_FEATURES.md` | — |
 | KI-2| No test runner installed                                             | Medium   | See `docs/guides/HOW_TO_ADD_TESTS.md` | — |
 | KI-3| No remote repository configured (all commits local-only)             | Low      | Add remote when ready | — |
 | KI-4| No `.env.example` file yet (no env vars defined)                     | Low      | Create when first env var is needed | — |
 
 ## 8. Task Board
 
-- [ ] TODO: Add remaining preset components (see `docs/PRD.md` backlog)
+- [ ] TODO: Build page/component demos for the UI foundation (kitchen-sink showcase)
 - [ ] TODO: Set up test runner (Vitest + Playwright) — see guides
 - [ ] TODO: Add DB layer when a project requires it (Prisma default)
 - [ ] TODO: Configure remote repository
 - [x] DONE: TASK-0001 — Reorganize repo root (was `next-app/`) and consolidate `.gitignore`
 - [x] DONE: TASK-0002 — Split `AGENT_MASTER_SKILL.md` into `docs/` structure
+- [x] DONE: TASK-0003 — UI Foundation: 52 shadcn components + Recharts + TanStack Table + sonner + scrollbar styles (ADR-0005/0006)
 
 ## 9. Active Task Journal
 
@@ -98,6 +105,24 @@ No database yet. When one is added, document tables/relations here and in
 - **Resume instruction:** n/a (DONE)
 - **Last checkpoint:** 2026-03-10 05:30 (UTC+7)
 
+### ACTIVE TASK: TASK-0003 — UI Foundation (reusable component set)
+- **Status:** DONE
+- **Goal:** Full set of reusable UI components (cards, charts, tables, modals, icons, extra styles) from the pinned preset.
+- **Plan (ordered, idempotent steps):**
+  1. [x] Verify preset with one component (`shadcn add card`) — inspect output matches radix-rhea style
+  2. [x] Batch add 50 components (full set incl. forms: calendar, combobox, field, input-group, ...) — 51 files created + `hooks/use-mobile.ts`
+  3. [x] `npm install @tanstack/react-table` (`data-table` not in registry — installed headless lib instead)
+  4. [x] Delete `pnpm-lock.yaml` (ADR-0006: npm single package manager)
+  5. [x] `globals.css`: add `scrollbar-gutter: stable` + `scrollbar-thin` utility (webkit + firefox, dark-aware)
+  6. [x] `app/layout.tsx`: add `TooltipProvider` (delay 200ms) + sonner `Toaster`
+  7. [x] Verify: `npm run typecheck` PASS + `npm run build` PASS (Next 16.3.6 Turbopack, 14.9s compile)
+  8. [x] Update docs (this file, CHANGELOG CHG-0003, DESIGN, ARCHITECTURE)
+- **Files touched so far:** `components/ui/*` (52 files), `hooks/use-mobile.ts`, `package.json`, `package-lock.json`, `pnpm-lock.yaml` (deleted), `app/globals.css`, `app/layout.tsx`, `docs/*`
+- **Files NOT yet touched but required:** none
+- **Partial-state warnings:** none
+- **Resume instruction:** n/a (DONE)
+- **Last checkpoint:** 2026-03-10 07:10 (UTC+7)
+
 ## 10. Drift Log
 
 | Date       | Drift | Resolution |
@@ -105,6 +130,5 @@ No database yet. When one is added, document tables/relations here and in
 | 2026-03-10 | Root `.gitignore` previously contained a dead `drizzle` rule; repo never had drizzle | Removed in CHG-0001 |
 | 2026-03-10 | `PROJECT_STATE.md` / `CHANGELOG_AI.md` did not exist at repo root during initial commits despite protocol requiring them (protocol itself lived only in AGENT_MASTER_SKILL.md) | Resolved by CHG-0002: files created in `docs/` (ADR-0003); retroactive CHG-0001 logged |
 | 2026-03-10 | `next-env.d.ts` is git-ignored while Next 16 regenerates it — expected, keep ignoring | Accepted as intended |
+| 2026-03-10 | `data-table` and `form` items do NOT exist in the radix-rhea pinned registry (CLI error "not found") | Recorded in ADR-0005 + KI-1; TanStack Table installed manually; form handling via `field`/`item` |
 
-|------|-------|----------|---------|
-| —    | —     | —        | None defined yet. Keep `.env.example` updated when adding. |

@@ -23,13 +23,13 @@ This repo currently declares **Context A** (UI-only; no DB/auth yet).
 ```
 / (repo root = app root; import alias @/* → repo root)
 ├── app/
-│   ├── layout.tsx        # root layout: fonts (Instrument Sans, Geist Mono), ThemeProvider
+│   ├── layout.tsx        # root layout: fonts, ThemeProvider, TooltipProvider, Toaster (sonner)
 │   ├── page.tsx          # starter page (demonstrates Button + dark-mode hint)
-│   └── globals.css       # Tailwind v4 + shadcn theme tokens (oklch, light/dark)
+│   └── globals.css       # Tailwind v4 + shadcn theme tokens (oklch) + scrollbar-thin utility
 ├── components/
-│   ├── ui/               # shadcn preset components (only button/ exists so far)
+│   ├── ui/               # shadcn preset components (52 components, ADR-0005)
 │   └── theme-provider.tsx  # next-themes wrapper + dark-mode hotkey "d"
-├── hooks/                # (empty; create per-feature hooks here)
+├── hooks/                # use-mobile.ts (sidebar); create per-feature hooks here
 ├── lib/
 │   └── utils.ts          # re-exports cn
 ├── public/               # static assets
@@ -37,7 +37,7 @@ This repo currently declares **Context A** (UI-only; no DB/auth yet).
 ├── .clinerules/          # Cline extension rules
 ├── AGENT_MASTER_SKILL.md # thin entry point → docs/
 ├── components.json       # shadcn config (committed; MUST NOT be git-ignored)
-├── eslint.config.mjs / tsconfig.json / package.json / pnpm-lock.yaml
+├── eslint.config.mjs / tsconfig.json / package.json / package-lock.json
 └── .gitignore
 ```
 
@@ -75,4 +75,4 @@ This repo currently declares **Context A** (UI-only; no DB/auth yet).
 - **TypeScript:** `strict: true`, `noEmit: true`, `moduleResolution: "bundler"`.
 - **Fonts:** loaded via `next/font/google` — Instrument Sans (`--font-sans`) and Geist Mono (`--font-mono`).
 - **Theme:** `next-themes` with `attribute="class"`, `defaultTheme="system"`, `enableSystem`; dark-mode toggle hotkey `d` (guards against typing in inputs).
-- **Package manager:** both `package-lock.json` and `pnpm-lock.yaml` exist; `npm ci` was last used to install. Pick ONE and delete the other lockfile when the next dependency change happens (flagged in PROJECT_STATE Known Issues).
+- **Package manager:** npm (ADR-0006). `package-lock.json` committed; `pnpm-lock.yaml` deleted in CHG-0003 — do NOT reintroduce another lockfile.
