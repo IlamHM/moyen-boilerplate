@@ -3,6 +3,24 @@
 > Append-only. Newest entry at the top. Never rewrite history; add a corrective entry instead.
 > Entry IDs are sequential (CHG-0001, CHG-0002, ...). Read the latest ID before assigning the next.
 
+## [CHG-0004] Add Git & Commit Protocol to RULES.md (PR-only merges into main)
+- **Date:** 2026-03-10 07:40 (UTC+7)
+- **Type:** docs
+- **Scope/Context:** A / behavioral rules (RULES.md)
+- **Task Ref:** user request (T1)
+- **Why:** Commit and branching rules existed only implicitly (ADR-0004 + past practice); future AI sessions had no canonical convention. User additionally mandated: no merge into `main` without going through a PR.
+- **What Changed:**
+  - `docs/RULES.md` — CREATE new §8 Git & Commit Protocol (R7.1–R7.14: branch rules incl. R7.1 PR-only into `main`; commit format Conventional Commits + TASK/CHG refs; verified-unit commits; docs-ride-along; merge rules). Renumbered §8→9 (Code Output), §9→10 (Communication), §10→11 (Pre-Send Checklist); added git checklist item; fixed layout drift (§6.5 Task Journal Rules and R1.6–R1.8 were misplaced at file end — moved to correct sections)
+  - `docs/PROJECT_STATE.md` — EDIT: ADR-0007 added; Last Updated; Drift Log row for the RULES.md layout drift
+  - `docs/guides/HOW_TO_WRITE_DOCS.md` — EDIT: stale cross-ref RULES.md §9 → §10 (language rule)
+- **DB / Infra Impact:** none
+- **Breaking?:** no (docs only)
+- **Verification:** RUN: section map check via `findstr /n "^## " docs\RULES.md` — §1..§11 sequential, no duplicates. Cross-ref search confirmed only §9→§10 needed updating (other refs: §3, §6.x, §7 unaffected). NOT RUN: typecheck/build (no code touched).
+- **Rollback Plan:** `git revert` this commit on `dev`
+- **Follow-ups:** when remote is configured (KI-3), enforce R7.1 with branch protection on the host + define remote PR/review workflow
+- **Assumptions Made:** local-only repo means a "PR" for `main` is satisfied by a local PR-equivalent with recorded user approval (documented in R7.5); single-PR-per-release to main not mandated (R7.5 ties it to milestones via HOW_TO_DEPLOY)
+- **Confidence:** High
+
 ## [CHG-0003] UI Foundation: full shadcn component set + Recharts + TanStack Table + sonner
 - **Date:** 2026-03-10 07:10 (UTC+7)
 - **Type:** feature

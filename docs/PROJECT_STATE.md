@@ -1,6 +1,6 @@
 # PROJECT_STATE.md
 
-**Last Updated:** 2026-03-10 07:10 (UTC+7) by AI (Claude)
+**Last Updated:** 2026-03-10 07:40 (UTC+7) by AI (Claude)
 **Active Context:** A (Next.js) — evidence: `next@16.3.6` in `package.json`, `app/` dir present, `components.json` present
 **Current Branch:** feat/ui-foundation (to merge into `dev`)
 
@@ -66,6 +66,7 @@ No database yet. When one is added, document tables/relations here and in
 | ADR-0004 | Branch model: `main` (stable) + `dev` (integration); feature/fix/release/docs branches off `dev` | 2026-03-10 | Standard git-flow-lite, local-only until a remote is added | Accepted |
 | ADR-0005 | UI foundation: full shadcn radix-rhea component set (52 files); charts = Recharts via `chart`; interactive tables = `@tanstack/react-table` (headless, `data-table` not in this registry); toast = sonner | 2026-03-10 | Recharts is composable, themeable via CSS vars, the shadcn-blessed path; TanStack Table is headless so presentational cost stays zero; sonner replaces legacy `toast`/`use-toast` | Accepted |
 | ADR-0006 | npm is the single package manager; `pnpm-lock.yaml` deleted | 2026-03-10 | Two coexisting lockfiles cause phantom "missing dependency" bugs; npm was the last used and lockfile is committed | Accepted |
+| ADR-0007 | `main` is protected: changes merge into `main` only via PR (locally: PR-equivalent with recorded user approval) | 2026-03-10 | User mandate; keeps `main` always reviewable/stable; operational rules in RULES.md §8 (R7.1, R7.5) | Accepted |
 
 ## 7. Known Issues / Tech Debt
 
@@ -131,4 +132,5 @@ No database yet. When one is added, document tables/relations here and in
 | 2026-03-10 | `PROJECT_STATE.md` / `CHANGELOG_AI.md` did not exist at repo root during initial commits despite protocol requiring them (protocol itself lived only in AGENT_MASTER_SKILL.md) | Resolved by CHG-0002: files created in `docs/` (ADR-0003); retroactive CHG-0001 logged |
 | 2026-03-10 | `next-env.d.ts` is git-ignored while Next 16 regenerates it — expected, keep ignoring | Accepted as intended |
 | 2026-03-10 | `data-table` and `form` items do NOT exist in the radix-rhea pinned registry (CLI error "not found") | Recorded in ADR-0005 + KI-1; TanStack Table installed manually; form handling via `field`/`item` |
+| 2026-03-10 | RULES.md had layout drift from CHG-0002: §6.5 Task Journal Rules and R1.6–R1.8 were appended at file end instead of their proper sections | Fixed in CHG-0004 (moved to correct locations during §8 insertion) |
 
