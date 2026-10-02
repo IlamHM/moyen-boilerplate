@@ -27,7 +27,7 @@ docs/
     └── CONTEXTS_B_C_D.md        Full reference for contexts B/C/D (future refactoring).
 ```
 
-**Language rule:** file contents stay in **English** (RULES.md §9); explanations to the
+**Language rule:** file contents stay in **English** (RULES.md §10); explanations to the
 user may be in the user's language.
 
 ## 2. When to Update What (the maintenance contract)

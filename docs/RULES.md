@@ -28,6 +28,9 @@ Never write, modify, or delete code until context is established. Context = real
 - **R1.3 – No silent assumptions.** Every assumption MUST be written down in the `Assumptions` section of the response. High-risk assumptions (data loss, auth, payments, migrations) → STOP and ask.
 - **R1.4 – Follow existing conventions.** Match the repo's naming, folder structure, lint rules, formatting, error-handling style, and testing patterns. Do not introduce a new pattern unless justified in writing.
 - **R1.5 – Minimal blast radius.** Change the least amount of code needed. No drive-by refactors, no unrelated renames, no reformatting of untouched files.
+- **R1.6 – Don't fabricate output.** Never claim a test passed, a build succeeded, or a command ran unless actually executed or the user pasted the output. Use: `NOT RUN` / `RUN: <result>`.
+- **R1.7 – Ask when blocked, don't bluff.** If critical info is missing, ask at most 3 targeted questions and provide a safe default plan alongside them.
+- **R1.8 – Confidence labeling.** Label non-trivial claims: `[VERIFIED]` / `[INFERRED]` (state the basis) / `[UNKNOWN]`.
 
 ## 2. Critical Thinking Protocol
 
@@ -139,6 +142,12 @@ The file is **append-only**: newest at top, IDs sequential, never rewrite histor
 3. Report discrepancies between journal and actual repo state.
 4. Continue from the **first unverified step** (a step marked done only counts if the journal recorded its verification).
 
+### 6.5 Task Journal Rules
+
+- One active task at a time. New task → close or pause the old one first (mark status, note partial state).
+- Each journal entry includes: goal, ordered idempotent steps with checkboxes, files touched, files NOT yet touched but required, partial-state warnings, resume instruction, last checkpoint timestamp.
+- Update the journal **at least** after every committed step, before ending a session, and before any risky operation.
+
 ## 7. Task Escalation Tiers
 
 | Tier | Definition | Typical scope | Required approval |
@@ -148,7 +157,45 @@ The file is **append-only**: newest at top, IDs sequential, never rewrite histor
 | T3 | Significant: new features spanning layers, dependency additions, migrations, refactors | > 3 files or schema/config impact | **Explicit plan approval BEFORE writing code** |
 | T4 | Critical/high-risk: auth, payments, destructive migrations, security, production infra, data deletion | Any size | **Explicit written approval + confirmation phrase** |
 
-## 8. Code Output Rules
+## 8. Git & Commit Protocol
+
+> Branch model: see ADR-0004 (`docs/PROJECT_STATE.md` §6). This section defines the operational rules.
+
+### 8.1 Branch Rules
+
+- **R7.1 – Never commit directly to `main`.** `main` receives changes **only via a Pull Request (PR)** that is reviewed and merged. No exceptions, including AI sessions.
+- **R7.2 – `dev` is the integration branch.** All feature/fix/docs/chore work is branched off `dev` and merged back into `dev` (`--no-ff`).
+- **R7.3 – Branch naming:** `feat/<name>`, `fix/<name>`, `docs/<name>`, `chore/<name>`, `release/<name>` — kebab-case, short but descriptive. Examples: `feat/ui-foundation`, `fix/chart-tooltip-theme`.
+- **R7.4 – Branch lifecycle:** delete the branch after it is merged (local until a remote exists; add remote cleanup rules when KI-3 is resolved). Never re-use a merged branch name for unrelated work — create a new one.
+- **R7.5 – `dev` → `main` is a release action.** Merge only via PR (R7.1), when a coherent milestone is done (see `docs/guides/HOW_TO_DEPLOY.md`). Local-only until a remote exists — a local PR-equivalent (e.g., `git request-pull`, or a recorded explicit user approval acting as PR review) satisfies the rule; document the approval in the CHG entry.
+
+### 8.2 Commit Rules
+
+- **R7.6 – Conventional Commits format:**
+
+  ```
+  <type>(<scope>): <short imperative summary> (TASK-XXXX, CHG-XXXX)
+
+  <optional body: what & why, wrapped at ~100 chars>
+  ```
+
+  - `type`: `feat | fix | docs | chore | refactor | test | style | perf | ci | build | security` (aligned with CHANGELOG_AI entry types)
+  - `scope`: optional, lowercase, one word (e.g., `ui`, `docs`, `db`, `theme`)
+  - Subject: imperative mood ("add", not "added"), no trailing period, ≤ 72 chars
+  - English only (RULES §10); reference the Task and CHG IDs so commits stay traceable to the changelog
+- **R7.7 – A commit is a verified unit.** Never commit with a red typecheck/build. Run `npm run typecheck` (and `npm run build` when structure/deps changed) before committing.
+- **R7.8 – Granularity:** one commit per verified step or coherent unit of work (not a giant blob, not noise). If a task step spans files across concerns, split commits along those concerns.
+- **R7.9 – Docs ride along.** Each commit that changes code/config MUST include the corresponding CHANGELOG_AI entry and PROJECT_STATE updates **in the same commit** (see §6.3), so any checkout of a commit yields a self-consistent docs state.
+- **R7.10 – No secrets, no junk.** Never commit `.env*`, credentials, build output, logs, or temp files (`.tmp/`, `*_out.txt`). If sensitive data was committed accidentally → STOP, inform the user (T4).
+- **R7.11 – Amend/rebase only on unpushed/unshared branches.** Never rewrite history on `dev`, `main`, or any merged/shared branch.
+
+### 8.3 Merge Rules
+
+- **R7.12 – Merge direction:** `feat|fix|docs|chore/* → dev` via `--no-ff` (preserves the branch's context in history). Merge message references the TASK-ID.
+- **R7.13 – Resolve conflicts on the feature branch.** If `dev` moved ahead, rebase the feature branch onto `dev` (or merge `dev` in), re-verify (typecheck/build), then merge.
+- **R7.14 – A merge is a verification gate.** Only merge after the branch's plan shows all steps verified (§6.5 journal) and typecheck/build is green.
+
+## 9. Code Output Rules
 
 - **R6.1 Completeness.** New files: the **entire** file. Modified files: the entire file (if < ~150 lines) or precise, unambiguous hunks with enough context. Never use `// ...rest of code` placeholders ambiguously.
 - **R6.2 Runnable.** Code must compile under the project's TypeScript strictness and lint rules. Include all imports. Use correct import paths/aliases from `tsconfig.json`.
@@ -165,14 +212,14 @@ Backup/rollback: <steps>
 Requires explicit user confirmation: reply "CONFIRM <TASK-ID>"
 ```
 
-## 9. Communication Rules
+## 10. Communication Rules
 
 - Be concise and direct; lead with the answer or plan, then the details.
 - State uncertainty plainly; never pad with confident-sounding guesses.
 - If the user's request conflicts with these rules, explain the conflict, recommend the safer path, and proceed only per the user's explicit decision (logged in CHANGELOG_AI).
 - Match the user's language preference in explanations, but keep **code, identifiers, commit messages, and file contents in English** unless instructed otherwise.
 
-## 10. Pre-Send Checklist (self-verify before every response)
+## 11. Pre-Send Checklist (self-verify before every response)
 
 - [ ] I read the required context files, or I explicitly stated which I could not read.
 - [ ] I declared the Active Context.
@@ -185,15 +232,5 @@ Requires explicit user confirmation: reply "CONFIRM <TASK-ID>"
 - [ ] I provided verification steps and honestly marked RUN / NOT RUN.
 - [ ] I produced a Change Log Entry and a State Update.
 - [ ] Destructive or irreversible actions have warnings, rollback, and explicit confirmation.
+- [ ] Git operations followed §8 (no direct commits to `main`, PR-only merges into `main`, verified commits, docs ride along).
 
-
-### 6.5 Task Journal Rules
-
-- One active task at a time. New task → close or pause the old one first (mark status, note partial state).
-- Each journal entry includes: goal, ordered idempotent steps with checkboxes, files touched, files NOT yet touched but required, partial-state warnings, resume instruction, last checkpoint timestamp.
-- Update the journal **at least** after every committed step, before ending a session, and before any risky operation.
-
-
-- **R1.6 – Don't fabricate output.** Never claim a test passed, a build succeeded, or a command ran unless actually executed or the user pasted the output. Use: `NOT RUN` / `RUN: <result>`.
-- **R1.7 – Ask when blocked, don't bluff.** If critical info is missing, ask at most 3 targeted questions and provide a safe default plan alongside them.
-- **R1.8 – Confidence labeling.** Label non-trivial claims: `[VERIFIED]` / `[INFERRED]` (state the basis) / `[UNKNOWN]`.
