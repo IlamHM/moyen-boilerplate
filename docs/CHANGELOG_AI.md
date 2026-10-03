@@ -3,6 +3,24 @@
 > Append-only. Newest entry at the top. Never rewrite history; add a corrective entry instead.
 > Entry IDs are sequential (CHG-0001, CHG-0002, ...). Read the latest ID before assigning the next.
 
+## [CHG-0006] Post-merge housekeeping: delete merged branches, fix stale PROJECT_STATE, log merge-protocol drift
+- **Date:** 2026-10-03 09:18 (UTC+7)
+- **Type:** chore
+- **Scope/Context:** A / git hygiene + documentation
+- **Task Ref:** user request (audit of merge feat/pages-kitchen-sink → dev)
+- **Why:** Audit of the `feat/pages-kitchen-sink` → `dev` merge (2b6d072) found protocol gaps: R7.12 merge message lacked the TASK-ID reference, merged branches were never deleted (R7.4, pending follow-up from CHG-0005), and PROJECT_STATE.md was stale (Current Branch / Last Updated not updated post-merge).
+- **What Changed:**
+  - `feat/pages-kitchen-sink` (70b2315) and `feat/ui-foundation` (054ca51) — DELETED via `git branch -d` (both fully merged into `dev`; no commits lost)
+  - `docs/PROJECT_STATE.md` — EDIT: Current Branch → `dev` (+merge ref); Last Updated bumped; 3 new Drift Log rows (merge message missing TASK-ID; branches not deleted; docs-vs-git date mismatch 2026-03-10 vs 2026-10-03)
+  - This entry (CHG-0006) — corrective entry per the append-only rule; the merge commit message itself is NOT rewritten (R7.11 forbids history rewrite on `dev`)
+- **DB / Infra Impact:** none
+- **Breaking?:** no (docs + local branch deletion only)
+- **Verification:** RUN: `git branch` → only `dev`, `main` remain; `git branch -d` reported both branches as merged. Docs edits confirmed via diff. No code touched (no typecheck needed).
+- **Rollback Plan:** `git branch feat/pages-kitchen-sink 70b2315` and `git branch feat/ui-foundation 054ca51` restore the branches; revert the docs commit
+- **Follow-ups:** manual visual smoke-test of all kitchen-sink pages in dev server (carried over from CHG-0005, still pending); future merges must pass an explicit `-m "merge: <branch> into dev (TASK-XXXX)"` message
+- **Assumptions Made:** none — branch merge status verified with `git branch -d` (refuses unmerged branches) before deletion
+- **Confidence:** High
+
 ## [CHG-0005] Kitchen-sink pages + migrate icon library from Phosphor to Lucide
 - **Date:** 2026-03-10 08:30 (UTC+7)
 - **Type:** feature

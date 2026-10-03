@@ -1,8 +1,8 @@
 # PROJECT_STATE.md
 
-**Last Updated:** 2026-03-10 08:30 (UTC+7) by AI (Claude)
+**Last Updated:** 2026-10-03 09:18 (UTC+7) by AI (Claude)
 **Active Context:** A (Next.js) — evidence: `next@16.3.6` in `package.json`, `app/` dir present, `components.json` present
-**Current Branch:** feat/pages-kitchen-sink (to merge into `dev`)
+**Current Branch:** `dev` (merged `feat/pages-kitchen-sink` in 2b6d072; branch deleted per R7.4)
 
 ## 1. Project Summary
 
@@ -149,4 +149,7 @@ No database yet. When one is added, document tables/relations here and in
 | 2026-03-10 | `next-env.d.ts` is git-ignored while Next 16 regenerates it — expected, keep ignoring | Accepted as intended |
 | 2026-03-10 | `data-table` and `form` items do NOT exist in the radix-rhea pinned registry (CLI error "not found") | Recorded in ADR-0005 + KI-1; TanStack Table installed manually; form handling via `field`/`item` |
 | 2026-03-10 | RULES.md had layout drift from CHG-0002: §6.5 Task Journal Rules and R1.6–R1.8 were appended at file end instead of their proper sections | Fixed in CHG-0004 (moved to correct locations during §8 insertion) |
+| 2026-10-03 | Merge commit 2b6d072 used git's default message ("Merge branch 'feat/pages-kitchen-sink' into dev") without the required TASK-ID reference (R7.12) — unlike previous merges 1f34a98/8cd9cca | Cannot rewrite history on `dev` (R7.11); recorded here as corrective entry CHG-0006. Future merges must use `git merge --no-ff -m "merge: <branch> into dev (TASK-XXXX ...)"` |
+| 2026-10-03 | Merged branches not deleted after merge (R7.4): `feat/pages-kitchen-sink` (after 2b6d072) and `feat/ui-foundation` (after 1f34a98) both survived; also flagged as CHG-0005 follow-up but not executed | Fixed in CHG-0006: both branches deleted with `git branch -d` (fully merged, no commits lost) |
+| 2026-10-03 | All docs entries dated 2026-03-09/10 but actual git commit dates are 2026-10-03 (date confusion during earlier sessions). Changelog is append-only, so old entries stay as-is | Noted in CHG-0006; new entries use verified real dates (cross-checked with `git log`) |
 
