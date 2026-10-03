@@ -16,7 +16,7 @@ copy it, `npm install`, and start building features on day one.
 |---|---|
 | Framework | Next.js 16 (App Router) + React 19 + TypeScript (strict) |
 | Styling | Tailwind CSS v4 |
-| UI kit | shadcn (radix-rhea style, **pinned preset `b27Gdmim`**) + Phosphor icons |
+| UI kit | shadcn (radix-rhea style, **pinned preset `b27Gdmim`**) + Lucide icons |
 | Theming | next-themes (light/dark/system, hotkey `d`) |
 | Tooling | ESLint + Prettier |
 

@@ -3,6 +3,27 @@
 > Append-only. Newest entry at the top. Never rewrite history; add a corrective entry instead.
 > Entry IDs are sequential (CHG-0001, CHG-0002, ...). Read the latest ID before assigning the next.
 
+## [CHG-0005] Kitchen-sink pages + migrate icon library from Phosphor to Lucide
+- **Date:** 2026-03-10 08:30 (UTC+7)
+- **Type:** feature
+- **Scope/Context:** A / pages + UI components
+- **Task Ref:** TASK-0004
+- **Why:** The UI foundation needed a kitchen-sink showcase (follow-up from CHG-0003); Phosphor's main entry is client-only (`createContext`), which crashed Server Components — Lucide is RSC-safe and the shadcn default.
+- **What Changed:**
+  - `app/dashboard|login|settings|users/page.tsx` — CREATE kitchen-sink demo pages; `app/page.tsx` — EDIT (icon imports)
+  - `components/app-shell.tsx` — CREATE shared app shell (sidebar nav, user menu, theme toggle)
+  - Icon migration across 27 files: `@phosphor-icons/react` → `lucide-react` (Caret*→Chevron*, DotsThree→MoreHorizontal, MagnifyingGlass→Search, Gear→Settings, SidebarSimple→PanelLeft, Spinner→LoaderCircle, CheckCircle→CircleCheck, XCircle→CircleX, ShareFat→Share2, Trash→Trash2, MinusIcon→Minus); `app/settings/page.tsx` aliases `Calendar`→`CalendarIcon` (clash with `ui/calendar`)
+  - `package.json` — +`lucide-react@^1.50.0`; `@phosphor-icons/react` removed
+  - `components.json` — `iconLibrary`: `phosphor` → `lucide`
+  - `docs/DESIGN.md`, `docs/PROJECT_STATE.md` (ADR-0008, TASK-0004, tanstack version drift fix), `README.md` — icon references updated
+- **DB / Infra Impact:** none
+- **Breaking?:** no (internal icon component names only; no external API)
+- **Verification:** RUN: `npx tsc --noEmit` PASS; `npm run build` PASS (see TASK-0004 journal). Note: earlier `npm install` runs of lucide-react were interrupted mid-write, leaving a partial package on disk — resolved by a clean background reinstall before verifying.
+- **Rollback Plan:** `git revert` TASK-0004 commit(s); reinstall `@phosphor-icons/react@^2.1.10` and revert icon names if full revert is needed
+- **Follow-ups:** manual visual smoke-test of all pages in dev server; delete the merged feature branch per R7.4
+- **Assumptions Made:** user's "optimasi catatan penting" = applying the three follow-up notes from the migration summary (components.json iconLibrary, docs alignment, RSC simplification — `app/page.tsx` was already server-safe, no `"use client"` to remove)
+- **Confidence:** High
+
 ## [CHG-0004] Add Git & Commit Protocol to RULES.md (PR-only merges into main)
 - **Date:** 2026-03-10 07:40 (UTC+7)
 - **Type:** docs

@@ -3,7 +3,7 @@
 import * as React from "react"
 import { cn } from "cn"
 import { Menubar as MenubarPrimitive } from "radix-ui"
-import { CheckIcon, CaretRightIcon } from "@phosphor-icons/react"
+import { Check, ChevronRight } from "lucide-react"
 
 function Menubar({
   className,
@@ -129,7 +129,7 @@ function MenubarCheckboxItem({
     >
       <span className="pointer-events-none absolute left-1.5 flex size-4 items-center justify-center [&_svg:not([class*='size-'])]:size-4">
         <MenubarPrimitive.ItemIndicator>
-          <CheckIcon
+          <Check
           />
         </MenubarPrimitive.ItemIndicator>
       </span>
@@ -158,7 +158,7 @@ function MenubarRadioItem({
     >
       <span className="pointer-events-none absolute left-1.5 flex size-4 items-center justify-center [&_svg:not([class*='size-'])]:size-4">
         <MenubarPrimitive.ItemIndicator>
-          <CheckIcon
+          <Check
           />
         </MenubarPrimitive.ItemIndicator>
       </span>
@@ -241,7 +241,7 @@ function MenubarSubTrigger({
       {...props}
     >
       {children}
-      <CaretRightIcon className="ml-auto size-4" />
+      <ChevronRight className="ml-auto size-4" />
     </MenubarPrimitive.SubTrigger>
   )
 }

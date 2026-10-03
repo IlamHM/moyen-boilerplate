@@ -8,7 +8,7 @@ gets an identical design system.
 - **Preset ID:** `b27Gdmim`
 - **Base:** Radix primitives (headless, accessible)
 - **Style:** `radix-rhea` (see `components.json`)
-- **Icon library:** Phosphor (`@/components/ui/*` uses phosphor icons)
+- **Icon library:** Lucide (`@/components/ui/*` uses lucide-react icons)
 - **Pointer-aware components:** enabled (`--pointer` at init)
 
 **Rules:**
@@ -91,7 +91,7 @@ Tailwind CSS v4 with CSS variables in **oklch** color space; light (`:root`) and
 - **Charts** — always use `components/ui/chart.tsx` (`ChartContainer`, `ChartTooltipContent`, `ChartLegendContent`); it wires the `--chart-1..5` theme tokens automatically. Never import `recharts` directly in app code. Recharts is SVG-based and composable; if a future feature needs 10k+ data points, re-evaluate (canvas-based alternative) via a new ADR.
 - **Tables** — `table.tsx` for static/presentational tables; for sorting/filtering/pagination compose with `@tanstack/react-table` in a feature-level wrapper, not in `components/ui/`.
 - **Toast** — use `sonner` (`toast()` from `sonner`, `<Toaster />` already mounted in the root layout). Do NOT add the legacy `toast`/`use-toast` pattern.
-- **Icons** — Phosphor only (`@phosphor-icons/react`): import per-icon (e.g. `import { MagnifyingGlassIcon } from "@phosphor-icons/react/dist/ssr"` for server components) to keep bundles small. Do not add another icon library.
+- **Icons** — Lucide only (`lucide-react`): import per-icon from the package root (e.g. `import { Search } from "lucide-react"`). Server-component-safe (no `/ssr` sub-entry needed); tree-shakes per import. Do not add another icon library.
 - **Tooltips** — `TooltipProvider` is mounted once in the root layout; use `Tooltip`/`TooltipTrigger`/`TooltipContent` directly.
 - **Scrollbars** — apply the `scrollbar-thin` utility class to scrollable containers (`ScrollArea` remains the preferred component for app-level panels; the utility covers native-scroll cases like page bodies and code blocks). `scrollbar-gutter: stable` is applied globally to prevent layout shift.
 - **Client/server** — most of these components are client components; keep them in client subtrees (interactive leaves), per ARCHITECTURE.md §4.

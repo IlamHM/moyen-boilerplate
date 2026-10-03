@@ -1,8 +1,8 @@
 # PROJECT_STATE.md
 
-**Last Updated:** 2026-03-10 07:40 (UTC+7) by AI (Claude)
+**Last Updated:** 2026-03-10 08:30 (UTC+7) by AI (Claude)
 **Active Context:** A (Next.js) — evidence: `next@16.3.6` in `package.json`, `app/` dir present, `components.json` present
-**Current Branch:** feat/ui-foundation (to merge into `dev`)
+**Current Branch:** feat/pages-kitchen-sink (to merge into `dev`)
 
 ## 1. Project Summary
 
@@ -19,11 +19,11 @@ project starts with identical tooling, conventions, and documentation structure.
 | Language   | TypeScript (strict)    | ^5       | `package.json` + `tsconfig.json`    |
 | Styling    | Tailwind CSS           | ^4       | `package.json` + `app/globals.css`  |
 | UI kit     | shadcn (radix-rhea)    | ^4.21.1  | `package.json` + `components.json`  |
-| Icons      | Phosphor Icons         | ^2.1.10  | `package.json`                      |
+| Icons      | Lucide (lucide-react)  | ^1.50.0  | `package.json`                      |
 | Theming    | next-themes            | ^0.4.6   | `package.json`                      |
 | Class util | cn                     | ^0.4.0   | `package.json` + `lib/utils.ts`     |
 | Charts     | Recharts (via shadcn `chart`) | ^3.8.0 | `package.json` + `components/ui/chart.tsx` |
-| Tables     | @tanstack/react-table (headless) | ^8 | `package.json` |
+| Tables     | @tanstack/react-table (headless) | ^9.2.4   | `package.json` |
 | Toast      | sonner (via shadcn `sonner`)  | ^2.0.8 | `package.json` + `components/ui/sonner.tsx` |
 | Lint       | ESLint (eslint-config-next) | ^9 | `package.json` + `eslint.config.mjs`|
 | Format     | Prettier (+tailwind plugin) | ^3.9.9 | `package.json`                  |
@@ -67,6 +67,7 @@ No database yet. When one is added, document tables/relations here and in
 | ADR-0005 | UI foundation: full shadcn radix-rhea component set (52 files); charts = Recharts via `chart`; interactive tables = `@tanstack/react-table` (headless, `data-table` not in this registry); toast = sonner | 2026-03-10 | Recharts is composable, themeable via CSS vars, the shadcn-blessed path; TanStack Table is headless so presentational cost stays zero; sonner replaces legacy `toast`/`use-toast` | Accepted |
 | ADR-0006 | npm is the single package manager; `pnpm-lock.yaml` deleted | 2026-03-10 | Two coexisting lockfiles cause phantom "missing dependency" bugs; npm was the last used and lockfile is committed | Accepted |
 | ADR-0007 | `main` is protected: changes merge into `main` only via PR (locally: PR-equivalent with recorded user approval) | 2026-03-10 | User mandate; keeps `main` always reviewable/stable; operational rules in RULES.md §8 (R7.1, R7.5) | Accepted |
+| ADR-0008 | Icon library switched to `lucide-react` (replaces `@phosphor-icons/react`) | 2026-03-10 | Phosphor main entry calls `createContext` (client-only), breaking Server Components; Lucide is RSC-safe and the shadcn CLI default | Accepted |
 
 ## 7. Known Issues / Tech Debt
 
@@ -79,13 +80,13 @@ No database yet. When one is added, document tables/relations here and in
 
 ## 8. Task Board
 
-- [ ] TODO: Build page/component demos for the UI foundation (kitchen-sink showcase)
 - [ ] TODO: Set up test runner (Vitest + Playwright) — see guides
 - [ ] TODO: Add DB layer when a project requires it (Prisma default)
 - [ ] TODO: Configure remote repository
 - [x] DONE: TASK-0001 — Reorganize repo root (was `next-app/`) and consolidate `.gitignore`
 - [x] DONE: TASK-0002 — Split `AGENT_MASTER_SKILL.md` into `docs/` structure
 - [x] DONE: TASK-0003 — UI Foundation: 52 shadcn components + Recharts + TanStack Table + sonner + scrollbar styles (ADR-0005/0006)
+- [x] DONE: TASK-0004 — Kitchen-sink pages + Phosphor→Lucide icon migration (ADR-0008)
 
 ## 9. Active Task Journal
 
@@ -123,6 +124,21 @@ No database yet. When one is added, document tables/relations here and in
 - **Partial-state warnings:** none
 - **Resume instruction:** n/a (DONE)
 - **Last checkpoint:** 2026-03-10 07:10 (UTC+7)
+
+### ACTIVE TASK: TASK-0004 — Kitchen-sink pages + Phosphor→Lucide icon migration
+- **Status:** DONE
+- **Goal:** Demo pages showcasing the UI foundation; replace Phosphor (client-only entry, RSC-breaking) with lucide-react.
+- **Plan (ordered, idempotent steps):**
+  1. [x] Create app-shell + demo pages (`/dashboard`, `/users`, `/settings`, `/login`)
+  2. [x] Migrate 27 files from `@phosphor-icons/react` to `lucide-react` (codemod + manual fixes)
+  3. [x] Fix fallout: `Calendar` name clash in settings page; missing icon mappings (Minus, ChartPie, Users)
+  4. [x] Reinstall lucide-react cleanly; verify `npx tsc --noEmit` PASS
+  5. [x] Update `components.json` iconLibrary + docs (DESIGN, PROJECT_STATE, README, CHANGELOG CHG-0005)
+- **Files touched so far:** `app/**` (5 pages), `components/app-shell.tsx`, `components/ui/*` (21 files), `package.json`, `package-lock.json`, `components.json`, `docs/*`, `README.md`
+- **Files NOT yet touched but required:** none
+- **Partial-state warnings:** none
+- **Resume instruction:** n/a (DONE)
+- **Last checkpoint:** 2026-03-10 08:30 (UTC+7)
 
 ## 10. Drift Log
 
