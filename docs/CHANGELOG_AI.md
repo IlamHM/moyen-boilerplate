@@ -3,6 +3,24 @@
 > Append-only. Newest entry at the top. Never rewrite history; add a corrective entry instead.
 > Entry IDs are sequential (CHG-0001, CHG-0002, ...). Read the latest ID before assigning the next.
 
+## [CHG-0011] Fix 3 lint errors from react-hooks v6 rules (CHG-0010 follow-up)
+- **Date:** 2026-10-03 (UTC+7)
+- **Type:** fix
+- **Scope/Context:** A / lint compliance (CI-blocking — `npm run lint` is a CI step since CHG-0009)
+- **Task Ref:** user report + TASK-0005 follow-up
+- **Why:** After CHG-0010, `npm run lint` reports 3 errors from the new eslint-plugin-react-hooks v6 rules (`react-hooks/set-state-in-effect`, `react-hooks/use-memo`). These would fail CI. CHG-0010's "lint PASS" verification was wrong — the lint run during that session did not surface these errors (see Drift Log).
+- **What Changed:**
+  - `components/global-search.tsx` — EDIT: `useMemo(buildIndex, [])` → `useMemo(() => buildIndex(), [])` (rule requires inline function); `groupOrder` array moved to module scope (`GROUP_ORDER`) so the `groups` useMemo no longer has a missing dependency (fixes the `exhaustive-deps` warning too)
+  - `hooks/use-mobile.ts` — EDIT: rewritten with `useSyncExternalStore` (subscribe to `matchMedia` change, snapshot `innerWidth < 768`, SSR snapshot `false`); removes the synchronous `setState` in effect body that `react-hooks/set-state-in-effect` flags. Behavior identical: `false` on server, correct value on client, live updates on resize
+  - `components/ui/carousel.tsx` — EDIT: initial `onSelect(api)` sync deferred one frame via `requestAnimationFrame` (cancelled on cleanup) so the effect body has no synchronous setState; event subscriptions unchanged. Buttons may lag one frame on mount — imperceptible
+- **DB / Infra Impact:** none
+- **Breaking?:** no
+- **Verification:** RUN: `npm run lint` → 0 errors 0 warnings (was 3 errors, 11 warnings); `npx tsc --noEmit` PASS; `npx tsc --noEmit --incremental false` PASS (fresh check, per Drift Log lesson on stale tsbuildinfo). NOT RUN: interactive carousel/mobile-sidebar browser check.
+- **Rollback Plan:** `git revert` the commit
+- **Follow-ups:** two of the three errors were in preset-generated files (`ui/carousel.tsx`, `hooks/use-mobile.ts`) — upstream shadcn/radix-rhea preset predates react-hooks v6; check for upstream fixes when updating the preset (ADR-0001 pin)
+- **Assumptions Made:** one-frame deferred initial sync in carousel is acceptable; `useSyncExternalStore` server snapshot `false` matches previous `undefined → !!isMobile` behavior
+- **Confidence:** High
+
 ## [CHG-0010] UI additions: DatePicker + ImageField composite components, global search (command palette)
 - **Date:** 2026-10-03 (UTC+7)
 - **Type:** feature

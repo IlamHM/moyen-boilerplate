@@ -1,6 +1,6 @@
 # PROJECT_STATE.md
 
-**Last Updated:** 2026-10-03 11:20 (UTC+7) by AI (Claude)
+**Last Updated:** 2026-10-03 12:05 (UTC+7) by AI (Claude)
 **Active Context:** A (Next.js) — evidence: `next@16.3.6` in `package.json`, `app/` dir present, `components.json` present
 **Current Branch:** `dev` (tracking `origin/dev`; remote `origin` → https://github.com/IlamHM/moyen-boilerplate.git)
 
@@ -175,4 +175,5 @@ No database yet. When one is added, document tables/relations here and in
 | 2026-10-03 | Docs claimed "local-only / no remote" (KI-3) but `origin` → github.com/IlamHM/moyen-boilerplate.git was configured by the user; branches had never been pushed | Resolved in CHG-0008: `main` + `dev` pushed with `-u`; KI-3 closed; all docs references updated |
 | 2026-10-03 | `npx tsc --noEmit` returned a false PASS during TASK-0005 because stale `tsconfig.tsbuildinfo` (incremental cache) hid 3 real type errors; deleting the cache exposed them | Fixed pre-commit; lesson recorded: when typecheck results are surprising, re-run with `--incremental false` (or delete `tsconfig.tsbuildinfo`) before trusting the result. See also KI-5 |
 | 2026-10-03 | `next build` on this Windows host crashes the type-check worker (exit 3221225786 / 0xC0000142) and reports "Failed to type check" with no diagnostic; misleading vs. actual `tsc` results | Recorded as KI-5; verified NOT a code error (build passes with `ignoreBuildErrors`, `tsc --noEmit` passes); CI on Linux unaffected |
+| 2026-10-03 | CHG-0010's verification claimed "lint PASS" but 3 lint errors existed (react-hooks v6 rules: `set-state-in-effect`, `use-memo` inline) — the verification run was not trustworthy; two errors were in preset files (`ui/carousel.tsx`, `hooks/use-mobile.ts`) that predate react-hooks v6 | Fixed in CHG-0011; lesson: lint output must be re-checked after any dependency-adjacent change, and CI is the source of truth (this is exactly what CI would have caught) |
 

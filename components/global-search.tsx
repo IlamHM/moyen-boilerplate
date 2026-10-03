@@ -121,10 +121,13 @@ function buildIndex(): SearchEntry[] {
   return entries
 }
 
+// Group order for the result list (module scope: stable identity, safe as a non-dependency).
+const GROUP_ORDER = ["Users", "Settings", "Pages"]
+
 export function GlobalSearch() {
   const router = useRouter()
   const [open, setOpen] = React.useState(false)
-  const index = React.useMemo(buildIndex, [])
+  const index = React.useMemo(() => buildIndex(), [])
 
   // Keyboard shortcut: ⌘K / Ctrl+K toggles the palette.
   React.useEffect(() => {
@@ -138,8 +141,7 @@ export function GlobalSearch() {
     return () => window.removeEventListener("keydown", down)
   }, [])
 
-  // Group order for the result list.
-  const groupOrder = ["Users", "Settings", "Pages"]
+  // Groups are derived from the memoized index; GROUP_ORDER (module scope) stays stable.
   const groups = React.useMemo(() => {
     const byGroup = new Map<string, SearchEntry[]>()
     for (const entry of index) {
@@ -147,7 +149,7 @@ export function GlobalSearch() {
       list.push(entry)
       byGroup.set(entry.group, list)
     }
-    return groupOrder
+    return GROUP_ORDER
       .filter((g) => byGroup.has(g))
       .map((g) => ({ group: g, entries: byGroup.get(g)! }))
   }, [index])

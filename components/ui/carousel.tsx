@@ -95,11 +95,14 @@ function Carousel({
 
   React.useEffect(() => {
     if (!api) return
-    onSelect(api)
     api.on("reInit", onSelect)
     api.on("select", onSelect)
+    // Sync initial button state after mount. Deferred by one frame so the
+    // effect body itself contains no synchronous setState (cascading render).
+    const raf = requestAnimationFrame(() => onSelect(api))
 
     return () => {
+      cancelAnimationFrame(raf)
       api?.off("select", onSelect)
     }
   }, [api, onSelect])
