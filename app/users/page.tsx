@@ -51,22 +51,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
-
-type User = {
-  id: number
-  name: string
-  email: string
-  role: string
-  status: "active" | "invited" | "disabled"
-}
-
-const users: User[] = [
-  { id: 1, name: "Ayu Pratama", email: "ayu@example.com", role: "Admin", status: "active" },
-  { id: 2, name: "Budi Santoso", email: "budi@example.com", role: "Editor", status: "active" },
-  { id: 3, name: "Citra Lestari", email: "citra@example.com", role: "Viewer", status: "invited" },
-  { id: 4, name: "Dewi Anggraini", email: "dewi@example.com", role: "Editor", status: "active" },
-  { id: 5, name: "Eko Prasetyo", email: "eko@example.com", role: "Viewer", status: "disabled" },
-]
+import { users } from "@/lib/mock-data"
+import { useSearchParams } from "next/navigation"
 
 const statusVariant = {
   active: "secondary",
@@ -75,7 +61,18 @@ const statusVariant = {
 } as const
 
 export default function UsersPage() {
-  const [query, setQuery] = React.useState("")
+  // useSearchParams requires a Suspense boundary during static prerender.
+  return (
+    <React.Suspense fallback={null}>
+      <UsersContent />
+    </React.Suspense>
+  )
+}
+
+function UsersContent() {
+  const searchParams = useSearchParams()
+  const initialQuery = searchParams.get("q") ?? ""
+  const [query, setQuery] = React.useState(initialQuery)
   const [role, setRole] = React.useState("all")
 
   const filtered = users.filter(

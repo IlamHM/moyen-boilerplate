@@ -3,6 +3,28 @@
 > Append-only. Newest entry at the top. Never rewrite history; add a corrective entry instead.
 > Entry IDs are sequential (CHG-0001, CHG-0002, ...). Read the latest ID before assigning the next.
 
+## [CHG-0010] UI additions: DatePicker + ImageField composite components, global search (command palette)
+- **Date:** 2026-10-03 (UTC+7)
+- **Type:** feature
+- **Scope/Context:** A / UI components + demo pages
+- **Task Ref:** user request ("calendar interaktif ukuran standar buat input form/filter, form upload image, search bar global") + TASK-0005
+- **Why:** Boilerplate lacked ready-to-use form inputs for dates and images, and had no global search across app data; user requested all three as new UI capabilities.
+- **What Changed:**
+  - `components/date-picker.tsx` — CREATE: `DatePicker` (popover + pinned `ui/calendar`, single select, closes on pick; standard size — not full-view) and `DateRangePicker` (range mode for filters); both accept `value`/`onChange`, reusable in any form or filter
+  - `components/image-field.tsx` — CREATE: `ImageField` (click/drag-drop upload, client-side preview via data URL, remove button, MIME + size validation with toast feedback, accessible keyboard handling); registry has no file-upload (KI-1) so built manually
+  - `components/global-search.tsx` — CREATE: `GlobalSearch` command palette (⌘K/Ctrl+K or header button); indexes users (shared mock data), pages, settings sections; results grouped Users/Settings/Pages; selection navigates with pre-applied params (`/users?q=…` filters the table, `/settings?tab=…` opens the tab). New sources plug in via `buildIndex()`
+  - `lib/mock-data.ts` — CREATE: users mock data moved out of the users page to a shared module (single source of truth for table + search index)
+  - `components/app-shell.tsx` — EDIT: header Search button (was a link to /users) replaced by `<GlobalSearch />`
+  - `app/users/page.tsx` — EDIT: table reads `?q=` search param (wrapped in Suspense per Next.js useSearchParams requirement); data from `lib/mock-data.ts`
+  - `app/settings/page.tsx` — EDIT: profile tab uses `ImageField` (avatar) + `DatePicker` (replaces inline full Calendar — form-appropriate popover size); preferences tab adds `DateRangePicker` (date-range filter demo); tab reads `?tab=` param (Suspense-wrapped)
+- **DB / Infra Impact:** none (client-side only)
+- **Breaking?:** no (demo pages only; components are additive)
+- **Verification:** RUN: `npm run lint` PASS; `npx tsc --noEmit` PASS (fresh, non-incremental, incl. `.next/types`); `npm run build` — compiled + generated all 8 routes, BUT the type-check worker crashed with Windows exit code 3221225786 (0xC0000142 STATUS_DLL_INIT_FAILED — environment-level, see Drift Log 2026-10-03). Isolation proof: with `typescript.ignoreBuildErrors` temporarily enabled the full build (compile + static generation 8/8) PASSED, and `tsc --noEmit` passes — the failure is the Windows build worker, not the code. CI (Linux, CHG-0009) runs typecheck as a separate step before build. NOT RUN: interactive browser check of the palette/date pickers.
+- **Rollback Plan:** `git revert` the commit; components are additive, pages revert to inline Calendar + local mock data
+- **Follow-ups:** interactive browser smoke-test of ⌘K palette + pickers; index additional sources in `buildIndex()` as pages/data grow; when a DB/API layer lands, replace `lib/mock-data.ts` and move search to a server endpoint
+- **Assumptions Made:** "ukuran standar" = popover-sized calendar (not a full-page view); image upload keeps client-side preview only (no upload endpoint exists — no backend installed, see PROJECT_STATE §4); search index over client-side mock data is acceptable for a boilerplate demo
+- **Confidence:** High
+
 ## [CHG-0009] Add CI pipeline (GitHub Actions: lint + typecheck + build)
 - **Date:** 2026-10-03 10:05 (UTC+7)
 - **Type:** feature

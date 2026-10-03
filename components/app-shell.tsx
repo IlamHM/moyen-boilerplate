@@ -52,7 +52,8 @@ import {
   SidebarRail,
   SidebarTrigger,
 } from "@/components/ui/sidebar"
-import { Bell, ChartPie, House, List, LogIn, Search, Settings, User, Users } from "lucide-react"
+import { Bell, ChartPie, House, List, LogIn, Settings, User, Users } from "lucide-react"
+import { GlobalSearch } from "@/components/global-search"
 import {
   Tooltip,
   TooltipContent,
@@ -224,16 +225,7 @@ export function AppShell({
               </TooltipTrigger>
               <TooltipContent>Notifications</TooltipContent>
             </Tooltip>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button variant="outline" size="icon" aria-label="Search" asChild>
-                  <Link href="/users">
-                    <Search />
-                  </Link>
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>Search users</TooltipContent>
-            </Tooltip>
+            <GlobalSearch />
           </div>
         </header>
         <div className="flex flex-1 flex-col gap-4 p-4">

@@ -60,6 +60,10 @@ import { Textarea } from "@/components/ui/textarea"
 import { Toggle } from "@/components/ui/toggle"
 import { Button } from "@/components/ui/button"
 import { CalendarIcon, PanelLeft } from "lucide-react"
+import { DatePicker, DateRangePicker } from "@/components/date-picker"
+import type { DateRange } from "react-day-picker"
+import { ImageField } from "@/components/image-field"
+import { useSearchParams } from "next/navigation"
 
 const timezones = [
   { label: "WIB (Jakarta)", value: "asia/jakarta" },
@@ -68,13 +72,28 @@ const timezones = [
 ]
 
 export default function SettingsPage() {
+  // useSearchParams requires a Suspense boundary during static prerender.
+  return (
+    <React.Suspense fallback={null}>
+      <SettingsContent />
+    </React.Suspense>
+  )
+}
+
+function SettingsContent() {
+  const searchParams = useSearchParams()
+  const tab = searchParams.get("tab") ?? "profile"
   const [name, setName] = React.useState("Ayu Pratama")
   const [date, setDate] = React.useState<Date | undefined>(new Date())
   const [twoFactor, setTwoFactor] = React.useState(true)
+  const [avatar, setAvatar] = React.useState<string | null>(null)
+  const [joinedRange, setJoinedRange] = React.useState<DateRange | undefined>(
+    undefined
+  )
 
   return (
     <AppShell title="Settings" description="Manage your profile and workspace preferences.">
-      <Tabs defaultValue="profile">
+      <Tabs defaultValue={tab}>
         <TabsList>
           <TabsTrigger value="profile">Profile</TabsTrigger>
           <TabsTrigger value="preferences">Preferences</TabsTrigger>
@@ -90,6 +109,13 @@ export default function SettingsPage() {
               </CardDescription>
             </CardHeader>
             <CardContent className="flex flex-col gap-4">
+              <ImageField
+                id="avatar"
+                label="Avatar"
+                description="PNG, JPG, WEBP or GIF up to 5 MB."
+                value={avatar}
+                onChange={setAvatar}
+              />
               <Field>
                 <FieldLabel htmlFor="name">Display name</FieldLabel>
                 <Input id="name" value={name} onChange={(e) => setName(e.target.value)} />
@@ -102,8 +128,12 @@ export default function SettingsPage() {
                 <FieldDescription>Max 280 characters.</FieldDescription>
               </Field>
               <Field>
-                <FieldLabel>Workspace renewal</FieldLabel>
-                <Calendar mode="single" selected={date} onSelect={setDate} className="rounded-md border" />
+                <FieldLabel htmlFor="renewal">Workspace renewal</FieldLabel>
+                <DatePicker
+                  value={date}
+                  onChange={setDate}
+                  placeholder="Pick your billing anniversary"
+                />
                 <FieldDescription>Pick your billing anniversary.</FieldDescription>
               </Field>
             </CardContent>
@@ -140,6 +170,17 @@ export default function SettingsPage() {
                   </p>
                 </div>
                 <Switch id="2fa" checked={twoFactor} onCheckedChange={setTwoFactor} />
+              </div>
+              <Separator />
+              <div className="flex flex-col gap-2">
+                <Label>Joined between</Label>
+                <div className="max-w-64">
+                  <DateRangePicker
+                    value={joinedRange}
+                    onChange={setJoinedRange}
+                    placeholder="Filter by join date"
+                  />
+                </div>
               </div>
               <Separator />
               <Collapsible>

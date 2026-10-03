@@ -1,6 +1,6 @@
 # PROJECT_STATE.md
 
-**Last Updated:** 2026-10-03 09:32 (UTC+7) by AI (Claude)
+**Last Updated:** 2026-10-03 11:20 (UTC+7) by AI (Claude)
 **Active Context:** A (Next.js) — evidence: `next@16.3.6` in `package.json`, `app/` dir present, `components.json` present
 **Current Branch:** `dev` (tracking `origin/dev`; remote `origin` → https://github.com/IlamHM/moyen-boilerplate.git)
 
@@ -77,6 +77,7 @@ No database yet. When one is added, document tables/relations here and in
 | KI-2| No test runner installed                                             | Medium   | See `docs/guides/HOW_TO_ADD_TESTS.md` | — |
 | KI-3| ~~No remote repository configured~~ RESOLVED 2026-10-03: `origin` → https://github.com/IlamHM/moyen-boilerplate.git; `main` + `dev` pushed with upstream tracking | — | — | — |
 | KI-4| No `.env.example` file yet (no env vars defined)                     | Low      | Create when first env var is needed | — |
+| KI-5| `next build` type-check worker crashes on this Windows host with exit code 3221225786 (0xC0000142 STATUS_DLL_INIT_FAILED); reported as "Failed to type check" with no detail. NOT a code error: `tsc --noEmit` passes and a full build passes with `typescript.ignoreBuildErrors` (compile + 8/8 static pages). CI (Linux) unaffected | Low | Verify types with `npx tsc --noEmit`; rely on CI for full build. If a local full build is ever required, investigate DLL/AV exclusions for `node.exe` worker processes | — |
 
 ## 8. Task Board
 
@@ -87,6 +88,7 @@ No database yet. When one is added, document tables/relations here and in
 - [x] DONE: TASK-0002 — Split `AGENT_MASTER_SKILL.md` into `docs/` structure
 - [x] DONE: TASK-0003 — UI Foundation: 52 shadcn components + Recharts + TanStack Table + sonner + scrollbar styles (ADR-0005/0006)
 - [x] DONE: TASK-0004 — Kitchen-sink pages + Phosphor→Lucide icon migration (ADR-0008)
+- [x] DONE: TASK-0005 — Composite form components (DatePicker/DateRangePicker, ImageField) + global search command palette (CHG-0010)
 
 ## 9. Active Task Journal
 
@@ -140,6 +142,24 @@ No database yet. When one is added, document tables/relations here and in
 - **Resume instruction:** n/a (DONE)
 - **Last checkpoint:** 2026-03-10 08:30 (UTC+7)
 
+### ACTIVE TASK: TASK-0005 — Composite form components + global search
+- **Status:** DONE
+- **Goal:** Reusable date input (standard/popover size), image upload field, and a global search bar (command palette) wired across pages.
+- **Plan (ordered, idempotent steps):**
+  1. [x] Survey existing: `ui/calendar.tsx` (react-day-picker), `ui/command.tsx` + dialog/popover, users/settings pages
+  2. [x] `lib/mock-data.ts` — shared users data (table + search index single source)
+  3. [x] `components/date-picker.tsx` — DatePicker (single, closes on pick) + DateRangePicker (range, for filters)
+  4. [x] `components/image-field.tsx` — click/drag-drop, preview, remove, MIME/size validation
+  5. [x] `components/global-search.tsx` — ⌘K command palette, grouped results, param-carrying navigation
+  6. [x] Integrate: app-shell header button, `/users?query=`, `/settings?tab=`, profile tab avatar + renewal date, preferences date-range demo
+  7. [x] Verify: lint PASS, `tsc --noEmit` PASS (fresh), build compile+static 8/8 (type-check worker crash = KI-5, environment)
+  8. [x] Docs: CHG-0010, Task Board, Task Journal, KI-5, Drift Log
+- **Files touched so far:** `components/date-picker.tsx`, `components/image-field.tsx`, `components/global-search.tsx`, `lib/mock-data.ts` (new); `components/app-shell.tsx`, `app/users/page.tsx`, `app/settings/page.tsx`, `docs/CHANGELOG_AI.md`, `docs/PROJECT_STATE.md` (edited)
+- **Files NOT yet touched but required:** none
+- **Partial-state warnings:** none
+- **Resume instruction:** n/a (DONE)
+- **Last checkpoint:** 2026-10-03 11:20 (UTC+7)
+
 ## 10. Drift Log
 
 | Date       | Drift | Resolution |
@@ -153,4 +173,6 @@ No database yet. When one is added, document tables/relations here and in
 | 2026-10-03 | Merged branches not deleted after merge (R7.4): `feat/pages-kitchen-sink` (after 2b6d072) and `feat/ui-foundation` (after 1f34a98) both survived; also flagged as CHG-0005 follow-up but not executed | Fixed in CHG-0006: both branches deleted with `git branch -d` (fully merged, no commits lost) |
 | 2026-10-03 | All docs entries dated 2026-03-09/10 but actual git commit dates are 2026-10-03 (date confusion during earlier sessions). Changelog is append-only, so old entries stay as-is | Noted in CHG-0006; new entries use verified real dates (cross-checked with `git log`) |
 | 2026-10-03 | Docs claimed "local-only / no remote" (KI-3) but `origin` → github.com/IlamHM/moyen-boilerplate.git was configured by the user; branches had never been pushed | Resolved in CHG-0008: `main` + `dev` pushed with `-u`; KI-3 closed; all docs references updated |
+| 2026-10-03 | `npx tsc --noEmit` returned a false PASS during TASK-0005 because stale `tsconfig.tsbuildinfo` (incremental cache) hid 3 real type errors; deleting the cache exposed them | Fixed pre-commit; lesson recorded: when typecheck results are surprising, re-run with `--incremental false` (or delete `tsconfig.tsbuildinfo`) before trusting the result. See also KI-5 |
+| 2026-10-03 | `next build` on this Windows host crashes the type-check worker (exit 3221225786 / 0xC0000142) and reports "Failed to type check" with no diagnostic; misleading vs. actual `tsc` results | Recorded as KI-5; verified NOT a code error (build passes with `ignoreBuildErrors`, `tsc --noEmit` passes); CI on Linux unaffected |
 
