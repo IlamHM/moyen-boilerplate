@@ -3,6 +3,31 @@
 > Append-only. Newest entry at the top. Never rewrite history; add a corrective entry instead.
 > Entry IDs are sequential (CHG-0001, CHG-0002, ...). Read the latest ID before assigning the next.
 
+## [CHG-0014] Test runner: Vitest + RTL (unit) + Playwright (E2E) — closes KI-2
+- **Date:** 2026-10-03 (UTC+7)
+- **Type:** test
+- **Scope/Context:** A / testing infrastructure
+- **Task Ref:** user request + KI-2 + `docs/guides/HOW_TO_ADD_TESTS.md` §3–4
+- **Why:** Boilerplate had zero test tooling (KI-2); every change relied on typecheck + lint + manual browser checks. A runner makes regressions catchable automatically (R6.7) and unblocks the CI chain rule "lint → typecheck → unit → build".
+- **What Changed:**
+  - **Deps (all dev, pinned exact):** `vitest@4.1.11`, `@vitejs/plugin-react@5.2.0`, `@testing-library/react@16.3.3`, `@testing-library/dom@10.4.2`, `@testing-library/jest-dom@7.0.1`, `jsdom@29.1.1`, `@playwright/test@1.63.0`
+    - ⚠️ `@vitejs/plugin-react` deliberately at **v5**, NOT latest v6: v6 (rolldown-based) pulls `@rolldown/plugin-babel` → `@babel/core@^8`, conflicting with `@babel/core@7.x` required by shadcn CLI's pinned preset (ERESOLVE). v5 (babel-based) is compatible. Do not bump past v5 without re-checking this conflict.
+  - `vitest.config.ts` — CREATE: jsdom env, globals on, `@` alias → repo root (matches tsconfig), excludes `e2e/**`
+  - `vitest.setup.ts` — CREATE: `@testing-library/jest-dom/vitest` matchers + `/// <reference types="vitest/globals" />` so `tsc` knows the globals without polluting `compilerOptions.types`
+  - `components/ui/button.test.tsx` — CREATE: smoke test (render, disabled, data-variant) proving the whole unit chain works
+  - `playwright.config.ts` — CREATE: `e2e/` dir, `webServer` auto-boots `npm run dev` :3000, chromium+firefox+webkit locally / chromium-only in CI, trace on-first-retry
+  - `e2e/home.spec.ts` — CREATE: 2 smoke tests (landing renders brand; footer link navigates to /dashboard)
+  - `package.json` — EDIT: scripts `test`, `test:watch`, `test:e2e`, `test:e2e:ui`
+  - `.gitignore` — EDIT: Playwright artifacts (`test-results/`, `playwright-report/`, `blob-report/`, `playwright/.cache`)
+  - `.github/workflows/ci.yml` — EDIT: added "Unit tests (Vitest)" step (lint → typecheck → unit → build). E2E NOT in CI: needs browser install + dev server, slow/flaky; run locally via `npm run test:e2e`
+- **DB / Infra Impact:** none
+- **Breaking?:** no
+- **Verification:** RUN: `npx vitest run` → 3 passed (button.test.tsx). RUN: `npx playwright install chromium` → ok. RUN: `npx playwright test --project=chromium` → 2 passed (webServer auto-start, 12.4s). RUN: `npx tsc --noEmit --incremental false` → clean. RUN: `npm run lint` → 0 errors, 10 warnings (all pre-existing unused-import warnings, none from this change).
+- **Rollback Plan:** `git revert` the merge commit; optionally `npm uninstall` the 7 dev deps
+- **Follow-ups:** add E2E to CI later if a deploy preview env exists; more unit tests for hooks (`use-mobile`) and composites (DatePicker/ImageField) when behavior coverage is needed
+- **Assumptions Made:** colocated tests (`*.test.tsx` next to source) chosen over `/tests` dir — matches shadcn convention, recorded as ADR-0010; E2E stays local-only for now
+- **Confidence:** High
+
 ## [CHG-0013] Rule: AI never PRs/merges into `main` during development — user-owned release gate
 - **Date:** 2026-10-03 (UTC+7)
 - **Type:** docs

@@ -1,60 +1,54 @@
 # HOW_TO_ADD_TESTS.md — Testing Setup & Workflow
 
-## 1. Current State (honest)
+## 1. Current State
 
-**No test runner is installed in this boilerplate.** `package.json` has no `test`,
-`vitest`, `jest`, or `playwright` script/dependency. Until a runner is added, every
-change relies on: `npx tsc --noEmit` (typecheck) + `npm run lint` + manual verification
-in `npm run dev`.
+**Testing is installed and active** (CHG-0014, ADR-0010):
 
-Adding a runner is backlog item #1 in `docs/PRD.md` §7. When you add it, follow this
-guide and log it (CHG entry, T3 tier — it's a new dependency).
-
-## 2. Recommended Stack (for when you opt in)
-
-| Level | Tool | What it covers |
+| Level | Tool | Commands |
 |---|---|---|
-| Unit/Component | **Vitest** + React Testing Library | hooks, pure logic, components |
-| E2E | **Playwright** | full user flows in real browsers |
+| Unit/Component | Vitest + React Testing Library (jsdom) | `npm test`, `npm run test:watch` |
+| E2E | Playwright (chromium/firefox/webkit locally) | `npm run test:e2e`, `npm run test:e2e:ui` |
 
-Rationale: Vitest is ESM/TS-native (no jest config friction with Next 16); Playwright
-handles modern browser matrix + is the community default for Next.js E2E.
+- Unit tests run in CI (`.github/workflows/ci.yml`: lint → typecheck → unit → build)
+- E2E is local-only for now (browser download + dev server too slow/flaky for CI without a preview env)
+- Playwright auto-boots `npm run dev` on :3000 via `webServer` config — no manual server start needed
 
-> ⚠️ UNVERIFIED: exact compatibility/config of Vitest/RTL/Playwright with the installed
-> Next.js 16.3.6 + React 19.2.8. Verify against current official docs at install time
-> (R1.1/R1.2) — configs below are a starting shape, not gospel.
+## 2. Conventions (ADR-0010)
 
-## 3. Setup Steps (Vitest + RTL)
+- **Colocated unit tests:** `*.test.ts(x)` next to the source file (e.g., `components/ui/button.test.tsx`)
+- **E2E specs:** `e2e/*.spec.ts`
+- Vitest globals (`describe`, `it`, `expect`) are ON; types come from `/// <reference types="vitest/globals" />` in `vitest.setup.ts` — no import boilerplate needed
+- jest-dom matchers (`toBeInTheDocument`, `toBeDisabled`, ...) available everywhere via setup
+- `@/*` alias works in tests (matches tsconfig)
+- One behavior per test; descriptive names; no snapshots of large components
+- `vitest.config.ts` excludes `e2e/**` so `npm test` never picks up Playwright specs
 
-1. Branch: `git checkout dev && git checkout -b feat/vitest-setup`
-2. Install (justify per R3.10): `npm install -D vitest @vitejs/plugin-react @testing-library/react @testing-library/dom @testing-library/jest-dom jsdom`
-3. Create `vitest.config.ts` with the `@/*` alias matching `tsconfig.json`:
-   ```ts
-   import { defineConfig } from "vitest/config"
-   import path from "node:path"
-   import react from "@vitejs/plugin-react"
+## 3. Adding a unit test
 
-   export default defineConfig({
-     plugins: [react()],
-     test: { environment: "jsdom", setupFiles: ["./vitest.setup.ts"] },
-     resolve: { alias: { "@": path.resolve(__dirname, ".") } },
-   })
-   ```
-4. Create `vitest.setup.ts`: `import "@testing-library/jest-dom/vitest"`
-5. Add scripts to `package.json`: `"test": "vitest run"`, `"test:watch": "vitest"`
-6. Place tests next to source (`*.test.tsx`) or in `/tests` — pick one convention and record it as an ADR.
-7. First smoke test: render the Button from `@/components/ui/button` and assert it renders.
-8. Verify: `npm test` green; `npx tsc --noEmit` still green.
-9. Log CHG entry + update PROJECT_STATE §2 (Testing row) + close KI-2.
+1. Create `<file>.test.tsx` next to the source
+2. Use `render`/`screen` from `@testing-library/react`; query by role, not test-id
+3. Run `npm test` — must be green before committing (R7.7)
 
-## 4. Setup Steps (Playwright)
+Example — `components/ui/button.test.tsx`:
 
-1. `npm install -D @playwright/test && npx playwright install`
-2. `npx playwright init` → generates `playwright.config.ts` + `e2e/` folder
-3. Point `webServer` config at `npm run dev` (port 3000)
-4. First spec: load `/` and assert the starter heading renders
-5. Scripts: `"test:e2e": "playwright test"`
-6. Verify, log CHG entry, update PROJECT_STATE.
+```tsx
+import { render, screen } from "@testing-library/react"
+import { Button } from "@/components/ui/button"
+
+describe("Button (smoke)", () => {
+  it("renders its children as a button", () => {
+    render(<Button>Click me</Button>)
+    expect(screen.getByRole("button", { name: "Click me" })).toBeInTheDocument()
+  })
+})
+```
+
+## 4. Adding an E2E test
+
+1. Create `e2e/<flow>.spec.ts`
+2. Use `page.goto("/")` etc.; `baseURL` is `http://localhost:3000` (webServer handles startup)
+3. Run `npm run test:e2e` (add `--project=chromium` for speed)
+4. First run on a machine: `npx playwright install` (browsers download per-OS)
 
 ## 5. What to Test (priorities, from RULES.md R6.7)
 
@@ -62,12 +56,12 @@ handles modern browser matrix + is the community default for Next.js E2E.
 |---|---|
 | 1 | Bug fixes — a regression test that failed before the fix |
 | 2 | Pure business logic (R3.5 makes this easy by design) |
-| 3 | Components with non-trivial interaction (forms, theme toggle) |
+| 3 | Components with non-trivial interaction (forms, theme toggle, command palette) |
 | 4 | E2E critical user paths (when the app has real flows) |
 
-## 6. Conventions
+## 6. Maintenance notes
 
-- Test files: `*.test.ts(x)` colocated, or `/tests` — consistent per project.
-- One behavior per test; descriptive names ("toggles dark mode when pressing d outside inputs").
-- No snapshot tests of large components (maintenance trap).
-- CI (when it exists) must run: lint → typecheck → unit → build → e2e.
+- **Do NOT bump `@vitejs/plugin-react` past v5** without re-checking: v6 (rolldown) conflicts with shadcn CLI's `@babel/core@7` pin (ERESOLVE). See CHG-0014.
+- Playwright browsers live in `%LOCALAPPDATA%\ms-playwright` — re-run `npx playwright install` after Playwright version bumps.
+- CI chain rule: lint → typecheck → unit → build → (e2e only when a preview env exists).
+- Coverage tooling is not installed; add `@vitest/coverage-v8` when coverage numbers are needed.
