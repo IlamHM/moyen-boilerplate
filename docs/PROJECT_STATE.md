@@ -1,6 +1,6 @@
 # PROJECT_STATE.md
 
-**Last Updated:** 2026-10-03 14:00 (UTC+7) by AI (Claude) — CHG-0013
+**Last Updated:** 2026-10-03 15:10 (UTC+7) by AI (Claude) — CHG-0014
 **Active Context:** A (Next.js) — evidence: `next@16.3.6` in `package.json`, `app/` dir present, `components.json` present
 **Current Branch:** `dev` (tracking `origin/dev`; remote `origin` → https://github.com/IlamHM/moyen-boilerplate.git)
 
@@ -29,7 +29,7 @@ project starts with identical tooling, conventions, and documentation structure.
 | Format     | Prettier (+tailwind plugin) | ^3.9.9 | `package.json`                  |
 | DB         | — NOT INSTALLED        | —        | see `docs/SCHEMA_DATABASE.md`       |
 | Auth       | — NOT INSTALLED        | —        | —                                   |
-| Testing    | — NOT INSTALLED        | —        | see `docs/guides/HOW_TO_ADD_TESTS.md` |
+| Testing    | Vitest + RTL (unit) + Playwright (E2E) | vitest@4.1.11, @playwright/test@1.63.0 | `package.json` + `vitest.config.ts` + `playwright.config.ts` |
 
 ## 3. Architecture Snapshot
 
@@ -68,6 +68,7 @@ No database yet. When one is added, document tables/relations here and in
 | ADR-0006 | npm is the single package manager; `pnpm-lock.yaml` deleted | 2026-03-10 | Two coexisting lockfiles cause phantom "missing dependency" bugs; npm was the last used and lockfile is committed | Accepted |
 | ADR-0007 | `main` is protected: changes merge into `main` only via PR (locally: PR-equivalent with recorded user approval) | 2026-03-10 | User mandate; keeps `main` always reviewable/stable; operational rules in RULES.md §8 (R7.1, R7.5) | Accepted |
 | ADR-0009 | During development, the PR/merge `dev` → `main` is performed exclusively by the user, never by the AI | 2026-10-03 | User mandate: AI keeps working on `dev` (feature branches → `dev`); release timing and the PR action itself are the user's call. Refines ADR-0007 (the PR-only rule stands; who executes it changes) | Accepted |
+| ADR-0010 | Testing stack: Vitest + React Testing Library (unit/component, jsdom, globals on, colocated `*.test.tsx`); Playwright (E2E, `e2e/` dir, webServer auto-start). E2E local-only (not in CI) | 2026-10-03 | Vitest is ESM/TS-native (no jest friction with Next 16); colocated tests match shadcn convention; E2E in CI would need browser install + dev server (slow, flaky) with no deploy-preview env yet | Accepted |
 | ADR-0008 | Icon library switched to `lucide-react` (replaces `@phosphor-icons/react`) | 2026-03-10 | Phosphor main entry calls `createContext` (client-only), breaking Server Components; Lucide is RSC-safe and the shadcn CLI default | Accepted |
 
 ## 7. Known Issues / Tech Debt
@@ -75,15 +76,15 @@ No database yet. When one is added, document tables/relations here and in
 | ID  | Description                                                          | Severity | Workaround | Owner |
 |-----|----------------------------------------------------------------------|----------|------------|-------|
 | KI-1| shadcn preset component set incomplete vs. my-erp reference: `form`, `data-table` NOT in radix-rhea registry (form handling via `field`/`item` instead); my-erp customs (`attachment`, `bubble`, `message`, `questionnaire`, `use-toast`) absent — build manually per feature when needed | Medium | Add per `docs/guides/HOW_TO_ADD_FEATURES.md` | — |
-| KI-2| No test runner installed                                             | Medium   | See `docs/guides/HOW_TO_ADD_TESTS.md` | — |
+| KI-2| ~~No test runner installed~~ RESOLVED 2026-10-03: Vitest + RTL + Playwright installed (CHG-0014); unit tests run in CI, E2E local-only (`npm run test:e2e`) | — | — | — |
 | KI-3| ~~No remote repository configured~~ RESOLVED 2026-10-03: `origin` → https://github.com/IlamHM/moyen-boilerplate.git; `main` + `dev` pushed with upstream tracking | — | — | — |
 | KI-4| No `.env.example` file yet (no env vars defined)                     | Low      | Create when first env var is needed | — |
 | KI-5| `next build` type-check worker crashes on this Windows host with exit code 3221225786 (0xC0000142 STATUS_DLL_INIT_FAILED); reported as "Failed to type check" with no detail. NOT a code error: `tsc --noEmit` passes and a full build passes with `typescript.ignoreBuildErrors` (compile + 8/8 static pages). CI (Linux) unaffected | Low | Verify types with `npx tsc --noEmit`; rely on CI for full build. If a local full build is ever required, investigate DLL/AV exclusions for `node.exe` worker processes | — |
 
 ## 8. Task Board
 
-- [ ] TODO: Set up test runner (Vitest + Playwright) — see guides
 - [ ] TODO: Add DB layer when a project requires it (Prisma default)
+- [x] DONE: Set up test runner (KI-2 resolved 2026-10-03: Vitest + RTL unit, Playwright E2E — CHG-0014, ADR-0010)
 - [x] DONE: Configure remote repository (KI-3 resolved 2026-10-03: `origin` → https://github.com/IlamHM/moyen-boilerplate.git, `main` + `dev` pushed)
 - [x] DONE: TASK-0001 — Reorganize repo root (was `next-app/`) and consolidate `.gitignore`
 - [x] DONE: TASK-0002 — Split `AGENT_MASTER_SKILL.md` into `docs/` structure
@@ -160,6 +161,26 @@ No database yet. When one is added, document tables/relations here and in
 - **Partial-state warnings:** none
 - **Resume instruction:** n/a (DONE)
 - **Last checkpoint:** 2026-10-03 11:20 (UTC+7)
+
+### ACTIVE TASK: TASK-0006 — Test runner setup (Vitest + RTL + Playwright)
+- **Status:** DONE
+- **Goal:** Install and verify a full testing stack (unit + E2E), close KI-2, wire unit tests into CI.
+- **Plan (ordered, idempotent steps):**
+  1. [x] Read `docs/guides/HOW_TO_ADD_TESTS.md`; baseline `tsc --noEmit --incremental false` clean
+  2. [x] Branch `feat/test-runner` off `dev`
+  3. [x] Install dev deps (exact): vitest, @vitejs/plugin-react@^5, RTL (react/dom/jest-dom), jsdom, @playwright/test — v6 of plugin-react hit ERESOLVE vs shadcn's babel@7 pin, so pinned v5
+  4. [x] `vitest.config.ts` + `vitest.setup.ts` (jsdom, globals, `@` alias, jest-dom matchers, vitest/globals types)
+  5. [x] Smoke unit test `components/ui/button.test.tsx` → 3 passed
+  6. [x] `playwright.config.ts` + `e2e/home.spec.ts` + `npx playwright install chromium` → 2 passed (chromium)
+  7. [x] Scripts (`test`, `test:watch`, `test:e2e`, `test:e2e:ui`), `.gitignore` Playwright artifacts
+  8. [x] CI: add Vitest step (lint → typecheck → unit → build); E2E stays local
+  9. [x] Verify all green: vitest 3/3, playwright 2/2, tsc clean, lint 0 errors
+  10. [x] Docs: CHG-0014, ADR-0010, KI-2 closed, Task Board, this journal, guide rewrite
+- **Files touched so far:** `package.json`, `package-lock.json`, `vitest.config.ts`, `vitest.setup.ts`, `playwright.config.ts`, `components/ui/button.test.tsx`, `e2e/home.spec.ts`, `.gitignore`, `.github/workflows/ci.yml`, `docs/CHANGELOG_AI.md`, `docs/PROJECT_STATE.md`, `docs/guides/HOW_TO_ADD_TESTS.md`
+- **Files NOT yet touched but required:** none
+- **Partial-state warnings:** none
+- **Resume instruction:** n/a (DONE)
+- **Last checkpoint:** 2026-10-03 15:10 (UTC+7)
 
 ## 10. Drift Log
 
