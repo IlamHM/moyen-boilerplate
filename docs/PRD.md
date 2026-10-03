@@ -39,7 +39,7 @@ curated starting point.
 - Database / ORM (add Prisma when a project needs it; document in `docs/SCHEMA_DATABASE.md`)
 - Authentication (Auth.js/Clerk/etc. — project decision)
 - Testing framework (see `docs/guides/HOW_TO_ADD_TESTS.md` when needed)
-- CI/CD pipelines, remote hosting config
+- CI/CD pipelines beyond the included lint+typecheck+build workflow (`.github/workflows/ci.yml`), remote hosting config
 - i18n, analytics, error tracking (Sentry etc.)
 
 **Rationale:** a boilerplate must stay minimal. Every optional layer adds maintenance

@@ -3,7 +3,26 @@
 > Append-only. Newest entry at the top. Never rewrite history; add a corrective entry instead.
 > Entry IDs are sequential (CHG-0001, CHG-0002, ...). Read the latest ID before assigning the next.
 
+## [CHG-0009] Add CI pipeline (GitHub Actions: lint + typecheck + build)
+- **Date:** 2026-10-03 10:05 (UTC+7)
+- **Type:** feature
+- **Scope/Context:** A / CI infrastructure
+- **Task Ref:** user request + PRD Roadmap item 5
+- **Why:** Remote now exists (CHG-0008); PRD roadmap item 5 called for a CI pipeline (lint + typecheck + test). Test runner is not installed yet (KI-2), so the workflow covers lint + typecheck + build — the three verifications already used manually in every session.
+- **What Changed:**
+  - `.github/workflows/ci.yml` — CREATE: runs on push/PR to `main`+`dev`; Node 20 with npm cache; `npm ci` → `npm run lint` → `npm run typecheck` → `npm run build`; concurrency group cancels superseded runs per ref
+  - `README.md` — EDIT: "not included" list no longer claims CI/CD is absent; links the workflow file
+  - `docs/PRD.md` — EDIT: §4 Out of Scope narrowed to "CI/CD beyond the included workflow"
+- **DB / Infra Impact:** GitHub Actions runs on push (public repo: free)
+- **Breaking?:** no
+- **Verification:** RUN (local, mirrors workflow steps): `npm run lint` PASS, `npx tsc --noEmit` PASS (was green in CHG-0007). NOT RUN: the workflow itself — it triggers on push of this commit; check the Actions tab on GitHub after push (assumption: local parity implies CI parity, both run the same scripts on Node 20).
+- **Rollback Plan:** delete `.github/workflows/ci.yml`; revert README/PRD edits
+- **Follow-ups:** add test jobs when a runner is installed (KI-2 → HOW_TO_ADD_TESTS.md); consider branch protection on `main` now that CI exists to gate PRs (still pending from CHG-0008)
+- **Assumptions Made:** user's request means a plain workflow file (no secrets, no deploy steps); `npm ci` works because `package-lock.json` is committed
+- **Confidence:** High
+
 ## [CHG-0008] Configure remote repository + push main/dev; docs sync (closes KI-3)
+
 - **Date:** 2026-10-03 09:32 (UTC+7)
 - **Type:** chore
 - **Scope/Context:** A / git remote + documentation

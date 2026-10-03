@@ -22,8 +22,9 @@ copy it, `npm install`, and start building features on day one.
 | Theming | next-themes (light/dark/system, hotkey `d`) |
 | Tooling | ESLint + Prettier |
 
-Deliberately **not** included (add per project): database/ORM, auth, test runner,
-CI/CD. See `docs/PRD.md` for scope rationale.
+Deliberately **not** included (add per project): database/ORM, auth, test runner.
+CI (lint + typecheck + build via GitHub Actions) IS included — see
+[`.github/workflows/ci.yml`](./.github/workflows/ci.yml). See `docs/PRD.md` for scope rationale.
 
 ## Quickstart
 
