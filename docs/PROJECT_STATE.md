@@ -1,6 +1,6 @@
 # PROJECT_STATE.md
 
-**Last Updated:** 2026-10-03 13:30 (UTC+7) by AI (Claude) — CHG-0012
+**Last Updated:** 2026-10-03 14:00 (UTC+7) by AI (Claude) — CHG-0013
 **Active Context:** A (Next.js) — evidence: `next@16.3.6` in `package.json`, `app/` dir present, `components.json` present
 **Current Branch:** `dev` (tracking `origin/dev`; remote `origin` → https://github.com/IlamHM/moyen-boilerplate.git)
 
@@ -67,6 +67,7 @@ No database yet. When one is added, document tables/relations here and in
 | ADR-0005 | UI foundation: full shadcn radix-rhea component set (52 files); charts = Recharts via `chart`; interactive tables = `@tanstack/react-table` (headless, `data-table` not in this registry); toast = sonner | 2026-03-10 | Recharts is composable, themeable via CSS vars, the shadcn-blessed path; TanStack Table is headless so presentational cost stays zero; sonner replaces legacy `toast`/`use-toast` | Accepted |
 | ADR-0006 | npm is the single package manager; `pnpm-lock.yaml` deleted | 2026-03-10 | Two coexisting lockfiles cause phantom "missing dependency" bugs; npm was the last used and lockfile is committed | Accepted |
 | ADR-0007 | `main` is protected: changes merge into `main` only via PR (locally: PR-equivalent with recorded user approval) | 2026-03-10 | User mandate; keeps `main` always reviewable/stable; operational rules in RULES.md §8 (R7.1, R7.5) | Accepted |
+| ADR-0009 | During development, the PR/merge `dev` → `main` is performed exclusively by the user, never by the AI | 2026-10-03 | User mandate: AI keeps working on `dev` (feature branches → `dev`); release timing and the PR action itself are the user's call. Refines ADR-0007 (the PR-only rule stands; who executes it changes) | Accepted |
 | ADR-0008 | Icon library switched to `lucide-react` (replaces `@phosphor-icons/react`) | 2026-03-10 | Phosphor main entry calls `createContext` (client-only), breaking Server Components; Lucide is RSC-safe and the shadcn CLI default | Accepted |
 
 ## 7. Known Issues / Tech Debt

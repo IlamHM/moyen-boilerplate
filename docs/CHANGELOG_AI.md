@@ -3,6 +3,24 @@
 > Append-only. Newest entry at the top. Never rewrite history; add a corrective entry instead.
 > Entry IDs are sequential (CHG-0001, CHG-0002, ...). Read the latest ID before assigning the next.
 
+## [CHG-0013] Rule: AI never PRs/merges into `main` during development — user-owned release gate
+- **Date:** 2026-10-03 (UTC+7)
+- **Type:** docs
+- **Scope/Context:** A / git protocol + agent configuration
+- **Task Ref:** user request ("keep di dev dulu... selama development ini ngga perlu lakuin PR ke main, biar gw sendiri aja")
+- **Why:** The user wants `dev` to remain the working branch during development, and the PR/merge into `main` (a release action, ADR-0007) to be executed by the user personally — the AI must never initiate or perform it, and shouldn't keep nudging about it either.
+- **What Changed:**
+  - `docs/RULES.md` — EDIT: R7.5 retitled "release action, owned by the user": during development the AI never performs, prepares for action, or prompts the PR/merge into `main`; AI works on `dev` (or feature branches → `dev`) and stops there. Replaced the outdated "local PR-equivalent fallback" wording (superseded — the user executes PRs themselves now)
+  - `AGENTS.md` — EDIT: new Core Rule 0 "User-Owned Release Gate" (always-on baseline must carry this rule so every session sees it without loading deeper docs)
+  - `docs/PROJECT_STATE.md` — EDIT: ADR-0009 added (refines ADR-0007: PR-only rule stands, executor is the user); Last Updated bumped
+- **DB / Infra Impact:** none
+- **Breaking?:** no (behavioral/docs only; no code touched)
+- **Verification:** RUN: read-back of edited R7.5 / AGENTS.md rule 0 / ADR-0009 — wording consistent, no conflicting "AI does PR" text remains in those locations. NOT RUN: tsc/lint (docs-only change).
+- **Rollback Plan:** `git revert` this commit
+- **Follow-ups:** when the user later wants release automation, ADR-0009/R7.5 must be revised by an explicit user decision
+- **Assumptions Made:** "selama development" = until the user explicitly says otherwise; pushing `dev` to `origin` remains AI-allowed (only `main` is gated)
+- **Confidence:** High
+
 ## [CHG-0012] Consolidate agent instructions into AGENTS.md, drop duplicate clinerules file
 - **Date:** 2026-10-03 (UTC+7)
 - **Type:** docs
