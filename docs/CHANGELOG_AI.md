@@ -3,6 +3,24 @@
 > Append-only. Newest entry at the top. Never rewrite history; add a corrective entry instead.
 > Entry IDs are sequential (CHG-0001, CHG-0002, ...). Read the latest ID before assigning the next.
 
+## [CHG-0012] Consolidate agent instructions into AGENTS.md, drop duplicate clinerules file
+- **Date:** 2026-10-03 (UTC+7)
+- **Type:** docs
+- **Scope/Context:** A / documentation + agent configuration
+- **Task Ref:** user request (tidy up after AGENTS.md consolidation)
+- **Why:** The same role/persona/rules content existed in two places: `.clinerules/intructions/ilham-instruction.instructions.md` and `AGENTS.md`. Two sources of truth for agent behavior will drift. AGENTS.md is the always-on baseline (auto-loaded via `CLAUDE.md`), so it should be the single home.
+- **What Changed:**
+  - `AGENTS.md` — EDIT: appended Role & Persona, Core Rules & Constraints, Strict Context Boundaries, Junior-Mid Enablement & Output Standards (moved from the clinerules file), plus a new "Project Rules Loading Order" section defining when deeper docs (`AGENT_MASTER_SKILL.md`, `docs/RULES.md`, `docs/PROJECT_STATE.md`) may be read
+  - `.clinerules/intructions/ilham-instruction.instructions.md` — DELETE: duplicate of the above (typo'd path `intructions/` also removed)
+- **DB / Infra Impact:** none
+- **Breaking?:** no (docs/config only; no code touched)
+- **Verification:** RUN: `git diff --cached --stat` before commit — exactly 2 files (1 edit, 1 delete), content matches intended consolidation. NOT RUN: tsc/lint (docs-only change, no code affected).
+- **Rollback Plan:** `git revert 7a6b269`
+- **Follow-ups:** none
+- **Assumptions Made:** `.clinerules/` had no other consumers; AGENTS.md is the canonical agent entry point per ADR-0003's docs-centralization spirit
+- **Confidence:** High
+- **Note:** commit `7a6b269` landed before this changelog entry existed (order inverted vs. protocol); logged here as the corrective record — see Drift Log
+
 ## [CHG-0011] Fix 3 lint errors from react-hooks v6 rules (CHG-0010 follow-up)
 - **Date:** 2026-10-03 (UTC+7)
 - **Type:** fix

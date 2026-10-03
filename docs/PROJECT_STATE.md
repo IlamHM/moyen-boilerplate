@@ -1,6 +1,6 @@
 # PROJECT_STATE.md
 
-**Last Updated:** 2026-10-03 12:05 (UTC+7) by AI (Claude)
+**Last Updated:** 2026-10-03 13:30 (UTC+7) by AI (Claude) — CHG-0012
 **Active Context:** A (Next.js) — evidence: `next@16.3.6` in `package.json`, `app/` dir present, `components.json` present
 **Current Branch:** `dev` (tracking `origin/dev`; remote `origin` → https://github.com/IlamHM/moyen-boilerplate.git)
 
@@ -176,4 +176,5 @@ No database yet. When one is added, document tables/relations here and in
 | 2026-10-03 | `npx tsc --noEmit` returned a false PASS during TASK-0005 because stale `tsconfig.tsbuildinfo` (incremental cache) hid 3 real type errors; deleting the cache exposed them | Fixed pre-commit; lesson recorded: when typecheck results are surprising, re-run with `--incremental false` (or delete `tsconfig.tsbuildinfo`) before trusting the result. See also KI-5 |
 | 2026-10-03 | `next build` on this Windows host crashes the type-check worker (exit 3221225786 / 0xC0000142) and reports "Failed to type check" with no diagnostic; misleading vs. actual `tsc` results | Recorded as KI-5; verified NOT a code error (build passes with `ignoreBuildErrors`, `tsc --noEmit` passes); CI on Linux unaffected |
 | 2026-10-03 | CHG-0010's verification claimed "lint PASS" but 3 lint errors existed (react-hooks v6 rules: `set-state-in-effect`, `use-memo` inline) — the verification run was not trustworthy; two errors were in preset files (`ui/carousel.tsx`, `hooks/use-mobile.ts`) that predate react-hooks v6 | Fixed in CHG-0011; lesson: lint output must be re-checked after any dependency-adjacent change, and CI is the source of truth (this is exactly what CI would have caught) |
+| 2026-10-03 | Commit `7a6b269` (CHG-0012) landed with the CHG-ID in its message BEFORE the changelog entry and docs updates existed — inverted order vs. protocol (docs should be updated in the same change) | Corrective record: CHG-0012 changelog entry + PROJECT_STATE update committed immediately after; lesson: update CHANGELOG_AI.md/PROJECT_STATE.md BEFORE committing, not after |
 
