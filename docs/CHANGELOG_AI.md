@@ -3,6 +3,28 @@
 > Append-only. Newest entry at the top. Never rewrite history; add a corrective entry instead.
 > Entry IDs are sequential (CHG-0001, CHG-0002, ...). Read the latest ID before assigning the next.
 
+## [CHG-0008] Configure remote repository + push main/dev; docs sync (closes KI-3)
+- **Date:** 2026-10-03 09:32 (UTC+7)
+- **Type:** chore
+- **Scope/Context:** A / git remote + documentation
+- **Task Ref:** user request ("tambahin link remotenya") + TODO on Task Board
+- **Why:** User added the remote on the host, but branches were never pushed and all docs still claimed "local-only / no remote" (KI-3) — protocol drift.
+- **What Changed:**
+  - Remote verified: `origin` → https://github.com/IlamHM/moyen-boilerplate.git (added by the user; not created in this session)
+  - `git push -u origin main dev` — both branches pushed, upstream tracking set
+  - `docs/PROJECT_STATE.md` — EDIT: KI-3 → RESOLVED; Task Board TODO → DONE; Current Branch + Last Updated + new Drift Log row
+  - `docs/RULES.md` — EDIT: R7.4 (branch cleanup now includes remote deletion) + R7.5 (real PRs are default; local PR-equivalent fallback until branch protection is on)
+  - `docs/guides/HOW_TO_DEPLOY.md` — EDIT: §1 "no remote" → remote configured; §2.1 steps simplified to `git push origin main dev`
+  - `docs/guides/HOW_TO_ADD_FEATURES.md` — EDIT: `git pull` comment updated
+  - `README.md` — EDIT: repo link added under the title
+- **DB / Infra Impact:** none (git hosting only)
+- **Breaking?:** no
+- **Verification:** RUN: `git status -sb` → `## dev...origin/dev` (tracking set, in sync); `git branch -vv` → both `dev` and `main` track `origin/*`. Docs edits confirmed via diffs. No code touched.
+- **Rollback Plan:** `git push origin --delete main dev` to remove remote branches; `git branch --unset-upstream` per branch; revert the docs commit
+- **Follow-ups:** enable branch protection on `main` on GitHub (R7.5); define remote PR/review workflow; consider deleting remote branches post-merge per new R7.4 wording
+- **Assumptions Made:** "link remotenya" = publish the existing local repo to the already-configured `origin` (remote URL existed in git config before this session); HTTPS remote as-is, no SSH switch requested
+- **Confidence:** High
+
 ## [CHG-0007] Kitchen-sink pages smoke-test (HTTP-level) — closes CHG-0005 follow-up
 - **Date:** 2026-10-03 09:30 (UTC+7)
 - **Type:** test

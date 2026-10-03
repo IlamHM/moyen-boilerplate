@@ -75,7 +75,7 @@ and upgrade burden for projects that don't use it. Opt-in, not opt-out.
 3. Prisma + PostgreSQL layer + `SCHEMA_DATABASE.md` population
 4. Auth layer evaluation (Auth.js v5 vs Clerk) — needs an ADR when chosen
 5. CI pipeline (GitHub Actions: lint + typecheck + test)
-6. Remote repository + branch protection on `main`
+6. ~~Remote repository~~ (DONE 2026-10-03: `origin` → https://github.com/IlamHM/moyen-boilerplate.git) + branch protection on `main`
 
 ## 8. Acceptance Criteria for Changes
 

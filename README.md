@@ -1,5 +1,7 @@
 # My Boilerplate — Next.js Master Boilerplate
 
+Repo: **https://github.com/IlamHM/moyen-boilerplate** (`origin`, branches `main` + `dev`)
+
 A reusable **Next.js 16 (App Router) starter template** with a pinned shadcn design
 system and a documentation structure designed for **AI-assisted development** (and
 humans too).

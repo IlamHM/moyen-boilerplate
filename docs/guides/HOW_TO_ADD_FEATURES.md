@@ -12,7 +12,7 @@
 
 ```bash
 git checkout dev
-git pull            # (when a remote exists; repo is local-only for now)
+git pull            # remote exists: origin → github.com/IlamHM/moyen-boilerplate
 git checkout -b feat/<short-name>   # e.g. feat/user-profile
 ```
 

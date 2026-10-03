@@ -2,8 +2,9 @@
 
 ## 1. Current State (honest)
 
-**This boilerplate has no deployment configuration.** There is no remote git repository,
-no CI/CD pipeline, no hosting provider integration, and no env vars to configure.
+**This boilerplate has no deployment configuration.** The remote git repository IS configured
+(`origin` → https://github.com/IlamHM/moyen-boilerplate.git, branches `main` + `dev` pushed),
+but there is no CI/CD pipeline, no hosting provider integration, and no env vars to configure.
 Deployment is per-project, decided when a project built on this boilerplate ships.
 
 ## 2. Default Path: Vercel
@@ -12,10 +13,9 @@ Next.js (App Router) deploys to Vercel with zero config. Recommended default.
 
 ### 2.1 Steps (when ready)
 
-1. Push the repo to a remote (GitHub/GitLab/Bitbucket):
+1. Remote is already configured (`origin` → https://github.com/IlamHM/moyen-boilerplate.git). Keep branches pushed:
    ```bash
-   git remote add origin <url>
-   git push -u origin main dev
+   git push origin main dev
    ```
 2. In Vercel: "Add New Project" → import the repo. Framework preset auto-detects Next.js.
 3. Set the Production Branch: `main` (builds from `main`; `dev` → Preview deployments).

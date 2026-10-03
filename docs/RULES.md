@@ -166,8 +166,8 @@ The file is **append-only**: newest at top, IDs sequential, never rewrite histor
 - **R7.1 – Never commit directly to `main`.** `main` receives changes **only via a Pull Request (PR)** that is reviewed and merged. No exceptions, including AI sessions.
 - **R7.2 – `dev` is the integration branch.** All feature/fix/docs/chore work is branched off `dev` and merged back into `dev` (`--no-ff`).
 - **R7.3 – Branch naming:** `feat/<name>`, `fix/<name>`, `docs/<name>`, `chore/<name>`, `release/<name>` — kebab-case, short but descriptive. Examples: `feat/ui-foundation`, `fix/chart-tooltip-theme`.
-- **R7.4 – Branch lifecycle:** delete the branch after it is merged (local until a remote exists; add remote cleanup rules when KI-3 is resolved). Never re-use a merged branch name for unrelated work — create a new one.
-- **R7.5 – `dev` → `main` is a release action.** Merge only via PR (R7.1), when a coherent milestone is done (see `docs/guides/HOW_TO_DEPLOY.md`). Local-only until a remote exists — a local PR-equivalent (e.g., `git request-pull`, or a recorded explicit user approval acting as PR review) satisfies the rule; document the approval in the CHG entry.
+- **R7.4 – Branch lifecycle:** delete the branch after it is merged (local + remote once pushed: `git branch -d <name>` + `git push origin --delete <name>`). Never re-use a merged branch name for unrelated work — create a new one.
+- **R7.5 – `dev` → `main` is a release action.** Merge only via PR (R7.1), when a coherent milestone is done (see `docs/guides/HOW_TO_DEPLOY.md`). Remote exists (`origin` → github.com/IlamHM/moyen-boilerplate) — real PRs on the host are the default. Until branch protection is enabled on the host, a local PR-equivalent (e.g., `git request-pull`, or a recorded explicit user approval acting as PR review) also satisfies the rule; document the approval in the CHG entry.
 
 ### 8.2 Commit Rules
 
