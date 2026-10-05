@@ -3,6 +3,17 @@
 > Append-only. Newest entry at the top. Never rewrite history; add a corrective entry instead.
 > Entry IDs are sequential (CHG-0001, CHG-0002, ...). Read the latest ID before assigning the next.
 
+## [CHG-0019] ADR-0013 accepted; TASK-0010 closed as skipped by user decision
+- **Date:** 2026-10-05 (UTC+7)
+- **Type:** docs
+- **Scope/Context:** A / documentation (decisions closure)
+- **Task Ref:** TASK-0010, TASK-0011 (follow-up to CHG-0018)
+- **Why:** User decisions received on both open items from CHG-0018: (1) ADR-0013 (Better Auth default / Clerk opt-in / Auth.js excluded) confirmed → status Proposed → **Accepted**. (2) TASK-0010 (branch protection on `main`, blocked behind GitHub Pro for private repos) → user chose option (c) **skip protection**; the manual release gate is deemed sufficient.
+- **What Changed:**
+  - `docs/PROJECT_STATE.md` — ADR-0013 status: Proposed → **Accepted (user-confirmed 2026-10-05, CHG-0019)**. KI-6 → **CLOSED** (user decision; standing mitigation = manual release gate per ADR-0009/R7.5; revisit triggers recorded: repo goes public / GitHub Pro upgrade / added collaborators). Task Board: TASK-0010 → DONE-closed-as-SKIPPED; TASK-0011 note updated to Accepted; new TODO row for the future auth layer (mirrors the DB-layer TODO pattern — triggers only when a real project needs auth). Last Updated → CHG-0019.
+- **DB / Infra Impact:** none (docs only)
+- **Breaking?:** no
+
 ## [CHG-0018] ADR-0013: auth direction researched (Better Auth default, Clerk opt-in); TASK-0010 documented blocked
 - **Date:** 2026-10-05 (UTC+7)
 - **Type:** docs
