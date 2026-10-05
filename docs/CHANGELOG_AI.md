@@ -3,6 +3,18 @@
 > Append-only. Newest entry at the top. Never rewrite history; add a corrective entry instead.
 > Entry IDs are sequential (CHG-0001, CHG-0002, ...). Read the latest ID before assigning the next.
 
+## [CHG-0018] ADR-0013: auth direction researched (Better Auth default, Clerk opt-in); TASK-0010 documented blocked
+- **Date:** 2026-10-05 (UTC+7)
+- **Type:** docs
+- **Scope/Context:** A / documentation (auth planning + repo ops)
+- **Task Ref:** TASK-0010, TASK-0011 (from the STEP 0 + follow-up plan)
+- **Why:** (1) TASK-0011 called for research + an ADR on the future auth direction so projects inherit a decided path (mirroring ADR-0012 for the DB). (2) TASK-0010 hit a hard external blocker that must be recorded, not silently dropped.
+- **What Changed:**
+  - `docs/PROJECT_STATE.md` — NEW ADR-0013 row (status **Proposed**, awaiting user confirmation): **Better Auth** as documented default (self-hosted library, "auth lives inside your app", works with own PostgreSQL → aligns with ADR-0012's local-first no-ORM stance; credentials + email verification + sessions built in; 50+ plugins incl. passkey/2FA/organizations; project joining Vercel; ~12.6M weekly downloads); **Clerk** as opt-in SaaS alternative (prebuilt UI + dashboard, free up to 50K MRU/app, Pro from $20/mo, user data hosted in Clerk's cloud); **Auth.js/NextAuth v5 NOT recommended** — still `next-auth@5.0.0-beta` and the project itself now redirects to Better Auth ("The Auth.js project is now part of Better Auth"). No packages installed — implementation triggers only when a real project needs auth.
+  - `docs/PROJECT_STATE.md` — Task Board: TASK-0011 → DONE; TASK-0010 → BLOCKED (new KI-6): GitHub API 403 "Upgrade to GitHub Pro or make this repository public" — branch protection is a paid/private-only feature on GitHub Free. Unblock options recorded (GitHub Pro / public repo / skip; ADR-0009's user-owned release gate is the interim mitigation). Last Updated → CHG-0018.
+- **DB / Infra Impact:** none (docs only)
+- **Breaking?:** no
+
 ## [CHG-0017] TASK-0008/0009 done: CI verified green + `.env.example` + E2E full browser matrix
 - **Date:** 2026-10-05 (UTC+7)
 - **Type:** chore / docs

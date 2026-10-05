@@ -1,6 +1,6 @@
 # PROJECT_STATE.md
 
-**Last Updated:** 2026-10-05 20:45 (UTC+7) by AI (Claude) — CHG-0017
+**Last Updated:** 2026-10-05 21:15 (UTC+7) by AI (Claude) — CHG-0018
 **Active Context:** A (Next.js) — evidence: `next@16.3.6` in `package.json`, `app/` dir present, `components.json` present
 **Current Branch:** `dev` (tracking `origin/dev`; remote `origin` → https://github.com/IlamHM/moyen-boilerplate.git)
 
@@ -75,6 +75,7 @@ No database yet. When one is added, document tables/relations here and in
 | ADR-0008 | Icon library switched to `lucide-react` (replaces `@phosphor-icons/react`) | 2026-03-10 | Phosphor main entry calls `createContext` (client-only), breaking Server Components; Lucide is RSC-safe and the shadcn CLI default | Accepted |
 | ADR-0011 | DB prep: Prisma + PostgreSQL adopted as the documented direction, implemented in phases; no packages/code installed yet (docs-only Phase 0) | 2026-10-03 | User mandate: record the roadmap now so projects inherit a decided path, but keep the boilerplate free of unused DB code; phases trigger only on real project need (plan in SCHEMA_DATABASE.md §1a) | Superseded by ADR-0012 |
 | ADR-0012 | DB direction revised: **PostgreSQL (local instance) + `pg` driver, no ORM by default**; Prisma/Drizzle remain documented alternatives. Still docs-only — no packages/code installed; phases trigger on real project need | 2026-10-03 | User mandate: local Postgres keeps the dev loop self-contained; a direct `pg` query layer is dependency-light and SQL-explicit; ORMs stay opt-in per project. Revises ADR-0011 (plan location unchanged: SCHEMA_DATABASE.md §1a) | Accepted |
+| ADR-0013 | Auth direction (docs-only, researched 2026-10-05): **Better Auth as the documented default** for the future auth layer (self-hosted library, "auth lives inside your app", works directly with own PostgreSQL — aligns with ADR-0012; first-class credentials + email verification + session management built in; plugin ecosystem for passkey/2FA/organizations; joining Vercel). **Clerk as opt-in SaaS alternative** (prebuilt UI + dashboard, free up to 50K MRU/app, Pro from $20/mo, users hosted in Clerk's cloud — vendor lock-in, not self-contained). **Auth.js/NextAuth v5 not recommended**: still `next-auth@5.0.0-beta` and the project itself now redirects to Better Auth | 2026-10-05 | Research-driven: ADR-0012's local-first, no-vendor-dependency stance rules out Clerk as default; Better Auth is the same philosophy applied to auth (own DB via `pg`-compatible adapters, no SaaS dependency, MIT-style OSS); Auth.js is in maintenance/migration mode. No packages installed — triggers only when a real project needs auth | Proposed (awaiting user confirmation; see SCHEMA_DATABASE.md / PRD backlog for the trigger) |
 
 ## 7. Known Issues / Tech Debt
 
@@ -85,14 +86,15 @@ No database yet. When one is added, document tables/relations here and in
 | KI-3| ~~No remote repository configured~~ RESOLVED 2026-10-03: `origin` → https://github.com/IlamHM/moyen-boilerplate.git; `main` + `dev` pushed with upstream tracking | — | — | — |
 | KI-4| ~~No `.env.example` file yet~~ RESOLVED 2026-10-05: `.env.example` created with reserved `DATABASE_URL` (comment-only, Phase 1 per ADR-0012); firefox + webkit browsers installed and E2E full matrix verified 12/12 (CHG-0017) | — | — | — |
 | KI-5| `next build` type-check worker crashes on this Windows host with exit code 3221225786 (0xC0000142 STATUS_DLL_INIT_FAILED); reported as "Failed to type check" with no detail. NOT a code error: `tsc --noEmit` passes and a full build passes with `typescript.ignoreBuildErrors` (compile + 8/8 static pages). CI (Linux) unaffected | Low | Verify types with `npx tsc --noEmit`; rely on CI for full build. If a local full build is ever required, investigate DLL/AV exclusions for `node.exe` worker processes | — |
+| KI-6| Branch protection on `main` not enabled: repo is private on GitHub Free, and classic branch protection + rulesets require GitHub Pro (or making the repo public). API returns 403. CI check (`ci.yml`) is ready and green, so enabling protection is a one-step admin action once the plan allows it | Low | Manual release gate per ADR-0009/R7.5: user is the sole executor of `dev` → `main` PRs; nothing merges without the user's action | — |
 
 ## 8. Task Board
 
 - [ ] TODO: Add DB layer when a project requires it (PostgreSQL local + `pg` driver default per ADR-0012; roadmap in `docs/SCHEMA_DATABASE.md` §1a)
-- [ ] TODO: TASK-0010 — Enable branch protection on `main` with required CI check (needs GitHub admin; CI verified green 2026-10-05)
-- [ ] TODO: TASK-0011 — ADR-0013: auth direction research (Auth.js v5 vs Clerk), docs-only
+- [ ] BLOCKED: TASK-0010 — Branch protection on `main`: GitHub API returns 403 "Upgrade to GitHub Pro or make this repository public" — classic branch protection (and rulesets) are paid/private-only features. CI check itself is ready (workflow green on `dev`). **Unblock options (user decision):** (a) upgrade to GitHub Pro, (b) make repo public, (c) skip protection for now. R7.5/ADR-0009 (user-owned release gate) already mitigates the risk manually.
 - [x] DONE: TASK-0008 — CI pipeline verification (existing workflow `ci.yml` lint+typecheck+unit+build verified green on `dev` run 37312965385, 2026-10-05)
 - [x] DONE: TASK-0009 — `.env.example` (KI-4 resolved, reserved `DATABASE_URL`) + Playwright firefox/webkit installed + E2E full matrix 12/12 passed (CHG-0017)
+- [x] DONE: TASK-0011 — ADR-0013 drafted (auth direction: Better Auth default, Clerk opt-in, Auth.js not recommended — status Proposed, awaiting user confirmation) (CHG-0018)
 - [x] DONE: Set up test runner (KI-2 resolved 2026-10-03: Vitest + RTL unit, Playwright E2E — CHG-0014, ADR-0010)
 - [x] DONE: Configure remote repository (KI-3 resolved 2026-10-03: `origin` → https://github.com/IlamHM/moyen-boilerplate.git, `main` + `dev` pushed)
 - [x] DONE: TASK-0001 — Reorganize repo root (was `next-app/`) and consolidate `.gitignore`
