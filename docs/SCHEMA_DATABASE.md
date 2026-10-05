@@ -5,8 +5,33 @@
 **No database is installed in this boilerplate.** This is intentional (see `docs/PRD.md`
 §4 Out of Scope). There is no ORM, no migration folder, and no `DATABASE_URL` env var.
 
+**However, the database direction is decided and documented (ADR-0011):**
+**Prisma + PostgreSQL**, adopted in phases. The plan below (Section 1a) is the
+agreed roadmap; it is documentation-only until a concrete project triggers the
+relevant phase.
+
 When a project built on this boilerplate adds a database, this file becomes the data
 truth source. Follow the template below.
+
+## 1a. Phased Prisma/PostgreSQL Prep Plan (ADR-0011)
+
+Decision: **Prisma (ORM) + PostgreSQL (engine)**. Rationale: Prisma is the
+ARCHITECTURE.md default (migrations, typed client, singleton pattern fits
+App Router); Postgres matches the majority of deployment targets. Each phase is
+only started when a real project needs it — **no phase is implemented speculatively
+in the boilerplate itself**.
+
+| Phase | Scope | Trigger | Status |
+|-------|-------|---------|--------|
+| 0 | Docs only: this plan, ADR-0011, env var name reserved (`DATABASE_URL`) | done with ADR-0011 | **Done** (2026-10-03) |
+| 1 | Deps + schema skeleton: `prisma` + `@prisma/client`, `prisma/schema.prisma` with first models, `lib/db.ts` singleton, `.env.example` entry | First project that persists data | Not started |
+| 2 | Migrations + seeds: `prisma migrate dev` baseline, idempotent seed script, CI migration job | Phase 1 schema stabilizes | Not started |
+| 3 | App integration: repositories in `/server`, server actions with Zod validation, cache revalidation | First DB-backed feature | Not started |
+
+Phase rules:
+- Every phase completion = one CHG entry + ADR update if the approach changed.
+- Never skip Phase 2's baseline migration; forward-only afterwards (R3.2).
+- `DATABASE_URL` is reserved as the env var name — do not reuse it for anything else.
 
 ## 2. Adding a Database (checklist)
 

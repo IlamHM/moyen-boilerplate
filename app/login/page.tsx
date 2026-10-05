@@ -183,7 +183,7 @@ export default function LoginPage() {
             </AlertDialogContent>
           </AlertDialog>
           <p className="text-xs text-muted-foreground">
-            No account? <Link href="/settings" className="underline underline-offset-4">Explore settings</Link>
+            No account? <Link href="/login" className="underline underline-offset-4">Back to login</Link>
           </p>
         </CardFooter>
       </Card>

@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { useRouter } from "next/navigation"
-import { Calendar, ChartPie, House, Search, Settings, User, Users } from "lucide-react"
+import { Calendar, ChartPie, MapIcon, Search, Settings, User, Users } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
   Command,
@@ -39,16 +39,8 @@ type SearchEntry = {
 }
 
 function buildIndex(): SearchEntry[] {
+  // NOTE: no "Landing" entry — the landing page is outside the app shell flow.
   const entries: SearchEntry[] = [
-    {
-      id: "page-landing",
-      label: "Landing",
-      hint: "Page",
-      keywords: "home landing start",
-      icon: House,
-      href: "/",
-      group: "Pages",
-    },
     {
       id: "page-dashboard",
       label: "Dashboard",
@@ -65,6 +57,15 @@ function buildIndex(): SearchEntry[] {
       keywords: "users people team members table",
       icon: Users,
       href: "/users",
+      group: "Pages",
+    },
+    {
+      id: "page-map",
+      label: "Map",
+      hint: "Page",
+      keywords: "map leaflet locations markers geo",
+      icon: MapIcon,
+      href: "/map",
       group: "Pages",
     },
     {
