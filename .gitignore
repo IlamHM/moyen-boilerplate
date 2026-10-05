@@ -5,6 +5,10 @@
 
 # testing
 /coverage
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache
 
 # next.js
 /.next/
@@ -36,3 +40,6 @@ pnpm-debug.log*
 next-env.d.ts
 
 # NOTE: components.json MUST be committed (shadcn preset config, Section 2.6)
+.tmp/  
+*_out.txt  
+log*.txt  

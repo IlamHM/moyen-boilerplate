@@ -129,4 +129,30 @@
   html {
     @apply font-sans;
     }
+  /* Stable scrollbar gutter: prevents layout shift between short and long pages */
+  html {
+    scrollbar-gutter: stable;
+  }
+}
+
+/* NOTE: thin custom scrollbar, opt-in via `scrollbar-thin` utility.
+   WebKit + Firefox. Keep low-contrast to stay unobtrusive; dark-mode aware. */
+@utility scrollbar-thin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+
+  &::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  &::-webkit-scrollbar-thumb {
+    background: var(--border);
+    border-radius: 9999px;
+  }
+  &::-webkit-scrollbar-thumb:hover {
+    background: var(--muted-foreground);
+  }
 }

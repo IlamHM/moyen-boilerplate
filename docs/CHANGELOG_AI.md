@@ -1,0 +1,368 @@
+# CHANGELOG_AI.md
+
+> Append-only. Newest entry at the top. Never rewrite history; add a corrective entry instead.
+> Entry IDs are sequential (CHG-0001, CHG-0002, ...). Read the latest ID before assigning the next.
+
+## [CHG-0019] ADR-0013 accepted; TASK-0010 closed as skipped by user decision
+- **Date:** 2026-10-05 (UTC+7)
+- **Type:** docs
+- **Scope/Context:** A / documentation (decisions closure)
+- **Task Ref:** TASK-0010, TASK-0011 (follow-up to CHG-0018)
+- **Why:** User decisions received on both open items from CHG-0018: (1) ADR-0013 (Better Auth default / Clerk opt-in / Auth.js excluded) confirmed → status Proposed → **Accepted**. (2) TASK-0010 (branch protection on `main`, blocked behind GitHub Pro for private repos) → user chose option (c) **skip protection**; the manual release gate is deemed sufficient.
+- **What Changed:**
+  - `docs/PROJECT_STATE.md` — ADR-0013 status: Proposed → **Accepted (user-confirmed 2026-10-05, CHG-0019)**. KI-6 → **CLOSED** (user decision; standing mitigation = manual release gate per ADR-0009/R7.5; revisit triggers recorded: repo goes public / GitHub Pro upgrade / added collaborators). Task Board: TASK-0010 → DONE-closed-as-SKIPPED; TASK-0011 note updated to Accepted; new TODO row for the future auth layer (mirrors the DB-layer TODO pattern — triggers only when a real project needs auth). Last Updated → CHG-0019.
+- **DB / Infra Impact:** none (docs only)
+- **Breaking?:** no
+
+## [CHG-0018] ADR-0013: auth direction researched (Better Auth default, Clerk opt-in); TASK-0010 documented blocked
+- **Date:** 2026-10-05 (UTC+7)
+- **Type:** docs
+- **Scope/Context:** A / documentation (auth planning + repo ops)
+- **Task Ref:** TASK-0010, TASK-0011 (from the STEP 0 + follow-up plan)
+- **Why:** (1) TASK-0011 called for research + an ADR on the future auth direction so projects inherit a decided path (mirroring ADR-0012 for the DB). (2) TASK-0010 hit a hard external blocker that must be recorded, not silently dropped.
+- **What Changed:**
+  - `docs/PROJECT_STATE.md` — NEW ADR-0013 row (status **Proposed**, awaiting user confirmation): **Better Auth** as documented default (self-hosted library, "auth lives inside your app", works with own PostgreSQL → aligns with ADR-0012's local-first no-ORM stance; credentials + email verification + sessions built in; 50+ plugins incl. passkey/2FA/organizations; project joining Vercel; ~12.6M weekly downloads); **Clerk** as opt-in SaaS alternative (prebuilt UI + dashboard, free up to 50K MRU/app, Pro from $20/mo, user data hosted in Clerk's cloud); **Auth.js/NextAuth v5 NOT recommended** — still `next-auth@5.0.0-beta` and the project itself now redirects to Better Auth ("The Auth.js project is now part of Better Auth"). No packages installed — implementation triggers only when a real project needs auth.
+  - `docs/PROJECT_STATE.md` — Task Board: TASK-0011 → DONE; TASK-0010 → BLOCKED (new KI-6): GitHub API 403 "Upgrade to GitHub Pro or make this repository public" — branch protection is a paid/private-only feature on GitHub Free. Unblock options recorded (GitHub Pro / public repo / skip; ADR-0009's user-owned release gate is the interim mitigation). Last Updated → CHG-0018.
+- **DB / Infra Impact:** none (docs only)
+- **Breaking?:** no
+
+## [CHG-0017] TASK-0008/0009 done: CI verified green + `.env.example` + E2E full browser matrix
+- **Date:** 2026-10-05 (UTC+7)
+- **Type:** chore / docs
+- **Task Ref:** TASK-0008, TASK-0009 (from the STEP 0 + follow-up plan)
+- **Why:** Close out the boilerplate hardening steps that were pending after CHG-0016: verify the CI pipeline is actually green, resolve KI-4 (`.env.example`), and unblock local E2E on all three browsers (previously chromium-only because firefox/webkit weren't installed).
+- **What Changed:**
+  - STEP 0 (pre-task): CHG-0016 docs committed (`ea05b49`) on `feat/flow-polish`, merged into `dev` (`12727c8`), pushed; `dev` synced with `origin/dev` (remote already had PR #1 with CHG-0015, so the merge carried only the CHG-0016 delta)
+  - TASK-0008 — verification only (no new files): existing `.github/workflows/ci.yml` (from CHG-0014) runs `npm ci` + lint + typecheck + unit + build on push/PR to `main`/dev`; run `37312965385` on `dev` completed **success** (2026-10-05). E2E stays local-only per ADR-0010.
+  - `.env.example` — CREATED (KI-4 resolved): header warns never to commit secrets (NFR-4); single reserved var `DATABASE_URL` kept comment-only ("reserved per ADR-0012, Phase 1") with the expected `postgresql://` format; `.gitignore` negation `!.env.example` verified working
+  - TASK-0009 — Playwright browsers: firefox 155.0 (v1543) + WebKit 26.6 (v2359) installed into `%LOCALAPPDATA%\ms-playwright`; local E2E full matrix (chromium + firefox + webkit, 4 specs each) run verified **12/12 passed (13.3s)**. Note: the node downloader stalled repeatedly on this host; browsers were fetched via curl + manual extract, then `npx playwright install` re-validated (firefox accepted, webkit re-downloaded cleanly through the official installer).
+  - `docs/PROJECT_STATE.md` — EDIT: §5 env vars table now lists `DATABASE_URL` (reserved); KI-4 → RESOLVED; Task Board: TASK-0008/0009 → DONE, TASK-0010/0011 → TODO; Last Updated → CHG-0017
+- **DB / Infra Impact:** none (no app dependencies added; browsers are local dev machine tooling)
+- **Breaking?:** no
+
+## [CHG-0016] DB direction revised: PostgreSQL local + pg driver as default (docs only, ADR-0012)
+- **Date:** 2026-10-03 (UTC+7)
+- **Type:** docs
+- **Scope/Context:** A / documentation (DB planning)
+- **Task Ref:** user request (follow-up to ADR-0011 / TASK-0007)
+- **Why:** The user mandated that the Prisma phases will NOT be implemented and remain docs-scope, but the primary DB direction changes to a **local PostgreSQL** instance (Prisma stays only as an alternative option). ADR-0011's Prisma-first wording no longer matched the intended direction.
+- **What Changed:**
+  - `docs/SCHEMA_DATABASE.md` — §1 intro + §1a retitled "Phased PostgreSQL (Local) Prep Plan": decision now **PostgreSQL local + `pg` driver, no ORM by default** (ADR-0012); Phase 1 scope now `pg` + `@types/pg` + `lib/db.ts` `pg.Pool` singleton; Phase 2 now plain SQL migrations in `/db/migrations` (runner script) instead of `prisma migrate`; Phase 3 unchanged (repositories `/server`, Zod, cache revalidation); Prisma/Drizzle kept as documented alternative paths in §2 checklist; new local-first rule (Postgres at `localhost`, native or Docker; hosted = only connection string changes). All phases remain **Not started** — documentation-only.
+  - `docs/PROJECT_STATE.md` — ADR-0011 status → "Superseded by ADR-0012"; new ADR-0012 row; Task Board TODO updated; Last Updated → CHG-0016
+  - `docs/PRD.md` — Out of Scope §4 + Backlog item 3 updated to the PostgreSQL-local default (ADR-0012)
+- **DB / Infra Impact:** none (docs only; no packages installed, no code added, no DB provisioned)
+- **Breaking?:** no (documentation direction change only; no consumers)
+- **Verification:** docs-only change — cross-checked every Prisma-first reference in `docs/SCHEMA_DATABASE.md`, `docs/PRD.md`, `docs/PROJECT_STATE.md` for consistency with ADR-0012. Historical CHG-0015 entry left as-is (append-only policy). `ARCHITECTURE.md` line 13/57/68 already describe ORM-agnostic patterns (`pg` listed; `/prisma (or /drizzle)` as future folder) — left untouched, no drift.
+- **Rollback Plan:** `git revert` this docs commit; ADR-0012 row removal restores ADR-0011 as active
+- **Follow-ups:** none (phases intentionally deferred until a real project needs them)
+- **Assumptions Made:** "postgres local" = primary path is a local PostgreSQL instance (localhost, native or Docker) accessed via `pg` driver; Prisma/Drizzle remain opt-in alternatives requiring an ADR if chosen — confirmed with the user (Option B)
+- **Confidence:** High
+
+## [CHG-0015] Flow polish: docs merge, avatar fix, notifications, chart variety, Leaflet map, DB prep docs
+- **Date:** 2026-10-03 (UTC+7)
+- **Type:** feature (demo UX) + fix + docs
+- **Scope/Context:** A / app shell, landing, login, dashboard, new `/map` route, agent docs, DB planning
+- **Task Ref:** user request (TASK-0007)
+- **Why:** The demo app needed end-to-end polish: agent docs were split across two entry files, the sidebar avatar broke on icon-collapse, the notification bell was inert, landing↔app flows leaked into each other, the dashboard showed only one chart type, and there was no map demo. Additionally, the user mandated recording the Prisma/Postgres direction as documentation only — no DB code in the boilerplate yet.
+- **What Changed:**
+  - **Docs consolidation:** `AGENT_MASTER_SKILL.md` merged into `AGENTS.md` (new "Master Skill" section: boot sequence, conflict rules, quick-start prompts); old file removed via `git rm`; references updated in `README.md`, `docs/RULES.md`, `docs/ARCHITECTURE.md`
+  - **Avatar fix (`components/app-shell.tsx`):** sidebar footer user item rebuilt per shadcn sidebar convention — `SidebarMenuButton size="lg"` with `Avatar` + `DropdownMenu` (Profile / Settings / Sign out). Root cause: default-size button (h-8) + `size-8! p-2!` left a 16px content box that clipped on icon-collapse
+  - **Notifications (`components/app-shell.tsx`):** Bell button now opens a `Popover` with a `ScrollArea` list of 4 mock notifications, unread dots, unread badge count, and "Mark all read" (state from a local `initialNotifications` mock)
+  - **Flow separation:** landing "Get started" + all CTAs → `/login`; landing footer links → `/login` only; "Landing" removed from app-shell nav and `GlobalSearch` index (replaced by a `/map` entry); `app/login/page.tsx` footer link fixed (was pointing to `/settings`)
+  - **Dashboard charts (`app/dashboard/page.tsx`):** existing BarChart kept (YAxis added); added LineChart (trend), stacked AreaChart (cumulative), PieChart (traffic share) — all via `components/ui/chart.tsx` with legends, theme tokens
+  - **Map page (NEW):** `npm install leaflet@^1.9.4 react-leaflet@^5.0.0` + `@types/leaflet` (dev). `components/map-view.tsx` — client-only Leaflet view (CARTO light/dark tiles via `next-themes`, `L.divIcon` markers). `app/map/page.tsx` — loads it via `next/dynamic` with `ssr: false` (Leaflet touches `window` at import), location list sidebar with status badges + selection sync, OSM deep-link button
+  - **E2E (`e2e/home.spec.ts`):** rewritten — landing CTA → `/login`, login submit → `/dashboard`, map page renders locations + `.leaflet-container`; 4/4 pass (chromium)
+  - **DB prep docs (ADR-0011):** `docs/SCHEMA_DATABASE.md` §1a — phased Prisma/PostgreSQL plan (Phase 0 done: docs only; Phases 1–3 trigger on real project need). **No DB packages installed, no DB code added.**
+  - **Docs:** `docs/PROJECT_STATE.md` (ADR-0011, Maps row in Tech Stack, Task Board TASK-0006/0007, journal TASK-0007), `docs/ARCHITECTURE.md` (route map incl. `/map`, Maps rule)
+- **DB / Infra Impact:** none (Leaflet runs fully client-side; DB direction documented only — see ADR-0011)
+- **Breaking?:** no (demo pages; `AGENT_MASTER_SKILL.md` deletion is internal — `AGENTS.md` now carries the same content)
+- **Verification:** RUN: `npx tsc --noEmit` → clean. RUN: `npm run lint` → 0 errors. RUN: `npx playwright test --project=chromium` → 4/4 passed (landing brand, landing CTA→login, login→dashboard, map page). NOT RUN: firefox/webkit E2E (browser download interrupted in this environment — `npx playwright install firefox webkit` needed); interactive tile/marker check (visual)
+- **Rollback Plan:** `git revert` the merge commit; `npm uninstall leaflet react-leaflet && npm uninstall -D @types/leaflet`
+- **Follow-ups:** install firefox/webkit Playwright browsers when network allows and run the full local matrix; replace notification mock with a real data source when the API layer lands
+- **Assumptions Made:** react-leaflet v5 (React 19 compatible) per user approval; CARTO basemaps acceptable for demo (attribution kept); `Map` lucide icon aliased to `MapIcon` because the bare import shadows the global `Map` constructor in `global-search.tsx`
+- **Confidence:** High
+
+## [CHG-0014] Test runner: Vitest + RTL (unit) + Playwright (E2E) — closes KI-2
+- **Date:** 2026-10-03 (UTC+7)
+- **Type:** test
+- **Scope/Context:** A / testing infrastructure
+- **Task Ref:** user request + KI-2 + `docs/guides/HOW_TO_ADD_TESTS.md` §3–4
+- **Why:** Boilerplate had zero test tooling (KI-2); every change relied on typecheck + lint + manual browser checks. A runner makes regressions catchable automatically (R6.7) and unblocks the CI chain rule "lint → typecheck → unit → build".
+- **What Changed:**
+  - **Deps (all dev, pinned exact):** `vitest@4.1.11`, `@vitejs/plugin-react@5.2.0`, `@testing-library/react@16.3.3`, `@testing-library/dom@10.4.2`, `@testing-library/jest-dom@7.0.1`, `jsdom@29.1.1`, `@playwright/test@1.63.0`
+    - ⚠️ `@vitejs/plugin-react` deliberately at **v5**, NOT latest v6: v6 (rolldown-based) pulls `@rolldown/plugin-babel` → `@babel/core@^8`, conflicting with `@babel/core@7.x` required by shadcn CLI's pinned preset (ERESOLVE). v5 (babel-based) is compatible. Do not bump past v5 without re-checking this conflict.
+  - `vitest.config.ts` — CREATE: jsdom env, globals on, `@` alias → repo root (matches tsconfig), excludes `e2e/**`
+  - `vitest.setup.ts` — CREATE: `@testing-library/jest-dom/vitest` matchers + `/// <reference types="vitest/globals" />` so `tsc` knows the globals without polluting `compilerOptions.types`
+  - `components/ui/button.test.tsx` — CREATE: smoke test (render, disabled, data-variant) proving the whole unit chain works
+  - `playwright.config.ts` — CREATE: `e2e/` dir, `webServer` auto-boots `npm run dev` :3000, chromium+firefox+webkit locally / chromium-only in CI, trace on-first-retry
+  - `e2e/home.spec.ts` — CREATE: 2 smoke tests (landing renders brand; footer link navigates to /dashboard)
+  - `package.json` — EDIT: scripts `test`, `test:watch`, `test:e2e`, `test:e2e:ui`
+  - `.gitignore` — EDIT: Playwright artifacts (`test-results/`, `playwright-report/`, `blob-report/`, `playwright/.cache`)
+  - `.github/workflows/ci.yml` — EDIT: added "Unit tests (Vitest)" step (lint → typecheck → unit → build). E2E NOT in CI: needs browser install + dev server, slow/flaky; run locally via `npm run test:e2e`
+- **DB / Infra Impact:** none
+- **Breaking?:** no
+- **Verification:** RUN: `npx vitest run` → 3 passed (button.test.tsx). RUN: `npx playwright install chromium` → ok. RUN: `npx playwright test --project=chromium` → 2 passed (webServer auto-start, 12.4s). RUN: `npx tsc --noEmit --incremental false` → clean. RUN: `npm run lint` → 0 errors, 10 warnings (all pre-existing unused-import warnings, none from this change).
+- **Rollback Plan:** `git revert` the merge commit; optionally `npm uninstall` the 7 dev deps
+- **Follow-ups:** add E2E to CI later if a deploy preview env exists; more unit tests for hooks (`use-mobile`) and composites (DatePicker/ImageField) when behavior coverage is needed
+- **Assumptions Made:** colocated tests (`*.test.tsx` next to source) chosen over `/tests` dir — matches shadcn convention, recorded as ADR-0010; E2E stays local-only for now
+- **Confidence:** High
+
+## [CHG-0013] Rule: AI never PRs/merges into `main` during development — user-owned release gate
+- **Date:** 2026-10-03 (UTC+7)
+- **Type:** docs
+- **Scope/Context:** A / git protocol + agent configuration
+- **Task Ref:** user request ("keep di dev dulu... selama development ini ngga perlu lakuin PR ke main, biar gw sendiri aja")
+- **Why:** The user wants `dev` to remain the working branch during development, and the PR/merge into `main` (a release action, ADR-0007) to be executed by the user personally — the AI must never initiate or perform it, and shouldn't keep nudging about it either.
+- **What Changed:**
+  - `docs/RULES.md` — EDIT: R7.5 retitled "release action, owned by the user": during development the AI never performs, prepares for action, or prompts the PR/merge into `main`; AI works on `dev` (or feature branches → `dev`) and stops there. Replaced the outdated "local PR-equivalent fallback" wording (superseded — the user executes PRs themselves now)
+  - `AGENTS.md` — EDIT: new Core Rule 0 "User-Owned Release Gate" (always-on baseline must carry this rule so every session sees it without loading deeper docs)
+  - `docs/PROJECT_STATE.md` — EDIT: ADR-0009 added (refines ADR-0007: PR-only rule stands, executor is the user); Last Updated bumped
+- **DB / Infra Impact:** none
+- **Breaking?:** no (behavioral/docs only; no code touched)
+- **Verification:** RUN: read-back of edited R7.5 / AGENTS.md rule 0 / ADR-0009 — wording consistent, no conflicting "AI does PR" text remains in those locations. NOT RUN: tsc/lint (docs-only change).
+- **Rollback Plan:** `git revert` this commit
+- **Follow-ups:** when the user later wants release automation, ADR-0009/R7.5 must be revised by an explicit user decision
+- **Assumptions Made:** "selama development" = until the user explicitly says otherwise; pushing `dev` to `origin` remains AI-allowed (only `main` is gated)
+- **Confidence:** High
+
+## [CHG-0012] Consolidate agent instructions into AGENTS.md, drop duplicate clinerules file
+- **Date:** 2026-10-03 (UTC+7)
+- **Type:** docs
+- **Scope/Context:** A / documentation + agent configuration
+- **Task Ref:** user request (tidy up after AGENTS.md consolidation)
+- **Why:** The same role/persona/rules content existed in two places: `.clinerules/intructions/ilham-instruction.instructions.md` and `AGENTS.md`. Two sources of truth for agent behavior will drift. AGENTS.md is the always-on baseline (auto-loaded via `CLAUDE.md`), so it should be the single home.
+- **What Changed:**
+  - `AGENTS.md` — EDIT: appended Role & Persona, Core Rules & Constraints, Strict Context Boundaries, Junior-Mid Enablement & Output Standards (moved from the clinerules file), plus a new "Project Rules Loading Order" section defining when deeper docs (`AGENT_MASTER_SKILL.md`, `docs/RULES.md`, `docs/PROJECT_STATE.md`) may be read
+  - `.clinerules/intructions/ilham-instruction.instructions.md` — DELETE: duplicate of the above (typo'd path `intructions/` also removed)
+- **DB / Infra Impact:** none
+- **Breaking?:** no (docs/config only; no code touched)
+- **Verification:** RUN: `git diff --cached --stat` before commit — exactly 2 files (1 edit, 1 delete), content matches intended consolidation. NOT RUN: tsc/lint (docs-only change, no code affected).
+- **Rollback Plan:** `git revert 7a6b269`
+- **Follow-ups:** none
+- **Assumptions Made:** `.clinerules/` had no other consumers; AGENTS.md is the canonical agent entry point per ADR-0003's docs-centralization spirit
+- **Confidence:** High
+- **Note:** commit `7a6b269` landed before this changelog entry existed (order inverted vs. protocol); logged here as the corrective record — see Drift Log
+
+## [CHG-0011] Fix 3 lint errors from react-hooks v6 rules (CHG-0010 follow-up)
+- **Date:** 2026-10-03 (UTC+7)
+- **Type:** fix
+- **Scope/Context:** A / lint compliance (CI-blocking — `npm run lint` is a CI step since CHG-0009)
+- **Task Ref:** user report + TASK-0005 follow-up
+- **Why:** After CHG-0010, `npm run lint` reports 3 errors from the new eslint-plugin-react-hooks v6 rules (`react-hooks/set-state-in-effect`, `react-hooks/use-memo`). These would fail CI. CHG-0010's "lint PASS" verification was wrong — the lint run during that session did not surface these errors (see Drift Log).
+- **What Changed:**
+  - `components/global-search.tsx` — EDIT: `useMemo(buildIndex, [])` → `useMemo(() => buildIndex(), [])` (rule requires inline function); `groupOrder` array moved to module scope (`GROUP_ORDER`) so the `groups` useMemo no longer has a missing dependency (fixes the `exhaustive-deps` warning too)
+  - `hooks/use-mobile.ts` — EDIT: rewritten with `useSyncExternalStore` (subscribe to `matchMedia` change, snapshot `innerWidth < 768`, SSR snapshot `false`); removes the synchronous `setState` in effect body that `react-hooks/set-state-in-effect` flags. Behavior identical: `false` on server, correct value on client, live updates on resize
+  - `components/ui/carousel.tsx` — EDIT: initial `onSelect(api)` sync deferred one frame via `requestAnimationFrame` (cancelled on cleanup) so the effect body has no synchronous setState; event subscriptions unchanged. Buttons may lag one frame on mount — imperceptible
+- **DB / Infra Impact:** none
+- **Breaking?:** no
+- **Verification:** RUN: `npm run lint` → 0 errors 0 warnings (was 3 errors, 11 warnings); `npx tsc --noEmit` PASS; `npx tsc --noEmit --incremental false` PASS (fresh check, per Drift Log lesson on stale tsbuildinfo). NOT RUN: interactive carousel/mobile-sidebar browser check.
+- **Rollback Plan:** `git revert` the commit
+- **Follow-ups:** two of the three errors were in preset-generated files (`ui/carousel.tsx`, `hooks/use-mobile.ts`) — upstream shadcn/radix-rhea preset predates react-hooks v6; check for upstream fixes when updating the preset (ADR-0001 pin)
+- **Assumptions Made:** one-frame deferred initial sync in carousel is acceptable; `useSyncExternalStore` server snapshot `false` matches previous `undefined → !!isMobile` behavior
+- **Confidence:** High
+
+## [CHG-0010] UI additions: DatePicker + ImageField composite components, global search (command palette)
+- **Date:** 2026-10-03 (UTC+7)
+- **Type:** feature
+- **Scope/Context:** A / UI components + demo pages
+- **Task Ref:** user request ("calendar interaktif ukuran standar buat input form/filter, form upload image, search bar global") + TASK-0005
+- **Why:** Boilerplate lacked ready-to-use form inputs for dates and images, and had no global search across app data; user requested all three as new UI capabilities.
+- **What Changed:**
+  - `components/date-picker.tsx` — CREATE: `DatePicker` (popover + pinned `ui/calendar`, single select, closes on pick; standard size — not full-view) and `DateRangePicker` (range mode for filters); both accept `value`/`onChange`, reusable in any form or filter
+  - `components/image-field.tsx` — CREATE: `ImageField` (click/drag-drop upload, client-side preview via data URL, remove button, MIME + size validation with toast feedback, accessible keyboard handling); registry has no file-upload (KI-1) so built manually
+  - `components/global-search.tsx` — CREATE: `GlobalSearch` command palette (⌘K/Ctrl+K or header button); indexes users (shared mock data), pages, settings sections; results grouped Users/Settings/Pages; selection navigates with pre-applied params (`/users?q=…` filters the table, `/settings?tab=…` opens the tab). New sources plug in via `buildIndex()`
+  - `lib/mock-data.ts` — CREATE: users mock data moved out of the users page to a shared module (single source of truth for table + search index)
+  - `components/app-shell.tsx` — EDIT: header Search button (was a link to /users) replaced by `<GlobalSearch />`
+  - `app/users/page.tsx` — EDIT: table reads `?q=` search param (wrapped in Suspense per Next.js useSearchParams requirement); data from `lib/mock-data.ts`
+  - `app/settings/page.tsx` — EDIT: profile tab uses `ImageField` (avatar) + `DatePicker` (replaces inline full Calendar — form-appropriate popover size); preferences tab adds `DateRangePicker` (date-range filter demo); tab reads `?tab=` param (Suspense-wrapped)
+- **DB / Infra Impact:** none (client-side only)
+- **Breaking?:** no (demo pages only; components are additive)
+- **Verification:** RUN: `npm run lint` PASS; `npx tsc --noEmit` PASS (fresh, non-incremental, incl. `.next/types`); `npm run build` — compiled + generated all 8 routes, BUT the type-check worker crashed with Windows exit code 3221225786 (0xC0000142 STATUS_DLL_INIT_FAILED — environment-level, see Drift Log 2026-10-03). Isolation proof: with `typescript.ignoreBuildErrors` temporarily enabled the full build (compile + static generation 8/8) PASSED, and `tsc --noEmit` passes — the failure is the Windows build worker, not the code. CI (Linux, CHG-0009) runs typecheck as a separate step before build. NOT RUN: interactive browser check of the palette/date pickers.
+- **Rollback Plan:** `git revert` the commit; components are additive, pages revert to inline Calendar + local mock data
+- **Follow-ups:** interactive browser smoke-test of ⌘K palette + pickers; index additional sources in `buildIndex()` as pages/data grow; when a DB/API layer lands, replace `lib/mock-data.ts` and move search to a server endpoint
+- **Assumptions Made:** "ukuran standar" = popover-sized calendar (not a full-page view); image upload keeps client-side preview only (no upload endpoint exists — no backend installed, see PROJECT_STATE §4); search index over client-side mock data is acceptable for a boilerplate demo
+- **Confidence:** High
+
+## [CHG-0009] Add CI pipeline (GitHub Actions: lint + typecheck + build)
+- **Date:** 2026-10-03 10:05 (UTC+7)
+- **Type:** feature
+- **Scope/Context:** A / CI infrastructure
+- **Task Ref:** user request + PRD Roadmap item 5
+- **Why:** Remote now exists (CHG-0008); PRD roadmap item 5 called for a CI pipeline (lint + typecheck + test). Test runner is not installed yet (KI-2), so the workflow covers lint + typecheck + build — the three verifications already used manually in every session.
+- **What Changed:**
+  - `.github/workflows/ci.yml` — CREATE: runs on push/PR to `main`+`dev`; Node 20 with npm cache; `npm ci` → `npm run lint` → `npm run typecheck` → `npm run build`; concurrency group cancels superseded runs per ref
+  - `README.md` — EDIT: "not included" list no longer claims CI/CD is absent; links the workflow file
+  - `docs/PRD.md` — EDIT: §4 Out of Scope narrowed to "CI/CD beyond the included workflow"
+- **DB / Infra Impact:** GitHub Actions runs on push (public repo: free)
+- **Breaking?:** no
+- **Verification:** RUN (local, mirrors workflow steps): `npm run lint` PASS, `npx tsc --noEmit` PASS (was green in CHG-0007). NOT RUN: the workflow itself — it triggers on push of this commit; check the Actions tab on GitHub after push (assumption: local parity implies CI parity, both run the same scripts on Node 20).
+- **Rollback Plan:** delete `.github/workflows/ci.yml`; revert README/PRD edits
+- **Follow-ups:** add test jobs when a runner is installed (KI-2 → HOW_TO_ADD_TESTS.md); consider branch protection on `main` now that CI exists to gate PRs (still pending from CHG-0008)
+- **Assumptions Made:** user's request means a plain workflow file (no secrets, no deploy steps); `npm ci` works because `package-lock.json` is committed
+- **Confidence:** High
+
+## [CHG-0008] Configure remote repository + push main/dev; docs sync (closes KI-3)
+
+- **Date:** 2026-10-03 09:32 (UTC+7)
+- **Type:** chore
+- **Scope/Context:** A / git remote + documentation
+- **Task Ref:** user request ("tambahin link remotenya") + TODO on Task Board
+- **Why:** User added the remote on the host, but branches were never pushed and all docs still claimed "local-only / no remote" (KI-3) — protocol drift.
+- **What Changed:**
+  - Remote verified: `origin` → https://github.com/IlamHM/moyen-boilerplate.git (added by the user; not created in this session)
+  - `git push -u origin main dev` — both branches pushed, upstream tracking set
+  - `docs/PROJECT_STATE.md` — EDIT: KI-3 → RESOLVED; Task Board TODO → DONE; Current Branch + Last Updated + new Drift Log row
+  - `docs/RULES.md` — EDIT: R7.4 (branch cleanup now includes remote deletion) + R7.5 (real PRs are default; local PR-equivalent fallback until branch protection is on)
+  - `docs/guides/HOW_TO_DEPLOY.md` — EDIT: §1 "no remote" → remote configured; §2.1 steps simplified to `git push origin main dev`
+  - `docs/guides/HOW_TO_ADD_FEATURES.md` — EDIT: `git pull` comment updated
+  - `README.md` — EDIT: repo link added under the title
+- **DB / Infra Impact:** none (git hosting only)
+- **Breaking?:** no
+- **Verification:** RUN: `git status -sb` → `## dev...origin/dev` (tracking set, in sync); `git branch -vv` → both `dev` and `main` track `origin/*`. Docs edits confirmed via diffs. No code touched.
+- **Rollback Plan:** `git push origin --delete main dev` to remove remote branches; `git branch --unset-upstream` per branch; revert the docs commit
+- **Follow-ups:** enable branch protection on `main` on GitHub (R7.5); define remote PR/review workflow; consider deleting remote branches post-merge per new R7.4 wording
+- **Assumptions Made:** "link remotenya" = publish the existing local repo to the already-configured `origin` (remote URL existed in git config before this session); HTTPS remote as-is, no SSH switch requested
+- **Confidence:** High
+
+## [CHG-0007] Kitchen-sink pages smoke-test (HTTP-level) — closes CHG-0005 follow-up
+- **Date:** 2026-10-03 09:30 (UTC+7)
+- **Type:** test
+- **Scope/Context:** A / demo pages
+- **Task Ref:** follow-up from CHG-0005 (TASK-0004)
+- **Why:** The only unverified item left from TASK-0004 was a manual visual smoke-test of the kitchen-sink pages.
+- **What Changed:** no code changes. HTTP smoke-test executed against the running dev server (port 3000).
+- **DB / Infra Impact:** none
+- **Breaking?:** no
+- **Verification:** RUN: PowerShell `Invoke-WebRequest` against `/`, `/dashboard`, `/users`, `/settings`, `/login` — all 200, no error markers (`Application error` / `Internal Server Error` / `__next_error__`), healthy SSR payload sizes (40–133 KB). Dev server log clean during all five renders. NOT RUN: client-side interaction checks (theme toggle, sidebar, charts post-hydration, form input) — requires a real browser session.
+- **Rollback Plan:** n/a (no changes)
+- **Follow-ups:** optional interactive browser pass of the five pages before treating UI foundation as fully verified
+- **Assumptions Made:** an HTTP-level render check (status + error markers + payload) satisfies the "smoke-test" intent of the CHG-0005 follow-up; interactive checks logged as optional
+- **Confidence:** High
+
+- **Date:** 2026-10-03 09:18 (UTC+7)
+- **Type:** chore
+- **Scope/Context:** A / git hygiene + documentation
+- **Task Ref:** user request (audit of merge feat/pages-kitchen-sink → dev)
+- **Why:** Audit of the `feat/pages-kitchen-sink` → `dev` merge (2b6d072) found protocol gaps: R7.12 merge message lacked the TASK-ID reference, merged branches were never deleted (R7.4, pending follow-up from CHG-0005), and PROJECT_STATE.md was stale (Current Branch / Last Updated not updated post-merge).
+- **What Changed:**
+  - `feat/pages-kitchen-sink` (70b2315) and `feat/ui-foundation` (054ca51) — DELETED via `git branch -d` (both fully merged into `dev`; no commits lost)
+  - `docs/PROJECT_STATE.md` — EDIT: Current Branch → `dev` (+merge ref); Last Updated bumped; 3 new Drift Log rows (merge message missing TASK-ID; branches not deleted; docs-vs-git date mismatch 2026-03-10 vs 2026-10-03)
+  - This entry (CHG-0006) — corrective entry per the append-only rule; the merge commit message itself is NOT rewritten (R7.11 forbids history rewrite on `dev`)
+- **DB / Infra Impact:** none
+- **Breaking?:** no (docs + local branch deletion only)
+- **Verification:** RUN: `git branch` → only `dev`, `main` remain; `git branch -d` reported both branches as merged. Docs edits confirmed via diff. No code touched (no typecheck needed).
+- **Rollback Plan:** `git branch feat/pages-kitchen-sink 70b2315` and `git branch feat/ui-foundation 054ca51` restore the branches; revert the docs commit
+- **Follow-ups:** future merges must pass an explicit `-m "merge: <branch> into dev (TASK-XXXX)"` message
+- **Assumptions Made:** none — branch merge status verified with `git branch -d` (refuses unmerged branches) before deletion
+- **Confidence:** High
+
+## [CHG-0005] Kitchen-sink pages + migrate icon library from Phosphor to Lucide
+- **Date:** 2026-03-10 08:30 (UTC+7)
+- **Type:** feature
+- **Scope/Context:** A / pages + UI components
+- **Task Ref:** TASK-0004
+- **Why:** The UI foundation needed a kitchen-sink showcase (follow-up from CHG-0003); Phosphor's main entry is client-only (`createContext`), which crashed Server Components — Lucide is RSC-safe and the shadcn default.
+- **What Changed:**
+  - `app/dashboard|login|settings|users/page.tsx` — CREATE kitchen-sink demo pages; `app/page.tsx` — EDIT (icon imports)
+  - `components/app-shell.tsx` — CREATE shared app shell (sidebar nav, user menu, theme toggle)
+  - Icon migration across 27 files: `@phosphor-icons/react` → `lucide-react` (Caret*→Chevron*, DotsThree→MoreHorizontal, MagnifyingGlass→Search, Gear→Settings, SidebarSimple→PanelLeft, Spinner→LoaderCircle, CheckCircle→CircleCheck, XCircle→CircleX, ShareFat→Share2, Trash→Trash2, MinusIcon→Minus); `app/settings/page.tsx` aliases `Calendar`→`CalendarIcon` (clash with `ui/calendar`)
+  - `package.json` — +`lucide-react@^1.50.0`; `@phosphor-icons/react` removed
+  - `components.json` — `iconLibrary`: `phosphor` → `lucide`
+  - `docs/DESIGN.md`, `docs/PROJECT_STATE.md` (ADR-0008, TASK-0004, tanstack version drift fix), `README.md` — icon references updated
+- **DB / Infra Impact:** none
+- **Breaking?:** no (internal icon component names only; no external API)
+- **Verification:** RUN: `npx tsc --noEmit` PASS; `npm run build` PASS (see TASK-0004 journal). Note: earlier `npm install` runs of lucide-react were interrupted mid-write, leaving a partial package on disk — resolved by a clean background reinstall before verifying.
+- **Rollback Plan:** `git revert` TASK-0004 commit(s); reinstall `@phosphor-icons/react@^2.1.10` and revert icon names if full revert is needed
+- **Follow-ups:** manual visual smoke-test of all pages in dev server; delete the merged feature branch per R7.4
+- **Assumptions Made:** user's "optimasi catatan penting" = applying the three follow-up notes from the migration summary (components.json iconLibrary, docs alignment, RSC simplification — `app/page.tsx` was already server-safe, no `"use client"` to remove)
+- **Confidence:** High
+
+## [CHG-0004] Add Git & Commit Protocol to RULES.md (PR-only merges into main)
+- **Date:** 2026-03-10 07:40 (UTC+7)
+- **Type:** docs
+- **Scope/Context:** A / behavioral rules (RULES.md)
+- **Task Ref:** user request (T1)
+- **Why:** Commit and branching rules existed only implicitly (ADR-0004 + past practice); future AI sessions had no canonical convention. User additionally mandated: no merge into `main` without going through a PR.
+- **What Changed:**
+  - `docs/RULES.md` — CREATE new §8 Git & Commit Protocol (R7.1–R7.14: branch rules incl. R7.1 PR-only into `main`; commit format Conventional Commits + TASK/CHG refs; verified-unit commits; docs-ride-along; merge rules). Renumbered §8→9 (Code Output), §9→10 (Communication), §10→11 (Pre-Send Checklist); added git checklist item; fixed layout drift (§6.5 Task Journal Rules and R1.6–R1.8 were misplaced at file end — moved to correct sections)
+  - `docs/PROJECT_STATE.md` — EDIT: ADR-0007 added; Last Updated; Drift Log row for the RULES.md layout drift
+  - `docs/guides/HOW_TO_WRITE_DOCS.md` — EDIT: stale cross-ref RULES.md §9 → §10 (language rule)
+- **DB / Infra Impact:** none
+- **Breaking?:** no (docs only)
+- **Verification:** RUN: section map check via `findstr /n "^## " docs\RULES.md` — §1..§11 sequential, no duplicates. Cross-ref search confirmed only §9→§10 needed updating (other refs: §3, §6.x, §7 unaffected). NOT RUN: typecheck/build (no code touched).
+- **Rollback Plan:** `git revert` this commit on `dev`
+- **Follow-ups:** when remote is configured (KI-3), enforce R7.1 with branch protection on the host + define remote PR/review workflow
+- **Assumptions Made:** local-only repo means a "PR" for `main` is satisfied by a local PR-equivalent with recorded user approval (documented in R7.5); single-PR-per-release to main not mandated (R7.5 ties it to milestones via HOW_TO_DEPLOY)
+- **Confidence:** High
+
+## [CHG-0003] UI Foundation: full shadcn component set + Recharts + TanStack Table + sonner
+- **Date:** 2026-03-10 07:10 (UTC+7)
+- **Type:** feature
+- **Scope/Context:** A / UI components
+- **Task Ref:** TASK-0003
+- **Why:** The boilerplate needs a complete reusable UI foundation (cards, charts, tables, modals, forms, icons, extra styles) before feature development starts. User approved the full set (±45+ components) referencing the my-erp component folder as scope guide.
+- **What Changed:**
+  - `components/ui/*` — CREATE × 52 via `shadcn add` from pinned preset `b27Gdmim` (card verified first; then accordion, alert, alert-dialog, aspect-ratio, avatar, badge, breadcrumb, calendar, carousel, chart, checkbox, collapsible, combobox, command, context-menu, dialog, drawer, dropdown-menu, empty, field, hover-card, input, input-group, input-otp, item, kbd, label, menubar, navigation-menu, pagination, popover, progress, radio-group, resizable, scroll-area, select, separator, sheet, sidebar, skeleton, slider, sonner, spinner, switch, table, tabs, textarea, toggle, toggle-group, tooltip; `button` skipped — already present/identical)
+  - `hooks/use-mobile.ts` — CREATE (sidebar dependency)
+  - `package.json` — dependencies added by CLI: `@base-ui/react`, `cmdk`, `date-fns`, `embla-carousel-react`, `input-otp`, `react-day-picker`, `react-resizable-panels`, `recharts@^3.8.0`, `sonner@^2.0.8`, `vaul`; manual: `@tanstack/react-table`
+  - `pnpm-lock.yaml` — DELETE (ADR-0006: npm is the single package manager)
+  - `app/globals.css` — EDIT: `scrollbar-gutter: stable` on html; new `scrollbar-thin` utility (WebKit + Firefox, theme-aware)
+  - `app/layout.tsx` — EDIT: mount `TooltipProvider` (delayDuration 200) + sonner `Toaster` inside ThemeProvider
+  - `docs/PROJECT_STATE.md`, `docs/DESIGN.md`, `docs/ARCHITECTURE.md` — EDIT (stack table, ADR-0005/0006, KI-1 update, task board/journal, drift log, lockfile note, UI conventions)
+- **DB / Infra Impact:** none
+- **Breaking?:** no
+- **Verification:** RUN: `npm run typecheck` PASS; `npm run build` PASS (compiled 14.9s, 4/4 static pages). Registry gap discovered: `data-table` and `form` NOT in radix-rhea registry (CLI error) — handled via TanStack + `field`/`item`.
+- **Rollback Plan:** `git revert` TASK-0003 commit on `dev`; restore `pnpm-lock.yaml` from history if needed
+- **Follow-ups:** kitchen-sink demo page; test runner (KI-2); manual `data-table` wrapper using TanStack when first needed
+- **Assumptions Made:** user's "full set" choice includes form components; Phosphor remains the icon library (no new icon dep needed)
+- **Confidence:** High
+
+## [CHG-0002] Split AGENT_MASTER_SKILL.md into docs/ structure
+- **Date:** 2026-03-10 05:30 (UTC+7)
+- **Type:** docs
+- **Scope/Context:** A / documentation
+- **Task Ref:** TASK-0002
+- **Why:** The single 667-line AGENT_MASTER_SKILL.md mixed behavioral rules, architecture targets, state protocols, and templates. Splitting into docs/ makes each concern maintainable; PROJECT_STATE and CHANGELOG_AI were also missing (protocol drift).
+- **What Changed:**
+  - `docs/PROJECT_STATE.md` — CREATE (initialized from template; filled with verified actual state)
+  - `docs/CHANGELOG_AI.md` — CREATE (this file)
+  - `docs/RULES.md` — CREATE (behavioral rules: core principles, RCA, state protocols, tiers, output protocol, checklist)
+  - `docs/ARCHITECTURE.md` — CREATE (Context A rules + context detection + verified folder structure)
+  - `docs/DESIGN.md` — CREATE (pinned shadcn preset, theme tokens, fonts)
+  - `docs/PRD.md` — CREATE (product requirements for the boilerplate itself)
+  - `docs/SCHEMA_DATABASE.md` — CREATE (honest "no DB yet" + template for future use)
+  - `docs/guides/HOW_TO_ADD_FEATURES.md` — CREATE
+  - `docs/guides/HOW_TO_MODIFY_APP.md` — CREATE
+  - `docs/guides/HOW_TO_ADD_TESTS.md` — CREATE
+  - `docs/guides/HOW_TO_DEPLOY.md` — CREATE
+  - `docs/guides/HOW_TO_DEBUG.md` — CREATE
+  - `docs/guides/HOW_TO_WRITE_DOCS.md` — CREATE
+  - `docs/guides/CONTEXTS_B_C_D.md` — CREATE (full reference for Firebase/SPA contexts, for future refactoring)
+  - `AGENT_MASTER_SKILL.md` — REWRITE (thin entry point pointing to docs/)
+  - `README.md` — REWRITE (project readme + docs map)
+- **DB / Infra Impact:** none
+- **Breaking?:** no
+- **Verification:** typecheck (`npx tsc --noEmit`) — no code touched, docs only. RUN: PASS (docs-only change; tsc previously green)
+- **Rollback Plan:** `git revert` the docs commit; restore previous AGENT_MASTER_SKILL.md from git history
+- **Follow-ups:** TODO: configure remote repository; TODO: add test runner
+- **Assumptions Made:** none — all facts verified from repo files
+- **Confidence:** High
+
+## [CHG-0001] Move next-app/ contents to repo root and consolidate .gitignore (retroactive)
+- **Date:** 2026-03-10 04:50 (UTC+7) — logged retroactively
+- **Type:** chore
+- **Scope/Context:** A / repository structure
+- **Task Ref:** TASK-0001 (user request)
+- **Why:** App lived in a nested `next-app/` folder while the repo root held only meta-docs; root-anchored ignores and tooling did not apply. Consolidating puts the app at the root (ADR-0002).
+- **What Changed:**
+  - Moved all of `next-app/*` (incl. `.git`) to repo root; removed empty `next-app/`
+  - `.gitignore` — merged root + next-app versions; removed dead drizzle rule; removed unused yarn rules; added `!.env.example`, `Thumbs.db`
+  - Renamed branch `master` → `main`; created `dev` from `main`
+  - Reinstalled dependencies (`npm ci`, 671 packages)
+- **DB / Infra Impact:** none
+- **Breaking?:** no (repo had no consumers)
+- **Verification:** RUN: `npx tsc --noEmit` PASS; `git status` clean after commit; `git check-ignore` confirmed node_modules/.env* ignored, package-lock.json tracked
+- **Rollback Plan:** `git revert 84ec5de`
+- **Follow-ups:** none
+- **Assumptions Made:** keeping next-app's git history was desired (user confirmed direction)
+- **Confidence:** High
