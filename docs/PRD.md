@@ -36,7 +36,7 @@ curated starting point.
 
 ## 4. Out of Scope (deliberately not installed — add per project)
 
-- Database / ORM (add Prisma when a project needs it; document in `docs/SCHEMA_DATABASE.md`)
+- Database / ORM (default now **PostgreSQL local + `pg` driver, no ORM** per ADR-0012; add when a project needs it; document in `docs/SCHEMA_DATABASE.md`)
 - Authentication (Auth.js/Clerk/etc. — project decision)
 - Testing framework (see `docs/guides/HOW_TO_ADD_TESTS.md` when needed)
 - CI/CD pipelines beyond the included lint+typecheck+build workflow (`.github/workflows/ci.yml`), remote hosting config
@@ -72,7 +72,7 @@ and upgrade burden for projects that don't use it. Opt-in, not opt-out.
 
 1. Test runner setup (Vitest + Playwright) — unblocks regression discipline
 2. Remaining shadcn preset components (add on demand per feature)
-3. Prisma + PostgreSQL layer + `SCHEMA_DATABASE.md` population
+3. PostgreSQL (local) + `pg` driver layer + `SCHEMA_DATABASE.md` population (ADR-0012; Prisma as opt-in alternative)
 4. Auth layer evaluation (Auth.js v5 vs Clerk) — needs an ADR when chosen
 5. CI pipeline (GitHub Actions: lint + typecheck + test)
 6. ~~Remote repository~~ (DONE 2026-10-03: `origin` → https://github.com/IlamHM/moyen-boilerplate.git) + branch protection on `main`
