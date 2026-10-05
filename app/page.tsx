@@ -98,7 +98,7 @@ export default function Page() {
               <Link href="/login">Log in</Link>
             </Button>
             <Button asChild>
-              <Link href="/dashboard">
+              <Link href="/login">
                 Get started <ArrowRight />
               </Link>
             </Button>
@@ -115,13 +115,13 @@ export default function Page() {
             Ship your next product on a boilerplate that has everything
           </h1>
           <p className="mx-auto mt-4 max-w-2xl text-balance text-muted-foreground">
-            Landing, auth, dashboard, data, and settings pages — exercising all 52 UI
+            Landing, auth, dashboard, data, and map pages — exercising all 52 UI
             components so you can verify the kit end to end.
           </p>
           <div className="mt-8 flex items-center justify-center gap-3">
             <Button size="lg" asChild>
-              <Link href="/dashboard">
-                Explore the dashboard <ArrowRight />
+              <Link href="/login">
+                Get started <ArrowRight />
               </Link>
             </Button>
             <Button size="lg" variant="outline" asChild>
@@ -287,10 +287,8 @@ export default function Page() {
             </BreadcrumbList>
           </Breadcrumb>
           <div className="flex items-center gap-4">
-            <Link href="/login" className="hover:text-foreground">Login</Link>
-            <Link href="/dashboard" className="hover:text-foreground">Dashboard</Link>
-            <Link href="/users" className="hover:text-foreground">Users</Link>
-            <Link href="/settings" className="hover:text-foreground">Settings</Link>
+            <Link href="/login" className="hover:text-foreground">Log in</Link>
+            <Link href="/login" className="hover:text-foreground">Get started</Link>
           </div>
           <p>© {new Date().getFullYear()} My Boilerplate. All rights reserved.</p>
         </div>

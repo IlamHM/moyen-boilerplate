@@ -3,6 +3,30 @@
 > Append-only. Newest entry at the top. Never rewrite history; add a corrective entry instead.
 > Entry IDs are sequential (CHG-0001, CHG-0002, ...). Read the latest ID before assigning the next.
 
+## [CHG-0015] Flow polish: docs merge, avatar fix, notifications, chart variety, Leaflet map, DB prep docs
+- **Date:** 2026-10-03 (UTC+7)
+- **Type:** feature (demo UX) + fix + docs
+- **Scope/Context:** A / app shell, landing, login, dashboard, new `/map` route, agent docs, DB planning
+- **Task Ref:** user request (TASK-0007)
+- **Why:** The demo app needed end-to-end polish: agent docs were split across two entry files, the sidebar avatar broke on icon-collapse, the notification bell was inert, landing↔app flows leaked into each other, the dashboard showed only one chart type, and there was no map demo. Additionally, the user mandated recording the Prisma/Postgres direction as documentation only — no DB code in the boilerplate yet.
+- **What Changed:**
+  - **Docs consolidation:** `AGENT_MASTER_SKILL.md` merged into `AGENTS.md` (new "Master Skill" section: boot sequence, conflict rules, quick-start prompts); old file removed via `git rm`; references updated in `README.md`, `docs/RULES.md`, `docs/ARCHITECTURE.md`
+  - **Avatar fix (`components/app-shell.tsx`):** sidebar footer user item rebuilt per shadcn sidebar convention — `SidebarMenuButton size="lg"` with `Avatar` + `DropdownMenu` (Profile / Settings / Sign out). Root cause: default-size button (h-8) + `size-8! p-2!` left a 16px content box that clipped on icon-collapse
+  - **Notifications (`components/app-shell.tsx`):** Bell button now opens a `Popover` with a `ScrollArea` list of 4 mock notifications, unread dots, unread badge count, and "Mark all read" (state from a local `initialNotifications` mock)
+  - **Flow separation:** landing "Get started" + all CTAs → `/login`; landing footer links → `/login` only; "Landing" removed from app-shell nav and `GlobalSearch` index (replaced by a `/map` entry); `app/login/page.tsx` footer link fixed (was pointing to `/settings`)
+  - **Dashboard charts (`app/dashboard/page.tsx`):** existing BarChart kept (YAxis added); added LineChart (trend), stacked AreaChart (cumulative), PieChart (traffic share) — all via `components/ui/chart.tsx` with legends, theme tokens
+  - **Map page (NEW):** `npm install leaflet@^1.9.4 react-leaflet@^5.0.0` + `@types/leaflet` (dev). `components/map-view.tsx` — client-only Leaflet view (CARTO light/dark tiles via `next-themes`, `L.divIcon` markers). `app/map/page.tsx` — loads it via `next/dynamic` with `ssr: false` (Leaflet touches `window` at import), location list sidebar with status badges + selection sync, OSM deep-link button
+  - **E2E (`e2e/home.spec.ts`):** rewritten — landing CTA → `/login`, login submit → `/dashboard`, map page renders locations + `.leaflet-container`; 4/4 pass (chromium)
+  - **DB prep docs (ADR-0011):** `docs/SCHEMA_DATABASE.md` §1a — phased Prisma/PostgreSQL plan (Phase 0 done: docs only; Phases 1–3 trigger on real project need). **No DB packages installed, no DB code added.**
+  - **Docs:** `docs/PROJECT_STATE.md` (ADR-0011, Maps row in Tech Stack, Task Board TASK-0006/0007, journal TASK-0007), `docs/ARCHITECTURE.md` (route map incl. `/map`, Maps rule)
+- **DB / Infra Impact:** none (Leaflet runs fully client-side; DB direction documented only — see ADR-0011)
+- **Breaking?:** no (demo pages; `AGENT_MASTER_SKILL.md` deletion is internal — `AGENTS.md` now carries the same content)
+- **Verification:** RUN: `npx tsc --noEmit` → clean. RUN: `npm run lint` → 0 errors. RUN: `npx playwright test --project=chromium` → 4/4 passed (landing brand, landing CTA→login, login→dashboard, map page). NOT RUN: firefox/webkit E2E (browser download interrupted in this environment — `npx playwright install firefox webkit` needed); interactive tile/marker check (visual)
+- **Rollback Plan:** `git revert` the merge commit; `npm uninstall leaflet react-leaflet && npm uninstall -D @types/leaflet`
+- **Follow-ups:** install firefox/webkit Playwright browsers when network allows and run the full local matrix; replace notification mock with a real data source when the API layer lands
+- **Assumptions Made:** react-leaflet v5 (React 19 compatible) per user approval; CARTO basemaps acceptable for demo (attribution kept); `Map` lucide icon aliased to `MapIcon` because the bare import shadows the global `Map` constructor in `global-search.tsx`
+- **Confidence:** High
+
 ## [CHG-0014] Test runner: Vitest + RTL (unit) + Playwright (E2E) — closes KI-2
 - **Date:** 2026-10-03 (UTC+7)
 - **Type:** test

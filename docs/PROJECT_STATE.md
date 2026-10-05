@@ -1,6 +1,6 @@
 # PROJECT_STATE.md
 
-**Last Updated:** 2026-10-03 15:10 (UTC+7) by AI (Claude) — CHG-0014
+**Last Updated:** 2026-10-03 17:40 (UTC+7) by AI (Claude) — CHG-0015
 **Active Context:** A (Next.js) — evidence: `next@16.3.6` in `package.json`, `app/` dir present, `components.json` present
 **Current Branch:** `dev` (tracking `origin/dev`; remote `origin` → https://github.com/IlamHM/moyen-boilerplate.git)
 
@@ -25,6 +25,7 @@ project starts with identical tooling, conventions, and documentation structure.
 | Charts     | Recharts (via shadcn `chart`) | ^3.8.0 | `package.json` + `components/ui/chart.tsx` |
 | Tables     | @tanstack/react-table (headless) | ^9.2.4   | `package.json` |
 | Toast      | sonner (via shadcn `sonner`)  | ^2.0.8 | `package.json` + `components/ui/sonner.tsx` |
+| Maps       | Leaflet + react-leaflet (client-only, dynamic import) | 1.9.4 / 5.0.0 | `package.json` + `app/map/page.tsx` |
 | Lint       | ESLint (eslint-config-next) | ^9 | `package.json` + `eslint.config.mjs`|
 | Format     | Prettier (+tailwind plugin) | ^3.9.9 | `package.json`                  |
 | DB         | — NOT INSTALLED        | —        | see `docs/SCHEMA_DATABASE.md`       |
@@ -70,6 +71,7 @@ No database yet. When one is added, document tables/relations here and in
 | ADR-0009 | During development, the PR/merge `dev` → `main` is performed exclusively by the user, never by the AI | 2026-10-03 | User mandate: AI keeps working on `dev` (feature branches → `dev`); release timing and the PR action itself are the user's call. Refines ADR-0007 (the PR-only rule stands; who executes it changes) | Accepted |
 | ADR-0010 | Testing stack: Vitest + React Testing Library (unit/component, jsdom, globals on, colocated `*.test.tsx`); Playwright (E2E, `e2e/` dir, webServer auto-start). E2E local-only (not in CI) | 2026-10-03 | Vitest is ESM/TS-native (no jest friction with Next 16); colocated tests match shadcn convention; E2E in CI would need browser install + dev server (slow, flaky) with no deploy-preview env yet | Accepted |
 | ADR-0008 | Icon library switched to `lucide-react` (replaces `@phosphor-icons/react`) | 2026-03-10 | Phosphor main entry calls `createContext` (client-only), breaking Server Components; Lucide is RSC-safe and the shadcn CLI default | Accepted |
+| ADR-0011 | DB prep: Prisma + PostgreSQL adopted as the documented direction, implemented in phases; no packages/code installed yet (docs-only Phase 0) | 2026-10-03 | User mandate: record the roadmap now so projects inherit a decided path, but keep the boilerplate free of unused DB code; phases trigger only on real project need (plan in SCHEMA_DATABASE.md §1a) | Accepted |
 
 ## 7. Known Issues / Tech Debt
 
@@ -83,7 +85,7 @@ No database yet. When one is added, document tables/relations here and in
 
 ## 8. Task Board
 
-- [ ] TODO: Add DB layer when a project requires it (Prisma default)
+- [ ] TODO: Add DB layer when a project requires it (Prisma default; roadmap now documented in `docs/SCHEMA_DATABASE.md` §1a, ADR-0011)
 - [x] DONE: Set up test runner (KI-2 resolved 2026-10-03: Vitest + RTL unit, Playwright E2E — CHG-0014, ADR-0010)
 - [x] DONE: Configure remote repository (KI-3 resolved 2026-10-03: `origin` → https://github.com/IlamHM/moyen-boilerplate.git, `main` + `dev` pushed)
 - [x] DONE: TASK-0001 — Reorganize repo root (was `next-app/`) and consolidate `.gitignore`
@@ -91,6 +93,8 @@ No database yet. When one is added, document tables/relations here and in
 - [x] DONE: TASK-0003 — UI Foundation: 52 shadcn components + Recharts + TanStack Table + sonner + scrollbar styles (ADR-0005/0006)
 - [x] DONE: TASK-0004 — Kitchen-sink pages + Phosphor→Lucide icon migration (ADR-0008)
 - [x] DONE: TASK-0005 — Composite form components (DatePicker/DateRangePicker, ImageField) + global search command palette (CHG-0010)
+- [x] DONE: TASK-0006 — Test runner: Vitest + RTL + Playwright (CHG-0014, ADR-0010)
+- [x] DONE: TASK-0007 — Flow polish: docs merge, avatar fix, notifications, landing→login→dashboard flow, chart variety, Leaflet map page (CHG-0015)
 
 ## 9. Active Task Journal
 
@@ -181,6 +185,26 @@ No database yet. When one is added, document tables/relations here and in
 - **Partial-state warnings:** none
 - **Resume instruction:** n/a (DONE)
 - **Last checkpoint:** 2026-10-03 15:10 (UTC+7)
+
+### ACTIVE TASK: TASK-0007 — Flow polish: docs merge, avatar fix, notifications, charts, Leaflet map
+- **Status:** DONE
+- **Goal:** Polish the demo app end-to-end: consolidate agent docs, fix the sidebar avatar collapse bug, add a notification popover, enforce the landing→login→dashboard flow separation, expand dashboard charts, add a `/map` page (Leaflet), and document the phased Prisma/Postgres plan (docs only).
+- **Plan (ordered, idempotent steps):**
+  1. [x] Branch `feat/flow-polish` off `dev`
+  2. [x] Merge `AGENT_MASTER_SKILL.md` into `AGENTS.md` (Master Skill section); `git rm` the old file; update references in README, RULES, ARCHITECTURE
+  3. [x] Fix avatar bug in `app-shell.tsx` footer: `SidebarMenuButton size="lg"` (shadcn-standard) — survives icon-collapse
+  4. [x] Notification popover on the Bell button: ScrollArea list, unread dots/badge, "Mark all read"
+  5. [x] Flow separation: landing CTAs → `/login` only; remove "Landing" from app nav + GlobalSearch (add `/map` entry); login footer link fixed
+  6. [x] Dashboard charts: keep BarChart (add YAxis), add LineChart, stacked AreaChart, PieChart (traffic) with legends
+  7. [x] Install `leaflet@^1.9.4` + `react-leaflet@^5.0.0` + `@types/leaflet` (dev); create `components/map-view.tsx` (theme-aware CARTO tiles, divIcon markers) + `app/map/page.tsx` (dynamic import, `ssr: false`)
+  8. [x] Fix fallout: missing `LogIn` import; `Map` icon import shadowed the global `Map` constructor → alias `MapIcon` (app-shell, global-search)
+  9. [x] E2E: rewrite `e2e/home.spec.ts` (landing→login CTA, login→dashboard, map page) — 4/4 pass on chromium
+  10. [x] Docs: SCHEMA_DATABASE §1a phased plan, ADR-0011, CHG-0015, ARCHITECTURE `/map` route, Task Board + this journal
+- **Files touched so far:** `AGENTS.md`, `README.md`, `docs/RULES.md`, `docs/ARCHITECTURE.md`, `docs/SCHEMA_DATABASE.md`, `docs/PROJECT_STATE.md`, `docs/CHANGELOG_AI.md`, `components/app-shell.tsx`, `components/global-search.tsx`, `components/map-view.tsx` (new), `app/page.tsx`, `app/login/page.tsx`, `app/dashboard/page.tsx`, `app/map/page.tsx` (new), `e2e/home.spec.ts`, `package.json`, `package-lock.json`
+- **Files NOT yet touched but required:** none
+- **Partial-state warnings:** none
+- **Resume instruction:** n/a (DONE)
+- **Last checkpoint:** 2026-10-03 17:40 (UTC+7)
 
 ## 10. Drift Log
 

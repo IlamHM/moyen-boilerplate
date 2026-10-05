@@ -24,7 +24,10 @@ This repo currently declares **Context A** (UI-only; no DB/auth yet).
 / (repo root = app root; import alias @/* → repo root)
 ├── app/
 │   ├── layout.tsx        # root layout: fonts, ThemeProvider, TooltipProvider, Toaster (sonner)
-│   ├── page.tsx          # starter page (demonstrates Button + dark-mode hint)
+│   ├── page.tsx          # landing page (marketing, pre-login; all CTAs → /login)
+│   ├── login/page.tsx    # demo login (no real auth; routes to /dashboard)
+│   ├── dashboard/page.tsx # analytics kitchen-sink: Bar/Line/Area/Pie charts via shadcn chart
+│   ├── map/page.tsx      # Leaflet map (client-only via next/dynamic ssr:false, CARTO light/dark tiles)
 │   └── globals.css       # Tailwind v4 + shadcn theme tokens (oklch) + scrollbar-thin utility
 ├── components/
 │   ├── ui/               # shadcn preset components (52 components, ADR-0005)
@@ -35,7 +38,7 @@ This repo currently declares **Context A** (UI-only; no DB/auth yet).
 ├── public/               # static assets
 ├── docs/                 # ALL documentation (see docs/guides/HOW_TO_WRITE_DOCS.md)
 ├── .clinerules/          # Cline extension rules
-├── AGENT_MASTER_SKILL.md # thin entry point → docs/
+├── AGENTS.md             # always-on agent baseline + Master Skill entry point → docs/
 ├── components.json       # shadcn config (committed; MUST NOT be git-ignored)
 ├── eslint.config.mjs / tsconfig.json / package.json / package-lock.json
 └── .gitignore
@@ -65,6 +68,7 @@ This repo currently declares **Context A** (UI-only; no DB/auth yet).
 - **Migrations:** schema changes only via migration files (`prisma migrate`). Never edit prod DB by hand. Include indexes for foreign keys and frequent filters.
 - **Caching awareness:** be explicit about `fetch` cache, `dynamic`, `revalidate`, and the dev vs production difference.
 - **Edge vs Node runtime:** the ORM/DB driver typically requires Node runtime; declare `export const runtime = "nodejs"` where needed.
+- **Maps:** Leaflet via `react-leaflet` (client-only). Pages load `components/map-view.tsx` through `next/dynamic` with `ssr: false` — Leaflet touches `window` at import time and cannot be server-rendered. Tiles: CARTO light/dark, theme-aware via `next-themes`. Use `L.divIcon` markers (avoids default-marker image asset bundling issues).
 - **Error handling:** `error.tsx`, `not-found.tsx`, `loading.tsx` per route group; typed result objects (`{ ok, data | error }`) for actions.
 
 **Common pitfalls to guard against:** hydration mismatches, leaking server-only code to client bundles, N+1 queries, missing `await` on cookies/headers/params in newer Next.js versions (check installed version), stale cache after mutations.

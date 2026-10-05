@@ -3,7 +3,7 @@
 import * as React from "react"
 import Link from "next/link"
 import { toast } from "sonner"
-import { Bar, BarChart, CartesianGrid, XAxis } from "recharts"
+import { Area, AreaChart, Bar, BarChart, CartesianGrid, Line, LineChart, Pie, PieChart, XAxis, YAxis } from "recharts"
 import { AppShell } from "@/components/app-shell"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -14,7 +14,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart"
+import { ChartContainer, ChartLegend, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/components/ui/chart"
 import { Checkbox } from "@/components/ui/checkbox"
 import {
   Command,
@@ -61,7 +61,18 @@ const revenue = [
 const chartConfig = {
   desktop: { label: "Desktop", color: "var(--chart-1)" },
   mobile: { label: "Mobile", color: "var(--chart-2)" },
-} 
+  forecast: { label: "Forecast", color: "var(--chart-3)" },
+  direct: { label: "Direct", color: "var(--chart-1)" },
+  organic: { label: "Organic", color: "var(--chart-2)" },
+  referral: { label: "Referral", color: "var(--chart-3)" },
+} satisfies ChartConfig
+
+// Traffic sources for the pie chart (share of sessions).
+const traffic = [
+  { source: "direct", value: 45 },
+  { source: "organic", value: 35 },
+  { source: "referral", value: 20 },
+]
 
 const activity = [
   { id: 1, text: "Ayu P. merged CHG-0004 into dev", time: "2h ago" },
@@ -129,10 +140,96 @@ export default function DashboardPage() {
             <BarChart data={revenue}>
               <CartesianGrid vertical={false} />
               <XAxis dataKey="month" tickLine={false} axisLine={false} />
+              <YAxis tickLine={false} axisLine={false} width={32} />
               <ChartTooltip content={<ChartTooltipContent />} />
               <Bar dataKey="desktop" fill="var(--color-desktop)" radius={4} />
               <Bar dataKey="mobile" fill="var(--color-mobile)" radius={4} />
             </BarChart>
+          </ChartContainer>
+        </CardContent>
+      </Card>
+
+      {/* Chart variety: line (trend + forecast), area (cumulative), pie (composition) */}
+      <div className="grid gap-4 md:grid-cols-2">
+        <Card>
+          <CardHeader>
+            <CardTitle>Growth trend</CardTitle>
+            <CardDescription>Actual sessions vs forecast, last 6 months</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <ChartContainer config={chartConfig} className="h-64 w-full">
+              <LineChart data={revenue}>
+                <CartesianGrid vertical={false} />
+                <XAxis dataKey="month" tickLine={false} axisLine={false} />
+                <YAxis tickLine={false} axisLine={false} width={32} />
+                <ChartTooltip content={<ChartTooltipContent />} />
+                <ChartLegend />
+                <Line
+                  dataKey="desktop"
+                  type="monotone"
+                  stroke="var(--color-desktop)"
+                  strokeWidth={2}
+                  dot={false}
+                />
+                <Line
+                  dataKey="mobile"
+                  type="monotone"
+                  stroke="var(--color-mobile)"
+                  strokeWidth={2}
+                  dot={false}
+                />
+              </LineChart>
+            </ChartContainer>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Cumulative sessions</CardTitle>
+            <CardDescription>Stacked area, desktop + mobile</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <ChartContainer config={chartConfig} className="h-64 w-full">
+              <AreaChart data={revenue}>
+                <CartesianGrid vertical={false} />
+                <XAxis dataKey="month" tickLine={false} axisLine={false} />
+                <YAxis tickLine={false} axisLine={false} width={32} />
+                <ChartTooltip content={<ChartTooltipContent />} />
+                <ChartLegend />
+                <Area
+                  dataKey="desktop"
+                  type="monotone"
+                  stackId="a"
+                  fill="var(--color-desktop)"
+                  fillOpacity={0.35}
+                  stroke="var(--color-desktop)"
+                />
+                <Area
+                  dataKey="mobile"
+                  type="monotone"
+                  stackId="a"
+                  fill="var(--color-mobile)"
+                  fillOpacity={0.35}
+                  stroke="var(--color-mobile)"
+                />
+              </AreaChart>
+            </ChartContainer>
+          </CardContent>
+        </Card>
+      </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Traffic sources</CardTitle>
+          <CardDescription>Share of sessions this month</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <ChartContainer config={chartConfig} className="mx-auto aspect-square max-h-64 w-full">
+            <PieChart>
+              <ChartTooltip content={<ChartTooltipContent hideLabel />} />
+              <ChartLegend />
+              <Pie data={traffic} dataKey="value" nameKey="source" />
+            </PieChart>
           </ChartContainer>
         </CardContent>
       </Card>

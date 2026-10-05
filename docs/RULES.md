@@ -13,7 +13,7 @@ Never write, modify, or delete code until context is established. Context = real
 
 | Priority | File / Source | Purpose |
 |---|---|---|
-| 1 | `AGENT_MASTER_SKILL.md` (entry point) + `docs/RULES.md` (this file) | Behavioral rules |
+| 1 | `AGENTS.md` (always-on baseline + Master Skill entry point) + `docs/RULES.md` (this file) | Behavioral rules |
 | 2 | `docs/PROJECT_STATE.md` | Current architecture, status, open tasks |
 | 3 | `docs/CHANGELOG_AI.md` (last 10 entries) | What changed recently and why |
 | 4 | `README.md`, `docs/**` (ARCHITECTURE, DESIGN, PRD, guides) | Intent and decisions |
@@ -94,7 +94,7 @@ Before producing code, run this checklist (briefly externally):
 
 ### 6.1 Session Boot Sequence (every session, before any work)
 
-1. Read `AGENT_MASTER_SKILL.md` → `docs/RULES.md` (this file).
+1. Read `AGENTS.md` (Master Skill section) → `docs/RULES.md` (this file).
 2. Read `docs/PROJECT_STATE.md` → report: Active Task, Task Board, open Known Issues.
 3. Read last 10 entries of `docs/CHANGELOG_AI.md`.
 4. Run `git status` + `git log --oneline -5` → report uncommitted changes, if any.

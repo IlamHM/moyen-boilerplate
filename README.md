@@ -68,7 +68,7 @@ All documentation lives in [`docs/`](./docs/):
 
 This repo is designed for AI-assisted development:
 
-- `AGENT_MASTER_SKILL.md` (repo root) is the entry point every AI session reads first.
+- `AGENTS.md` (repo root) is the always-on baseline every AI session reads first — it also carries the Master Skill (session boot sequence, conflict rules, quick-start prompts; merged from the former `AGENT_MASTER_SKILL.md`).
 - `docs/RULES.md` defines behavior: verify-don't-guess, root-cause analysis, task tiers, honest RUN/NOT RUN reporting.
 - `docs/PROJECT_STATE.md` + `docs/CHANGELOG_AI.md` track reality so a fresh AI session picks up where the last one stopped.
 
