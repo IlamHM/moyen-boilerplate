@@ -1,6 +1,6 @@
 # PROJECT_STATE.md
 
-**Last Updated:** 2026-10-03 18:10 (UTC+7) by AI (Claude) — CHG-0016
+**Last Updated:** 2026-10-05 20:45 (UTC+7) by AI (Claude) — CHG-0017
 **Active Context:** A (Next.js) — evidence: `next@16.3.6` in `package.json`, `app/` dir present, `components.json` present
 **Current Branch:** `dev` (tracking `origin/dev`; remote `origin` → https://github.com/IlamHM/moyen-boilerplate.git)
 
@@ -56,6 +56,8 @@ No database yet. When one is added, document tables/relations here and in
 ## 5. Environment Variables (names only)
 
 | Name | Scope | Required | Purpose |
+|------|-------|----------|---------|
+| `DATABASE_URL` | reserved (not used yet) | no — Phase 1 (ADR-0012) | Local PostgreSQL connection string; documented in `.env.example`, consumed only when the DB layer lands |
 
 ## 6. Architectural Decisions (ADR Index)
 
@@ -81,12 +83,16 @@ No database yet. When one is added, document tables/relations here and in
 | KI-1| shadcn preset component set incomplete vs. my-erp reference: `form`, `data-table` NOT in radix-rhea registry (form handling via `field`/`item` instead); my-erp customs (`attachment`, `bubble`, `message`, `questionnaire`, `use-toast`) absent — build manually per feature when needed | Medium | Add per `docs/guides/HOW_TO_ADD_FEATURES.md` | — |
 | KI-2| ~~No test runner installed~~ RESOLVED 2026-10-03: Vitest + RTL + Playwright installed (CHG-0014); unit tests run in CI, E2E local-only (`npm run test:e2e`) | — | — | — |
 | KI-3| ~~No remote repository configured~~ RESOLVED 2026-10-03: `origin` → https://github.com/IlamHM/moyen-boilerplate.git; `main` + `dev` pushed with upstream tracking | — | — | — |
-| KI-4| No `.env.example` file yet (no env vars defined)                     | Low      | Create when first env var is needed | — |
+| KI-4| ~~No `.env.example` file yet~~ RESOLVED 2026-10-05: `.env.example` created with reserved `DATABASE_URL` (comment-only, Phase 1 per ADR-0012); firefox + webkit browsers installed and E2E full matrix verified 12/12 (CHG-0017) | — | — | — |
 | KI-5| `next build` type-check worker crashes on this Windows host with exit code 3221225786 (0xC0000142 STATUS_DLL_INIT_FAILED); reported as "Failed to type check" with no detail. NOT a code error: `tsc --noEmit` passes and a full build passes with `typescript.ignoreBuildErrors` (compile + 8/8 static pages). CI (Linux) unaffected | Low | Verify types with `npx tsc --noEmit`; rely on CI for full build. If a local full build is ever required, investigate DLL/AV exclusions for `node.exe` worker processes | — |
 
 ## 8. Task Board
 
 - [ ] TODO: Add DB layer when a project requires it (PostgreSQL local + `pg` driver default per ADR-0012; roadmap in `docs/SCHEMA_DATABASE.md` §1a)
+- [ ] TODO: TASK-0010 — Enable branch protection on `main` with required CI check (needs GitHub admin; CI verified green 2026-10-05)
+- [ ] TODO: TASK-0011 — ADR-0013: auth direction research (Auth.js v5 vs Clerk), docs-only
+- [x] DONE: TASK-0008 — CI pipeline verification (existing workflow `ci.yml` lint+typecheck+unit+build verified green on `dev` run 37312965385, 2026-10-05)
+- [x] DONE: TASK-0009 — `.env.example` (KI-4 resolved, reserved `DATABASE_URL`) + Playwright firefox/webkit installed + E2E full matrix 12/12 passed (CHG-0017)
 - [x] DONE: Set up test runner (KI-2 resolved 2026-10-03: Vitest + RTL unit, Playwright E2E — CHG-0014, ADR-0010)
 - [x] DONE: Configure remote repository (KI-3 resolved 2026-10-03: `origin` → https://github.com/IlamHM/moyen-boilerplate.git, `main` + `dev` pushed)
 - [x] DONE: TASK-0001 — Reorganize repo root (was `next-app/`) and consolidate `.gitignore`

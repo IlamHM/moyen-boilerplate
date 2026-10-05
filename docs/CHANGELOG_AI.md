@@ -3,6 +3,20 @@
 > Append-only. Newest entry at the top. Never rewrite history; add a corrective entry instead.
 > Entry IDs are sequential (CHG-0001, CHG-0002, ...). Read the latest ID before assigning the next.
 
+## [CHG-0017] TASK-0008/0009 done: CI verified green + `.env.example` + E2E full browser matrix
+- **Date:** 2026-10-05 (UTC+7)
+- **Type:** chore / docs
+- **Task Ref:** TASK-0008, TASK-0009 (from the STEP 0 + follow-up plan)
+- **Why:** Close out the boilerplate hardening steps that were pending after CHG-0016: verify the CI pipeline is actually green, resolve KI-4 (`.env.example`), and unblock local E2E on all three browsers (previously chromium-only because firefox/webkit weren't installed).
+- **What Changed:**
+  - STEP 0 (pre-task): CHG-0016 docs committed (`ea05b49`) on `feat/flow-polish`, merged into `dev` (`12727c8`), pushed; `dev` synced with `origin/dev` (remote already had PR #1 with CHG-0015, so the merge carried only the CHG-0016 delta)
+  - TASK-0008 — verification only (no new files): existing `.github/workflows/ci.yml` (from CHG-0014) runs `npm ci` + lint + typecheck + unit + build on push/PR to `main`/dev`; run `37312965385` on `dev` completed **success** (2026-10-05). E2E stays local-only per ADR-0010.
+  - `.env.example` — CREATED (KI-4 resolved): header warns never to commit secrets (NFR-4); single reserved var `DATABASE_URL` kept comment-only ("reserved per ADR-0012, Phase 1") with the expected `postgresql://` format; `.gitignore` negation `!.env.example` verified working
+  - TASK-0009 — Playwright browsers: firefox 155.0 (v1543) + WebKit 26.6 (v2359) installed into `%LOCALAPPDATA%\ms-playwright`; local E2E full matrix (chromium + firefox + webkit, 4 specs each) run verified **12/12 passed (13.3s)**. Note: the node downloader stalled repeatedly on this host; browsers were fetched via curl + manual extract, then `npx playwright install` re-validated (firefox accepted, webkit re-downloaded cleanly through the official installer).
+  - `docs/PROJECT_STATE.md` — EDIT: §5 env vars table now lists `DATABASE_URL` (reserved); KI-4 → RESOLVED; Task Board: TASK-0008/0009 → DONE, TASK-0010/0011 → TODO; Last Updated → CHG-0017
+- **DB / Infra Impact:** none (no app dependencies added; browsers are local dev machine tooling)
+- **Breaking?:** no
+
 ## [CHG-0016] DB direction revised: PostgreSQL local + pg driver as default (docs only, ADR-0012)
 - **Date:** 2026-10-03 (UTC+7)
 - **Type:** docs
