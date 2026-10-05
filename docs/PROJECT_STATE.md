@@ -1,6 +1,6 @@
 # PROJECT_STATE.md
 
-**Last Updated:** 2026-10-03 17:40 (UTC+7) by AI (Claude) — CHG-0015
+**Last Updated:** 2026-10-03 18:10 (UTC+7) by AI (Claude) — CHG-0016
 **Active Context:** A (Next.js) — evidence: `next@16.3.6` in `package.json`, `app/` dir present, `components.json` present
 **Current Branch:** `dev` (tracking `origin/dev`; remote `origin` → https://github.com/IlamHM/moyen-boilerplate.git)
 
@@ -71,7 +71,8 @@ No database yet. When one is added, document tables/relations here and in
 | ADR-0009 | During development, the PR/merge `dev` → `main` is performed exclusively by the user, never by the AI | 2026-10-03 | User mandate: AI keeps working on `dev` (feature branches → `dev`); release timing and the PR action itself are the user's call. Refines ADR-0007 (the PR-only rule stands; who executes it changes) | Accepted |
 | ADR-0010 | Testing stack: Vitest + React Testing Library (unit/component, jsdom, globals on, colocated `*.test.tsx`); Playwright (E2E, `e2e/` dir, webServer auto-start). E2E local-only (not in CI) | 2026-10-03 | Vitest is ESM/TS-native (no jest friction with Next 16); colocated tests match shadcn convention; E2E in CI would need browser install + dev server (slow, flaky) with no deploy-preview env yet | Accepted |
 | ADR-0008 | Icon library switched to `lucide-react` (replaces `@phosphor-icons/react`) | 2026-03-10 | Phosphor main entry calls `createContext` (client-only), breaking Server Components; Lucide is RSC-safe and the shadcn CLI default | Accepted |
-| ADR-0011 | DB prep: Prisma + PostgreSQL adopted as the documented direction, implemented in phases; no packages/code installed yet (docs-only Phase 0) | 2026-10-03 | User mandate: record the roadmap now so projects inherit a decided path, but keep the boilerplate free of unused DB code; phases trigger only on real project need (plan in SCHEMA_DATABASE.md §1a) | Accepted |
+| ADR-0011 | DB prep: Prisma + PostgreSQL adopted as the documented direction, implemented in phases; no packages/code installed yet (docs-only Phase 0) | 2026-10-03 | User mandate: record the roadmap now so projects inherit a decided path, but keep the boilerplate free of unused DB code; phases trigger only on real project need (plan in SCHEMA_DATABASE.md §1a) | Superseded by ADR-0012 |
+| ADR-0012 | DB direction revised: **PostgreSQL (local instance) + `pg` driver, no ORM by default**; Prisma/Drizzle remain documented alternatives. Still docs-only — no packages/code installed; phases trigger on real project need | 2026-10-03 | User mandate: local Postgres keeps the dev loop self-contained; a direct `pg` query layer is dependency-light and SQL-explicit; ORMs stay opt-in per project. Revises ADR-0011 (plan location unchanged: SCHEMA_DATABASE.md §1a) | Accepted |
 
 ## 7. Known Issues / Tech Debt
 
@@ -85,7 +86,7 @@ No database yet. When one is added, document tables/relations here and in
 
 ## 8. Task Board
 
-- [ ] TODO: Add DB layer when a project requires it (Prisma default; roadmap now documented in `docs/SCHEMA_DATABASE.md` §1a, ADR-0011)
+- [ ] TODO: Add DB layer when a project requires it (PostgreSQL local + `pg` driver default per ADR-0012; roadmap in `docs/SCHEMA_DATABASE.md` §1a)
 - [x] DONE: Set up test runner (KI-2 resolved 2026-10-03: Vitest + RTL unit, Playwright E2E — CHG-0014, ADR-0010)
 - [x] DONE: Configure remote repository (KI-3 resolved 2026-10-03: `origin` → https://github.com/IlamHM/moyen-boilerplate.git, `main` + `dev` pushed)
 - [x] DONE: TASK-0001 — Reorganize repo root (was `next-app/`) and consolidate `.gitignore`

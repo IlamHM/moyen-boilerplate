@@ -3,6 +3,24 @@
 > Append-only. Newest entry at the top. Never rewrite history; add a corrective entry instead.
 > Entry IDs are sequential (CHG-0001, CHG-0002, ...). Read the latest ID before assigning the next.
 
+## [CHG-0016] DB direction revised: PostgreSQL local + pg driver as default (docs only, ADR-0012)
+- **Date:** 2026-10-03 (UTC+7)
+- **Type:** docs
+- **Scope/Context:** A / documentation (DB planning)
+- **Task Ref:** user request (follow-up to ADR-0011 / TASK-0007)
+- **Why:** The user mandated that the Prisma phases will NOT be implemented and remain docs-scope, but the primary DB direction changes to a **local PostgreSQL** instance (Prisma stays only as an alternative option). ADR-0011's Prisma-first wording no longer matched the intended direction.
+- **What Changed:**
+  - `docs/SCHEMA_DATABASE.md` — §1 intro + §1a retitled "Phased PostgreSQL (Local) Prep Plan": decision now **PostgreSQL local + `pg` driver, no ORM by default** (ADR-0012); Phase 1 scope now `pg` + `@types/pg` + `lib/db.ts` `pg.Pool` singleton; Phase 2 now plain SQL migrations in `/db/migrations` (runner script) instead of `prisma migrate`; Phase 3 unchanged (repositories `/server`, Zod, cache revalidation); Prisma/Drizzle kept as documented alternative paths in §2 checklist; new local-first rule (Postgres at `localhost`, native or Docker; hosted = only connection string changes). All phases remain **Not started** — documentation-only.
+  - `docs/PROJECT_STATE.md` — ADR-0011 status → "Superseded by ADR-0012"; new ADR-0012 row; Task Board TODO updated; Last Updated → CHG-0016
+  - `docs/PRD.md` — Out of Scope §4 + Backlog item 3 updated to the PostgreSQL-local default (ADR-0012)
+- **DB / Infra Impact:** none (docs only; no packages installed, no code added, no DB provisioned)
+- **Breaking?:** no (documentation direction change only; no consumers)
+- **Verification:** docs-only change — cross-checked every Prisma-first reference in `docs/SCHEMA_DATABASE.md`, `docs/PRD.md`, `docs/PROJECT_STATE.md` for consistency with ADR-0012. Historical CHG-0015 entry left as-is (append-only policy). `ARCHITECTURE.md` line 13/57/68 already describe ORM-agnostic patterns (`pg` listed; `/prisma (or /drizzle)` as future folder) — left untouched, no drift.
+- **Rollback Plan:** `git revert` this docs commit; ADR-0012 row removal restores ADR-0011 as active
+- **Follow-ups:** none (phases intentionally deferred until a real project needs them)
+- **Assumptions Made:** "postgres local" = primary path is a local PostgreSQL instance (localhost, native or Docker) accessed via `pg` driver; Prisma/Drizzle remain opt-in alternatives requiring an ADR if chosen — confirmed with the user (Option B)
+- **Confidence:** High
+
 ## [CHG-0015] Flow polish: docs merge, avatar fix, notifications, chart variety, Leaflet map, DB prep docs
 - **Date:** 2026-10-03 (UTC+7)
 - **Type:** feature (demo UX) + fix + docs

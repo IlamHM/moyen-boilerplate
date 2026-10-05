@@ -5,42 +5,47 @@
 **No database is installed in this boilerplate.** This is intentional (see `docs/PRD.md`
 §4 Out of Scope). There is no ORM, no migration folder, and no `DATABASE_URL` env var.
 
-**However, the database direction is decided and documented (ADR-0011):**
-**Prisma + PostgreSQL**, adopted in phases. The plan below (Section 1a) is the
-agreed roadmap; it is documentation-only until a concrete project triggers the
-relevant phase.
+**However, the database direction is decided and documented (ADR-0011, revised
+by ADR-0012):** **PostgreSQL (local instance)** as the primary direction,
+adopted in phases. Prisma remains an accepted alternative ORM if a project
+prefers one. The plan below (Section 1a) is the agreed roadmap; it is
+documentation-only until a concrete project triggers the relevant phase.
 
 When a project built on this boilerplate adds a database, this file becomes the data
 truth source. Follow the template below.
 
-## 1a. Phased Prisma/PostgreSQL Prep Plan (ADR-0011)
+## 1a. Phased PostgreSQL (Local) Prep Plan (ADR-0011, revised by ADR-0012)
 
-Decision: **Prisma (ORM) + PostgreSQL (engine)**. Rationale: Prisma is the
-ARCHITECTURE.md default (migrations, typed client, singleton pattern fits
-App Router); Postgres matches the majority of deployment targets. Each phase is
-only started when a real project needs it — **no phase is implemented speculatively
-in the boilerplate itself**.
+Decision: **PostgreSQL, running locally** (primary path), accessed directly via
+the `pg` driver — **no ORM by default** (ADR-0012). Rationale: local Postgres
+keeps the dev loop self-contained (no hosted service dependency); a thin `pg`
+query layer in `/server` keeps the boilerplate dependency-light and SQL-explicit;
+ORMs (Prisma/Drizzle) remain documented alternatives if a project wants typed
+models and managed migrations. Each phase is only started when a real project
+needs it — **no phase is implemented speculatively in the boilerplate itself**.
 
 | Phase | Scope | Trigger | Status |
 |-------|-------|---------|--------|
-| 0 | Docs only: this plan, ADR-0011, env var name reserved (`DATABASE_URL`) | done with ADR-0011 | **Done** (2026-10-03) |
-| 1 | Deps + schema skeleton: `prisma` + `@prisma/client`, `prisma/schema.prisma` with first models, `lib/db.ts` singleton, `.env.example` entry | First project that persists data | Not started |
-| 2 | Migrations + seeds: `prisma migrate dev` baseline, idempotent seed script, CI migration job | Phase 1 schema stabilizes | Not started |
+| 0 | Docs only: this plan, ADR-0011 + ADR-0012, env var name reserved (`DATABASE_URL`) | done with ADR-0011 + ADR-0012 revision | **Done** (2026-10-03) |
+| 1 | Deps + local engine: `pg` + `@types/pg`, `lib/db.ts` connection pool singleton (local `DATABASE_URL`), `.env.example` entry | First project that persists data | Not started |
+| 2 | Migrations + seeds: plain SQL migration files (`/db/migrations`, forward-only, runner script), idempotent seed script, CI migration job | Phase 1 schema stabilizes | Not started |
 | 3 | App integration: repositories in `/server`, server actions with Zod validation, cache revalidation | First DB-backed feature | Not started |
 
 Phase rules:
 - Every phase completion = one CHG entry + ADR update if the approach changed.
 - Never skip Phase 2's baseline migration; forward-only afterwards (R3.2).
 - `DATABASE_URL` is reserved as the env var name — do not reuse it for anything else.
+- Local-first: Postgres is expected at `localhost` (native install or Docker);
+  if a project later moves to hosted Postgres, only the connection string changes.
 
 ## 2. Adding a Database (checklist)
 
-1. **Decide the ORM** (default per ARCHITECTURE.md: **Prisma**; Drizzle also acceptable) — record the choice as a new ADR in `docs/PROJECT_STATE.md` §6.
-2. Install: `npm install prisma @prisma/client` (Prisma) — justify per RULES R3.10.
-3. `npx prisma init` → creates `prisma/schema.prisma` + `.env` entry.
+1. **Decide the access layer** (default per ADR-0012: **PostgreSQL local + `pg` driver, no ORM**; Prisma/Drizzle are acceptable alternatives — needs an ADR if chosen) — record the choice as a new ADR in `docs/PROJECT_STATE.md` §6.
+2. Primary path: `npm install pg` + `npm install -D @types/pg` — justify per RULES R3.10. (Alternative, Prisma: `npm install prisma @prisma/client`.)
+3. Primary path: create `lib/db.ts` with a `pg.Pool` singleton (local `DATABASE_URL`). (Alternative, Prisma: `npx prisma init` → `prisma/schema.prisma` + `.env` entry.)
 4. Add env var to `.env.example` (name + comment only, no value).
-5. First migration: `npx prisma migrate dev --name init`.
-6. Create a single DB client in `lib/db.ts` (global singleton pattern for dev hot reload).
+5. First migration: primary path — baseline SQL migration in `/db/migrations` via the runner script (Phase 2). (Alternative, Prisma: `npx prisma migrate dev --name init`.)
+6. Ensure the DB client in `lib/db.ts` uses the global singleton pattern (dev hot reload safety; a single `pg.Pool`).
 7. Document the schema below (Section 3 template).
 8. Update `docs/PROJECT_STATE.md` §2 (Tech Stack), §4 (Data Model), §5 (Env Vars).
 9. Append a CHG entry in `docs/CHANGELOG_AI.md` (type: feature; DB impact: yes).
