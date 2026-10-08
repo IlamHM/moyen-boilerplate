@@ -3,6 +3,23 @@
 > Append-only. Newest entry at the top. Never rewrite history; add a corrective entry instead.
 > Entry IDs are sequential (CHG-0001, CHG-0002, ...). Read the latest ID before assigning the next.
 
+## [CHG-0023] R7.17 gap fix: fresh-clone install smoke test (npm ci) added to the release checklist
+- **Date:** 2026-10-06 00:55 (UTC+7)
+- **Type:** docs (process fix)
+- **Scope/Context:** A / docs (RULES §8.4, HOW_TO_DEPLOY §5)
+- **Task Ref:** Follow-up to TASK-0013 / CHG-0022 (user caught the gap: no install-verification phase in the release checklist)
+- **Why:** CHG-0022's R7.17 checklist verified typecheck in the maintainer's working tree, which inherits a stale `node_modules` from `dev` — a fresh clone could fail `npm ci`/`npm install` (lockfile drift, missing tracked files, over-broad `.gitignore`) and the release would still pass. PRD NFR-2 ("deterministic installs: `npm ci` reproducible") demands the template proves it installs from zero before every release PR.
+- **What Changed:**
+  - `docs/RULES.md` — EDIT R7.17: new step 5 = fresh-clone install smoke test (clone the release branch into a temp dir / `git worktree add`, run `npm ci` + `npx tsc --noEmit` **inside the clone**, detached per KI-7); old verify step renumbered to step 6 and now points at the clone; temp clone deleted afterwards
+  - `docs/guides/HOW_TO_DEPLOY.md` — EDIT §5: release flow now has 7 steps; new step 4 = the fresh-clone smoke test, referencing R7.17 step 5
+- **DB / Infra Impact:** none (documentation only)
+- **Breaking?:** no — additive checklist step; future release sessions must run it before the release PR
+- **Verification:** docs-only; cross-refs checked (R7.17 step numbering vs HOW_TO_DEPLOY step 4, KI-7, KI-5)
+- **Rollback Plan:** `git revert` this commit restores the 5-step R7.17 and 6-step HOW_TO_DEPLOY §5; CHANGELOG_AI entries stay (append-only)
+- **Follow-ups:** v0.1.0's `release/v0.1.0-template` branch predates this rule — the pending v0.1.0 PR does NOT include the smoke test; apply it starting from the next release (v0.2.0+). Optionally the user can run a one-off manual fresh-clone check before merging v0.1.0
+- **Assumptions Made:** `npm ci` (not `npm install`) is the smoke-test command because it is strict against the committed lockfile (NFR-2) — a clean `npm ci` is stronger evidence than a forgiving `npm install`
+- **Confidence:** High
+
 ## [CHG-0022] Repeatable release flow: RULES §8.4 (R7.15–R7.19), R7.5 amendment, HOW_TO_DEPLOY §5 template model
 - **Date:** 2026-10-06 00:40 (UTC+7)
 - **Type:** docs (process)
