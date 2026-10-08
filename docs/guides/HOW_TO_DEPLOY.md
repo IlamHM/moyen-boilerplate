@@ -46,15 +46,18 @@ Next.js (App Router) deploys to Vercel with zero config. Recommended default.
 - Secrets only via the hosting provider's env UI or a secrets manager — never in the repo.
 - Client-exposed vars (Next.js `NEXT_PUBLIC_*`) are public by design — never put secrets there.
 
-## 5. Release Flow (branch model per ADR-0004)
+## 5. Release Flow (template model, RULES §8.4 / R7.15–R7.19)
 
 ```
-dev (integration) ──merge──▶ main (stable) ──▶ deploy
+dev (integration, living docs) ──release/vX.Y.Z-template──▶ PR ──▶ main (clean template) ──▶ clone / deploy
 ```
 
-1. `git checkout main && git merge dev`
-2. Optional: tag a release — `git tag v0.1.0 && git push origin v0.1.0`
-3. Vercel deploys `main` automatically; other hosts run the build step per their pipeline.
+1. After a milestone is merged into `dev`, the AI prompts the user to start release prep (R7.15); the user decides.
+2. Cut a fresh branch: `git checkout dev && git checkout -b release/vX.Y.Z-template`.
+3. Run the template cleanup checklist on the release branch (RULES R7.17: gitignore + untrack local-only AI logs, reset PROJECT_STATE to empty template, docs de-branding sweep, typecheck).
+4. Commit + push, then **the user** opens the PR: `gh pr create --base main --head release/vX.Y.Z-template` (R7.19 — the AI never executes it).
+5. Watch CI on the PR; merge; delete the release branch. Tag optionally: `git tag vX.Y.Z && git push origin vX.Y.Z`.
+6. `main` is a one-way export (R7.18) — never merged back into `dev`. Vercel deploys `main` automatically; other hosts run the build step per their pipeline.
 
 ## 6. Rollback
 

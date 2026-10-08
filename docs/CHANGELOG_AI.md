@@ -3,6 +3,50 @@
 > Append-only. Newest entry at the top. Never rewrite history; add a corrective entry instead.
 > Entry IDs are sequential (CHG-0001, CHG-0002, ...). Read the latest ID before assigning the next.
 
+## [CHG-0022] Repeatable release flow: RULES §8.4 (R7.15–R7.19), R7.5 amendment, HOW_TO_DEPLOY §5 template model
+- **Date:** 2026-10-06 00:40 (UTC+7)
+- **Type:** docs (process)
+- **Scope/Context:** A / docs (RULES, HOW_TO_DEPLOY, PROJECT_STATE)
+- **Task Ref:** TASK-0013 (user mandate: after every `dev` merge, AI must ask about starting release prep to `main`, then run the same fresh-release-branch + template-cleanup pattern)
+- **Why:** The v0.1.0 release pattern (CHG-0021) was executed ad hoc — nothing in the rules required it to repeat. Codifying it makes every future template release follow the identical protocol and keeps `main` always shippable as a fresh boilerplate while `dev` keeps its living docs (two-faces design).
+- **What Changed:**
+  - `docs/RULES.md` — ADD §8.4 "Release Flow Rules": R7.15 (post-merge release prompt — mandatory), R7.16 (fresh `release/vX.Y.Z-template` branch per release, cut from `dev`, never reused), R7.17 (template cleanup checklist, same as v0.1.0: gitignore local-only rules, `git rm --cached` untrack, PROJECT_STATE reset to empty template, docs de-branding sweep, typecheck), R7.18 (`main` is a one-way export — never merged back into `dev`), R7.19 (release PR executed by the user only)
+  - `docs/RULES.md` — EDIT R7.5: clarified that the AI never *executes* the `dev` → `main` PR, but the R7.15 post-merge release prompt is the standing exception — asking is required, executing is forbidden (user mandate 2026-10-03 preserved; new mandate 2026-10-06 layered on top)
+  - `docs/guides/HOW_TO_DEPLOY.md` — EDIT §5: replaced the old local-merge instructions (`git checkout main && git merge dev`, which violated R7.1) with the template release model (6 steps, R7.15–R7.19)
+  - `docs/PROJECT_STATE.md` — EDIT: KI-7 added (host npm-detached-execution quirk, promoted from CHG-0021 follow-up), TASK-0013 board entry + journal, TASK-0012 step 10 closed (release prep done via CHG-0021), Last Updated stamp
+- **DB / Infra Impact:** none (documentation only)
+- **Breaking?:** no — but process-breaking for future sessions: skipping the R7.15 post-merge prompt is now a rule violation, and the old `git checkout main && git merge dev` flow from HOW_TO_DEPLOY §5 is explicitly retired
+- **Verification:** docs-only change; no typecheck needed (no code touched). Markdown structure reviewed section-by-section; §8.4 placement confirmed after §8.3, checklist numbering verified
+- **Rollback Plan:** `git revert` this commit — restores pre-§8.4 RULES.md (R7.5 original wording), HOW_TO_DEPLOY §5 local-merge flow, PROJECT_STATE pre-TASK-0013 state; CHANGELOG_AI entries stay (append-only)
+- **Follow-ups:** (1) v0.1.0 PR (`release/v0.1.0-template` → `main`) still awaiting user execution — CHG-0022 lands on `dev` and does not affect that PR; (2) stale `stash@{0}` decision still pending; (3) after the v0.1.0 PR merges, RULES §8.4 should be re-applied on the NEXT release branch so the template's copy of RULES.md also contains the release-flow rules (or a template-ified variant of them)
+- **Assumptions Made:** (1) "lakukan hal yang sama buat branch baru untuk release" = release model A (fresh `release/vX.Y.Z-template` branch per release, cut from `dev`, cleanup only on the release branch) — confirmed by user via option A. (2) The R7.15 prompt fires when a `dev` merge session wraps up; it does not auto-start release prep — the user's answer decides. (3) KI-7 wording covers the detached-execution quirk without blocking future CI-verified work.
+- **Confidence:** High
+
+## [CHG-0021] v0.1.0 template release prep: finalize docs/AGENTS/README, untrack local-only AI logs
+- **Date:** 2026-10-05 23:55 (UTC+7)
+- **Type:** chore (release)
+- **Scope/Context:** A / docs + .gitignore (template release layer)
+- **Task Ref:** Release prep for v0.1.0 (user request: dedicated release branch to `main`, local-only gitignore for CHANGELOG_AI + CONTEXTS_B_C_D, fresh start for new projects)
+- **Why:** `main` must ship as a clean template for cloning into new projects — no internal boilerplate session history (CHG log, contexts reference), with a fresh PROJECT_STATE for the forked project to own.
+- **What Changed:**
+  - Branch `release/v0.1.0-template` off `dev` (b420e3b) — template-only work never touches `dev`'s living docs
+  - `.gitignore` — EDIT: added local-only rules for `docs/CHANGELOG_AI.md` + `docs/guides/CONTEXTS_B_C_D.md`
+  - `docs/CHANGELOG_AI.md`, `docs/guides/CONTEXTS_B_C_D.md` — UNTRACKED (`git rm --cached`; files kept on disk locally)
+  - `docs/PROJECT_STATE.md` — REWRITTEN as a clean template: fresh ADR index (upstream decisions re-keyed as ADR-0001..0005), empty KI/task board/journal/drift, per-project TODO onboarding list
+  - `AGENTS.md` — EDIT: Docs Map notes the two local-only files (recreate from templates on fresh clone); boot sequence treats a missing CHANGELOG_AI as "no history", not an error
+  - `docs/RULES.md` — EDIT: §6.2 now includes the CHANGELOG_AI header template (file header + first-entry guidance) for fresh clones
+  - `docs/guides/HOW_TO_WRITE_DOCS.md` — EDIT: new §0 "Template policy: local-only files" + map updated (AGENTS.md, local-only markers)
+  - `README.md` — REWRITE of header/stack: new-project quickstart steps, DB pick-one stack row, local-only notes on the docs map
+  - `docs/SCHEMA_DATABASE.md`, `docs/ARCHITECTURE.md` — EDIT: dangling refs to the untracked CONTEXTS file now point to SCHEMA_DATABASE.md §1b
+  - `app/page.tsx` — EDIT: landing copy no longer names CHANGELOG_AI (local-only now)
+- **DB / Infra Impact:** none (no code behavior changed; typecheck re-verified)
+- **Breaking?:** no for consumers; `main` after merge will differ from `dev` BY DESIGN (template vs maintenance face) — future template releases should branch off `dev` the same way and re-apply this commit's pattern
+- **Verification:** `npx tsc --noEmit` PASS (RUN, detached; 0 errors) · `git status` clean · both local-only files confirmed present on disk after `git rm --cached` · `npm run lint` NOT RUN (docs+one string literal changed only; CI covers it)
+- **Rollback Plan:** `git checkout dev -- docs/PROJECT_STATE.md docs/RULES.md docs/guides/HOW_TO_WRITE_DOCS.md docs/SCHEMA_DATABASE.md docs/ARCHITECTURE.md AGENTS.md README.md app/page.tsx .gitignore` on the release branch, then `git add` the two untracked files back (`git add -f docs/CHANGELOG_AI.md docs/guides/CONTEXTS_B_C_D.md`)
+- **Follow-ups:** (1) user executes the PR (release/v0.1.0-template → main) — AI must not; (2) after merge, decide whether `dev` keeps the full living docs (recommended: yes) — template releases are one-way exports; (3) stale `stash@{0}` decision still pending; (4) new KI candidate: npm/tsc must run detached on this host
+- **Assumptions Made:** ADR renumbering in template PROJECT_STATE (ADR-0012/0014/0013 → template ADR-0002/0003/0004) is a documentation re-key for the forked project's clean sequence — not a change to the boilerplate's own ADR history on `dev`
+- **Confidence:** High
+
 ## [CHG-0020] DB setup layer: PostgreSQL Phase 1 + Firebase alternative (ADR-0014)
 - **Date:** 2026-10-05 23:10 (UTC+7)
 - **Type:** feature

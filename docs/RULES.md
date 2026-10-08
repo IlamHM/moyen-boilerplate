@@ -167,7 +167,7 @@ The file is **append-only**: newest at top, IDs sequential, never rewrite histor
 - **R7.2 – `dev` is the integration branch.** All feature/fix/docs/chore work is branched off `dev` and merged back into `dev` (`--no-ff`).
 - **R7.3 – Branch naming:** `feat/<name>`, `fix/<name>`, `docs/<name>`, `chore/<name>`, `release/<name>` — kebab-case, short but descriptive. Examples: `feat/ui-foundation`, `fix/chart-tooltip-theme`.
 - **R7.4 – Branch lifecycle:** delete the branch after it is merged (local + remote once pushed: `git branch -d <name>` + `git push origin --delete <name>`). Never re-use a merged branch name for unrelated work — create a new one.
-- **R7.5 – `dev` → `main` is a release action, owned by the user.** Merge only via PR (R7.1), when a coherent milestone is done (see `docs/guides/HOW_TO_DEPLOY.md`). **During development, the AI never performs, prepares for action, or prompts the PR/merge into `main` — that decision and action belong to the user alone** (user mandate, 2026-10-03). The AI works on `dev` (or feature branches → `dev`) and stops there; if the user asks about releasing, point to `docs/guides/HOW_TO_DEPLOY.md` instead of executing.
+- **R7.5 – `dev` → `main` is a release action, owned by the user.** Merge only via PR (R7.1), when a coherent milestone is done (see `docs/guides/HOW_TO_DEPLOY.md` and §8.4). **The AI never executes the PR/merge into `main` — that action belongs to the user alone** (user mandate, 2026-10-03). The AI works on `dev` (or feature branches → `dev`) and normally stops there; the **one standing exception** is the post-merge release prompt required by R7.15 — the AI *asks* whether to start release prep, it never *executes* the release PR. If the user asks about releasing, point to `docs/guides/HOW_TO_DEPLOY.md` instead of executing.
 
 ### 8.2 Commit Rules
 
@@ -194,6 +194,21 @@ The file is **append-only**: newest at top, IDs sequential, never rewrite histor
 - **R7.12 – Merge direction:** `feat|fix|docs|chore/* → dev` via `--no-ff` (preserves the branch's context in history). Merge message references the TASK-ID.
 - **R7.13 – Resolve conflicts on the feature branch.** If `dev` moved ahead, rebase the feature branch onto `dev` (or merge `dev` in), re-verify (typecheck/build), then merge.
 - **R7.14 – A merge is a verification gate.** Only merge after the branch's plan shows all steps verified (§6.5 journal) and typecheck/build is green.
+
+### 8.4 Release Flow Rules (template releases to `main`)
+
+This boilerplate ships `main` as a **clean project template** for cloning into new projects, while `dev` stays the maintainer workspace with full living docs (two-faces design, established in CHG-0021 / v0.1.0). Every release to `main` re-applies the same pattern:
+
+- **R7.15 – Post-merge release prompt (mandatory).** Immediately after any work is merged into `dev` and the session is wrapping up, the AI MUST ask the user: *"Merge selesai. Mulai release prep ke `main` sekarang?"* (or English equivalent). The user decides; the AI never skips this prompt and never executes the release PR itself (R7.5).
+- **R7.16 – Release branch per release.** Each template release gets a fresh branch `release/vX.Y.Z-template` cut from `dev`. Never reuse a previous release branch; delete it after merge per R7.4. All template cleanup happens on the release branch — `dev`'s living docs are never stripped on `dev` itself.
+- **R7.17 – Template cleanup checklist (every release, same as v0.1.0).** On the release branch, before opening the PR to `main`:
+  1. `.gitignore`: ensure local-only rules exist for `docs/CHANGELOG_AI.md` + `docs/guides/CONTEXTS_B_C_D.md`.
+  2. Untrack both files: `git rm --cached docs/CHANGELOG_AI.md docs/guides/CONTEXTS_B_C_D.md` (files stay on local disk).
+  3. `docs/PROJECT_STATE.md`: reset to the empty template (ADRs re-keyed as template ADR-0001..N, empty KI/task board/journal/drift log, per-project TODO onboarding list).
+  4. Docs de-branding sweep: no dangling refs to local-only files; README ships the "Starting a new project" quickstart; landing copy does not name internal session files.
+  5. Verify: typecheck must pass; lint/build via CI (KI-5: local build unavailable).
+- **R7.18 – One-way export.** `main` is never merged back into `dev`. Template releases are exports; `dev` may intentionally diverge from `main` BY DESIGN (template face vs maintainer face).
+- **R7.19 – The release PR is executed by the user** (`gh pr create --base main --head release/vX.Y.Z-template`), per R7.5 / ADR-0009. After merge, delete the release branch (R7.4).
 
 ## 9. Code Output Rules
 
