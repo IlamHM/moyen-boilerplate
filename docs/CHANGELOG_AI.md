@@ -3,6 +3,31 @@
 > Append-only. Newest entry at the top. Never rewrite history; add a corrective entry instead.
 > Entry IDs are sequential (CHG-0001, CHG-0002, ...). Read the latest ID before assigning the next.
 
+## [CHG-0020] DB setup layer: PostgreSQL Phase 1 + Firebase alternative (ADR-0014)
+- **Date:** 2026-10-05 23:10 (UTC+7)
+- **Type:** feature
+- **Scope/Context:** A / lib + docs (backend setup layer)
+- **Task Ref:** TASK-0012 (user request: "DB layer sampai setup aja + tambahkan setup firebase, kemungkinan pilih salah satu dari 2")
+- **Why:** User wants the boilerplate to ship a ready-to-use setup layer for BOTH backend choices (PostgreSQL primary per ADR-0012, Firebase alternative per new ADR-0014) so a future project only fills in env vars and writes feature code — schema/migrations/auth stay per-project.
+- **What Changed:**
+  - `package.json` + `package-lock.json` — ADDED deps: `pg ^8.23.1`, `firebase ^13.0.0`, `firebase-admin ^14.5.0`; devDeps: `@types/pg ^8.23.1` (R3.10: purpose = each is the canonical driver/SDK for its documented backend path; alternatives = Prisma/Drizzle documented but not chosen per ADR-0012; no lighter option exists for the Firebase path)
+  - `lib/db.ts` — CREATED: `pg.Pool` singleton stored on globalThis (dev hot-reload safe), lazy connections, loud `DATABASE_URL` guard (fails at import, not mid-request)
+  - `lib/firebase.client.ts` — CREATED: browser-safe Firebase Web SDK init from 6 `NEXT_PUBLIC_FIREBASE_*` vars, `getApps()` double-init guard, loud missing-env guard
+  - `lib/firebase.admin.ts` — CREATED: server-only Admin SDK init from service account env (incl. `\n` unescape for `FIREBASE_PRIVATE_KEY`), default-app reuse guard, loud missing-env guard
+  - `.env.example` — EDIT: `DATABASE_URL` now marked used (Phase 1); added Firebase client (6 public) + admin (3 server-secret) env groups, names only (NFR-4)
+  - `docs/SCHEMA_DATABASE.md` — EDIT: §1 Current State rewritten (setup installed, no schema yet, one-backend rule); §1a Phase 1 → **Done** (CHG-0020); NEW §1b "Firebase Alternative Setup (ADR-0014)" — installed pieces, per-project files list, Context B inherited rules, auth mapping (Firebase path → Firebase Auth, not Better Auth)
+  - `docs/PROJECT_STATE.md` — EDIT: §2 Tech Stack (DB primary/alternative rows + auth direction note), §5 env vars (10 rows), §6 ADR-0014 added (Accepted), §8 Task Board (DB TODO split into Phase 2+ / Firebase files / auth TODO updated; TASK-0012 DONE), §9 Task Journal TASK-0012 added, Last Updated → CHG-0020
+  - `docs/PRD.md` — EDIT: §3 In Scope (DB setup layer + testing stack added), §4 Out of Scope rewritten (schema/migrations per-project; auth direction updated per ADR-0014), §7 Backlog items 3/4/5/6 marked done/closed
+  - `docs/ARCHITECTURE.md` — EDIT: §1 NOTE added — both `pg` and `firebase` deps present is NOT a hybrid context (setup layer for both choices, ADR-0014); Context A declaration updated
+  - `docs/guides/CONTEXTS_B_C_D.md` — EDIT: Context B slimmed — pointer to `docs/SCHEMA_DATABASE.md` §1b as canonical Firebase guidance + drift note (init modules at repo root `lib/`, per-project files not in boilerplate); behavioral rules retained as reference
+- **DB / Infra Impact:** no DB instance provisioned (Postgres still needs to exist at localhost + `DATABASE_URL` set; Firebase needs a console project + env vars). No new external services wired.
+- **Breaking?:** no — additive only; no existing code imports these modules; env vars remain unset by default so nothing initializes at build/dev time (guards throw only when a module is actually imported)
+- **Verification:** `npx tsc --noEmit` — RUN: **PASS** (0 errors; executed detached due to host terminal killing foreground node/npm processes). `npm run lint` — RUN: **PASS** (0 errors, 15 pre-existing warnings in app/components — none in the new lib/ files). `npm test` (vitest run) — RUN: **PASS** (3/3). Local build skipped (KI-5: STATUS_DLL_INIT_FAILED — rely on CI for the full build).
+- **Rollback Plan:** `git revert` the feature commit(s); remove `pg`/`firebase`/`firebase-admin`/`@types/pg` via `npm uninstall`; ADR-0014 row removal restores ADR-0012-only direction
+- **Follow-ups:** npm on this host stalls in foreground shells — long commands need detached execution (`start "t" cmd /c ...` with flag-file markers); candidate for a new KI (matches the CHG-0017 downloader-stall note). Version bump 0.0.1 → 0.1.0 + PR dev → main = release step (user-executed per ADR-0009/R7.5)
+- **Assumptions Made:** (1) "setup aja" = install deps + init modules + env example + docs, no schema/migrations/rules files. (2) firebase-admin installed now (not deferred) because the user asked for setup of "firebase" without qualification, and server-side token verification is the documented Context B pattern. (3) `firebase ^13.0.0` / `firebase-admin ^14.5.0` resolved by npm as current stable.
+- **Confidence:** High
+
 ## [CHG-0019] ADR-0013 accepted; TASK-0010 closed as skipped by user decision
 - **Date:** 2026-10-05 (UTC+7)
 - **Type:** docs
