@@ -1,6 +1,6 @@
 # PROJECT_STATE.md
 
-**Last Updated:** 2026-10-05 23:10 (UTC+7) by AI (Claude) — CHG-0020
+**Last Updated:** 2026-10-06 00:40 (UTC+7) by AI (Claude) — CHG-0022
 **Active Context:** A (Next.js) — evidence: `next@16.3.6` in `package.json`, `app/` dir present, `components.json` present
 **Current Branch:** `dev` (tracking `origin/dev`; remote `origin` → https://github.com/IlamHM/moyen-boilerplate.git)
 
@@ -98,12 +98,14 @@ No database yet. When one is added, document tables/relations here and in
 | KI-4| ~~No `.env.example` file yet~~ RESOLVED 2026-10-05: `.env.example` created with reserved `DATABASE_URL` (comment-only, Phase 1 per ADR-0012); firefox + webkit browsers installed and E2E full matrix verified 12/12 (CHG-0017) | — | — | — |
 | KI-5| `next build` type-check worker crashes on this Windows host with exit code 3221225786 (0xC0000142 STATUS_DLL_INIT_FAILED); reported as "Failed to type check" with no detail. NOT a code error: `tsc --noEmit` passes and a full build passes with `typescript.ignoreBuildErrors` (compile + 8/8 static pages). CI (Linux) unaffected | Low | Verify types with `npx tsc --noEmit`; rely on CI for full build. If a local full build is ever required, investigate DLL/AV exclusions for `node.exe` worker processes | — |
 | KI-6| ~~Branch protection on `main` not enabled~~ CLOSED 2026-10-05 by user decision (CHG-0019): GitHub branch protection requires GitHub Pro on private repos (API 403); user opted to **skip protection** — the manual release gate (ADR-0009/R7.5: user is the sole executor of `dev` → `main` PRs) is the standing mitigation. Revisit only if the repo goes public, the plan upgrades to GitHub Pro, or team size changes | — | — | — |
+| KI-7| npm/node processes stall or die when run in foreground shells on this Windows host (terminal integration kills or swallows output; `tsc`/`next` sometimes exit with no diagnostics). Affects the AI's tooling loop, not the repo | Low | Run long commands detached (`start "<title>" cmd /c <cmd> && echo done > <flagfile>`) and poll for the flag file; keep commands short; rely on CI (Linux) for lint/build verification | — |
 
 ## 8. Task Board
 
 - [ ] TODO: Postgres Phase 2+ when a project requires schema/migrations (plain SQL in `/db/migrations`, runner script, seeds — roadmap in `docs/SCHEMA_DATABASE.md` §1a; Phase 1 setup DONE via CHG-0020)
 - [ ] TODO: Firebase per-project files when a project chooses the Firebase path (`firestore.rules`, `firestore.indexes.json`, `storage.rules`, `firebase.json`, Cloud Functions — `docs/SCHEMA_DATABASE.md` §1b; setup layer DONE via CHG-0020)
 - [ ] TODO: Add auth layer when a project requires it (Better Auth default per ADR-0013 on the PostgreSQL path; Firebase Auth on the Firebase path per ADR-0014; Clerk opt-in; Auth.js excluded)
+- [ ] DONE: TASK-0013 — Repeatable release flow codified: RULES §8.4 (R7.15–R7.19 post-merge release prompt, release-branch-per-release, template cleanup checklist, one-way export), R7.5 amended (AI prompts but never executes the release PR), HOW_TO_DEPLOY §5 rewritten to the template model (CHG-0022, KI-7)
 - [x] DONE: TASK-0012 — DB setup layer: PostgreSQL Phase 1 (`pg` + `lib/db.ts` pool singleton) + Firebase alternative (`firebase` / `firebase-admin` + `lib/firebase.client.ts` / `lib/firebase.admin.ts`) + ADR-0014 backend-as-choice + Context B docs consolidation (CHG-0020)
 - [x] DONE: TASK-0010 — Branch protection on `main`: **closed as SKIPPED by user decision** (CHG-0019) — GitHub Pro / public repo not pursued; manual release gate (ADR-0009/R7.5) is the standing mitigation; KI-6 closed. Revisit triggers: repo goes public, GitHub Pro upgrade, or added collaborators.
 - [x] DONE: TASK-0008 — CI pipeline verification (existing workflow `ci.yml` lint+typecheck+unit+build verified green on `dev` run 37312965385, 2026-10-05)
@@ -121,6 +123,23 @@ No database yet. When one is added, document tables/relations here and in
 
 ## 9. Active Task Journal
 
+### ACTIVE TASK: TASK-0013 — Repeatable release flow (post-merge release prompt + release-branch template protocol)
+- **Status:** DONE
+- **Goal:** Codify the v0.1.0 release pattern into standing rules so every future `dev` → `main` template release follows the same repeatable protocol: AI prompts the user to start release prep right after a `dev` merge; each release gets a fresh `release/vX.Y.Z-template` branch with the full template cleanup; `main` stays a one-way clean-template export.
+- **Plan (ordered, idempotent steps):**
+  1. [x] Read context (RULES §8.1–8.3, HOW_TO_DEPLOY §5, PROJECT_STATE, CHANGELOG_AI header) — files: read-only
+  2. [x] User decision: release model = A (release branch per release, like v0.1.0; cleanup never happens on `dev`)
+  3. [x] RULES.md — ADD §8.4 "Release Flow Rules" (R7.15–R7.19)
+  4. [x] RULES.md — EDIT R7.5: AI never *executes* the release PR, but MUST issue the post-merge release prompt (R7.15 exception)
+  5. [x] HOW_TO_DEPLOY.md §5 — REWRITE to the template release model (was: local `git checkout main && git merge dev`, which violated R7.1)
+  6. [x] PROJECT_STATE.md — KI-7 added (host npm-detached-execution quirk, from CHG-0021 follow-up), TASK-0013 board entry, this journal
+  7. [x] Docs: CHG-0022
+- **Files touched so far:** `docs/RULES.md`, `docs/guides/HOW_TO_DEPLOY.md`, `docs/PROJECT_STATE.md`, `docs/CHANGELOG_AI.md`
+- **Files NOT yet touched but required:** none
+- **Partial-state warnings:** none
+- **Resume instruction:** none — task complete
+- **Last checkpoint:** 2026-10-06 00:40 (UTC+7)
+
 ### ACTIVE TASK: TASK-0012 — DB setup layer (PostgreSQL Phase 1) + Firebase alternative + Context B consolidation
 - **Status:** DONE
 - **Goal:** Ship the setup-only DB layer for both backend choices (ADR-0014): PostgreSQL `pg` pool singleton (ADR-0012 Phase 1) and Firebase client/admin init modules; consolidate the Context B guide into `SCHEMA_DATABASE.md` §1b to remove duplicated guidance.
@@ -134,7 +153,7 @@ No database yet. When one is added, document tables/relations here and in
   7. [x] Update `.env.example` — DATABASE_URL now used; Firebase client (6) + admin (3) env groups added (names only)
   8. [x] Verify: `npx tsc --noEmit` PASS (RUN, detached process — host terminal kills foreground npm/node)
   9. [x] Docs: SCHEMA_DATABASE §1/§1a/§1b, PROJECT_STATE §2/§5/§6/§8/§9, PRD §3/§4/§7, CONTEXTS_B_C_D Context B → pointer, CHG-0020
-  10. [ ] Version bump 0.0.1 → 0.1.0 + release-prep commit + PR dev → main (user-executed per ADR-0009/R7.5)
+  10. [x] Version bump 0.0.1 → 0.1.0 (CHG-0020) + release prep done via `release/v0.1.0-template` (CHG-0021, commit 19d2119, pushed) — PR `release/v0.1.0-template` → `main` handed to the user for execution per ADR-0009/R7.5/R7.19
 - **Files touched so far:** `package.json`, `package-lock.json`, `lib/db.ts`, `lib/firebase.client.ts`, `lib/firebase.admin.ts`, `.env.example`, `docs/SCHEMA_DATABASE.md`, `docs/PROJECT_STATE.md`, `docs/PRD.md`, `docs/guides/CONTEXTS_B_C_D.md`, `docs/CHANGELOG_AI.md`
 - **Files NOT yet touched but required:** none (release prep = version bump only)
 - **Partial-state warnings:** npm on this host stalls in foreground shells — long commands must run detached (`start "title" cmd /c ...`) with flag-file completion markers (matches the CHG-0017 downloader-stall note; candidate for a new KI)
