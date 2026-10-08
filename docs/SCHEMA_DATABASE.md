@@ -43,8 +43,7 @@ Phase rules:
 
 Decision: **Firebase is the documented alternative backend** — a project picks
 either this or PostgreSQL (§1a), never both. Use Firebase when a project needs
-managed auth, realtime sync, storage, or serverless-first infrastructure
-(mirrors Context B in `docs/guides/CONTEXTS_B_C_D.md`).
+managed auth, realtime sync, storage, or serverless-first infrastructure.
 
 **Installed (CHG-0020):**
 

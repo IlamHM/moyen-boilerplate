@@ -2,7 +2,7 @@
 
 > This repo is **Context A: Next.js (App Router) + TypeScript strict**. Evidence: `next@16.3.6` + `app/` dir in `package.json`/repo, `components.json` (shadcn) present.
 > Architectural targets below are **not mandates to rewrite the repo** — where the repo diverges, follow the repo and flag the drift in `docs/PROJECT_STATE.md` §10.
-> For the other boilerplate contexts (B: Next.js+Firebase, C: React SPA+PostgreSQL, D: React SPA+Firebase), see `docs/guides/CONTEXTS_B_C_D.md`.
+> For the other boilerplate contexts (B: Next.js+Firebase, C: React SPA+PostgreSQL, D: React SPA+Firebase), see the local-only reference `docs/guides/CONTEXTS_B_C_D.md` (gitignored; if absent, the Firebase path is documented in `docs/SCHEMA_DATABASE.md` §1b).
 
 ## 1. Context Detection (run at every session start)
 
