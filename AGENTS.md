@@ -40,10 +40,11 @@ Provide project context and coding guidelines that AI should follow when generat
 
 # Project Rules Loading Order
 - THIS file is the always-on baseline for every session. It is auto-loaded via `CLAUDE.md` (`@AGENTS.md`) and equivalent agent entry points. Read it first, before anything else.
-- Do NOT auto-read `AGENT_MASTER_SKILL.md`, `docs/RULES.md`, `docs/PROJECT_STATE.md`, `docs/CHANGELOG_AI.md`, or any other `docs/` files at session start. They are loaded ONLY when:
+- Do NOT auto-read `docs/RULES.md`, `docs/PROJECT_STATE.md`, `docs/CHANGELOG_AI.md`, or any other `docs/` files at session start. They are loaded ONLY when:
   - The user explicitly asks about project rules, conventions, or current state, OR
   - A task explicitly requires them (e.g., touching `docs/`, git protocol work, resuming a logged task).
 - When deeper project rules apply (per the two conditions above), `docs/RULES.md` remains authoritative for behavior and current reality — see its conflict rules for precedence.
+- NOTE: `docs/CHANGELOG_AI.md` and `docs/guides/CONTEXTS_B_C_D.md` are **local-only** (gitignored). A fresh clone does not contain them — create `CHANGELOG_AI.md` from the template in RULES.md §6.2 (headers + first CHG entry) when the first change is logged; for Firebase guidance, `docs/SCHEMA_DATABASE.md` §1b is the canonical source.
 
 # Master Skill (formerly `AGENT_MASTER_SKILL.md` — merged here, file deleted)
 
@@ -62,19 +63,19 @@ All rules and documentation live in `docs/`:
 |---|---|
 | `docs/RULES.md` | **Behavioral rules** (start here): context alignment, critical thinking, RCA, idempotency, state/change tracking protocols, task tiers, code output rules, pre-send checklist |
 | `docs/PROJECT_STATE.md` | **Living state**: tech stack, ADR index, known issues, task board, active task journal, drift log |
-| `docs/CHANGELOG_AI.md` | **Living log** (append-only): one CHG entry per change |
+| `docs/CHANGELOG_AI.md` | **Living log** (append-only): one CHG entry per change — **local-only** (gitignored; recreate from RULES.md §6.2 template on a fresh clone) |
 | `docs/ARCHITECTURE.md` | Context A (Next.js) rules + verified repo structure |
 | `docs/DESIGN.md` | Pinned shadcn preset, theme tokens, fonts, theming |
 | `docs/PRD.md` | Product requirements for the boilerplate itself |
-| `docs/SCHEMA_DATABASE.md` | DB truth (none installed yet; phased prep plan inside) |
+| `docs/SCHEMA_DATABASE.md` | DB truth: PostgreSQL setup (§1a) + Firebase alternative (§1b) + schema template |
 | `docs/guides/HOW_TO_*.md` | Workflows: add features, modify app, add tests, deploy, debug, write docs |
-| `docs/guides/CONTEXTS_B_C_D.md` | Reference for other boilerplate contexts (Firebase / SPA) |
+| `docs/guides/CONTEXTS_B_C_D.md` | Reference for other boilerplate contexts (Firebase / SPA) — **local-only** (gitignored; canonical Firebase guidance: SCHEMA_DATABASE.md §1b) |
 
 ## Session Boot Sequence (every session, before any work)
 
 1. Read this file, then `docs/RULES.md`.
 2. Read `docs/PROJECT_STATE.md` → report: Active Task, Task Board, open Known Issues.
-3. Read the last 10 entries of `docs/CHANGELOG_AI.md`.
+3. Read the last 10 entries of `docs/CHANGELOG_AI.md` (if present — it is local-only/gitignored; a fresh clone has none, which means "no prior change history", not an error).
 4. Run `git status` + `git log --oneline -5` → report uncommitted changes, if any.
 5. If an Active Task exists with an unfinished journal → run the **Resume Protocol** (RULES.md §6.4).
 6. Declare: `ACTIVE CONTEXT: <A|B|C|D|HYBRID|OTHER> — Evidence: <files/deps>`.

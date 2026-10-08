@@ -2,7 +2,7 @@
 
 > This repo is **Context A: Next.js (App Router) + TypeScript strict**. Evidence: `next@16.3.6` + `app/` dir in `package.json`/repo, `components.json` (shadcn) present.
 > Architectural targets below are **not mandates to rewrite the repo** — where the repo diverges, follow the repo and flag the drift in `docs/PROJECT_STATE.md` §10.
-> For the other boilerplate contexts (B: Next.js+Firebase, C: React SPA+PostgreSQL, D: React SPA+Firebase), see `docs/guides/CONTEXTS_B_C_D.md`.
+> For the other boilerplate contexts (B: Next.js+Firebase, C: React SPA+PostgreSQL, D: React SPA+Firebase), see the local-only reference `docs/guides/CONTEXTS_B_C_D.md` (gitignored; if absent, the Firebase path is documented in `docs/SCHEMA_DATABASE.md` §1b).
 
 ## 1. Context Detection (run at every session start)
 
@@ -15,8 +15,14 @@
 | `components.json` in repo root | shadcn/ui installed → check preset ID (this repo: `b27Gdmim`, ADR-0001) |
 | `radix-ui` in dependencies | Radix-based UI (base = radix) |
 
+> **NOTE (ADR-0014, CHG-0020):** this repo now contains BOTH `pg` and
+> `firebase`/`firebase-admin` because the boilerplate ships a setup layer for
+> each backend choice. That is not a HYBRID context — the repo is still
+> Context A (UI-only, no DB actually wired). A forked project's chosen backend
+> is the one whose env vars are filled in `.env` and whose feature code is used.
+
 Declare in the first response: `ACTIVE CONTEXT: [A|B|C|D|HYBRID|OTHER] — Evidence: <files/deps>`.
-This repo currently declares **Context A** (UI-only; no DB/auth yet).
+This repo currently declares **Context A** (UI-only; DB setup layer present per ADR-0014, no schema/auth yet).
 
 ## 2. Verified Structure (as it exists today)
 
