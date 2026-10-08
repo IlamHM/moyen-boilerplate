@@ -54,10 +54,11 @@ dev (integration, living docs) ──release/vX.Y.Z-template──▶ PR ──�
 
 1. After a milestone is merged into `dev`, the AI prompts the user to start release prep (R7.15); the user decides.
 2. Cut a fresh branch: `git checkout dev && git checkout -b release/vX.Y.Z-template`.
-3. Run the template cleanup checklist on the release branch (RULES R7.17: gitignore + untrack local-only AI logs, reset PROJECT_STATE to empty template, docs de-branding sweep, typecheck).
-4. Commit + push, then **the user** opens the PR: `gh pr create --base main --head release/vX.Y.Z-template` (R7.19 — the AI never executes it).
-5. Watch CI on the PR; merge; delete the release branch. Tag optionally: `git tag vX.Y.Z && git push origin vX.Y.Z`.
-6. `main` is a one-way export (R7.18) — never merged back into `dev`. Vercel deploys `main` automatically; other hosts run the build step per their pipeline.
+3. Run the template cleanup checklist on the release branch (RULES R7.17 steps 1–4: gitignore + untrack local-only AI logs, reset PROJECT_STATE to empty template, docs de-branding sweep).
+4. Fresh-clone install smoke test (RULES R7.17 step 5): clone the release branch into a temp dir, run `npm ci` + `npx tsc --noEmit` in the clone (detached on this host per KI-7) — proves the template installs and typechecks from zero; then delete the temp clone.
+5. Commit + push, then **the user** opens the PR: `gh pr create --base main --head release/vX.Y.Z-template` (R7.19 — the AI never executes it).
+6. Watch CI on the PR; merge; delete the release branch. Tag optionally: `git tag vX.Y.Z && git push origin vX.Y.Z`.
+7. `main` is a one-way export (R7.18) — never merged back into `dev`. Vercel deploys `main` automatically; other hosts run the build step per their pipeline.
 
 ## 6. Rollback
 

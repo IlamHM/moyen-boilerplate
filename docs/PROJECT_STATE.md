@@ -1,6 +1,6 @@
 # PROJECT_STATE.md
 
-**Last Updated:** 2026-10-06 00:40 (UTC+7) by AI (Claude) — CHG-0022
+**Last Updated:** 2026-10-06 00:55 (UTC+7) by AI (Claude) — CHG-0023
 **Active Context:** A (Next.js) — evidence: `next@16.3.6` in `package.json`, `app/` dir present, `components.json` present
 **Current Branch:** `dev` (tracking `origin/dev`; remote `origin` → https://github.com/IlamHM/moyen-boilerplate.git)
 
@@ -134,6 +134,7 @@ No database yet. When one is added, document tables/relations here and in
   5. [x] HOW_TO_DEPLOY.md §5 — REWRITE to the template release model (was: local `git checkout main && git merge dev`, which violated R7.1)
   6. [x] PROJECT_STATE.md — KI-7 added (host npm-detached-execution quirk, from CHG-0021 follow-up), TASK-0013 board entry, this journal
   7. [x] Docs: CHG-0022
+  8. [x] Gap fix (CHG-0023, user-caught): R7.17 fresh-clone install smoke test (`npm ci` + `tsc --noEmit` in a temp clone of the release branch) + HOW_TO_DEPLOY §5 step 4
 - **Files touched so far:** `docs/RULES.md`, `docs/guides/HOW_TO_DEPLOY.md`, `docs/PROJECT_STATE.md`, `docs/CHANGELOG_AI.md`
 - **Files NOT yet touched but required:** none
 - **Partial-state warnings:** none

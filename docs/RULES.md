@@ -206,7 +206,8 @@ This boilerplate ships `main` as a **clean project template** for cloning into n
   2. Untrack both files: `git rm --cached docs/CHANGELOG_AI.md docs/guides/CONTEXTS_B_C_D.md` (files stay on local disk).
   3. `docs/PROJECT_STATE.md`: reset to the empty template (ADRs re-keyed as template ADR-0001..N, empty KI/task board/journal/drift log, per-project TODO onboarding list).
   4. Docs de-branding sweep: no dangling refs to local-only files; README ships the "Starting a new project" quickstart; landing copy does not name internal session files.
-  5. Verify: typecheck must pass; lint/build via CI (KI-5: local build unavailable).
+  5. **Fresh-clone install smoke test (npm ci):** clone the release branch into a temp dir (e.g. `git clone --branch release/vX.Y.Z-template <repo> .tmp/template-verify` or `git worktree add`), then run `npm ci` + `npx tsc --noEmit` **inside the clone** (detached execution on this host, KI-7). This proves the template installs and typechecks from zero — the maintainer's working tree has a stale-inherited `node_modules`, so only a fresh clone catches lockfile drift, missing files, or over-broad `.gitignore` rules.
+  6. Verify: typecheck must pass (in the clone, per step 5); lint/build via CI (KI-5: local build unavailable). Delete the temp clone afterwards.
 - **R7.18 – One-way export.** `main` is never merged back into `dev`. Template releases are exports; `dev` may intentionally diverge from `main` BY DESIGN (template face vs maintainer face).
 - **R7.19 – The release PR is executed by the user** (`gh pr create --base main --head release/vX.Y.Z-template`), per R7.5 / ADR-0009. After merge, delete the release branch (R7.4).
 
