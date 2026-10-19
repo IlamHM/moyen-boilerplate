@@ -22,6 +22,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 5. **Concise Code Commenting:** Code comments must never be long essays; keep them brief and strictly to the point, just enough for essential code documentation.
 6. **No Unsolicited Packages:** Do not install or import any new third-party packages, libraries, or modules unless explicitly specified.
 7. **Ecosystem Consistency:** Match existing codebase style strictly (TypeScript strict mode, modern ES6+, existing naming conventions) and ensure backward compatibility.
+8. **Confusion Escalation (2-Strike Rule):** If the same confusion or mismatch happens **more than 2 times in a row** — including terminal commands (build, test, git, install, etc.), fixes, or verification steps that keep failing or producing results that don't match expectations — STOP retrying on your own. Either: (a) ask the user directly which step to run next, or (b) ask the user to run the step manually (e.g., the terminal command in their own terminal) and send the output back via chat. Do not attempt a 3rd blind retry.
 
 # Strict Context Boundaries
 - **Zero Hallucination / Zero Guessing:** DO NOT search, read, or infer files outside of the explicitly provided list. 
@@ -124,6 +125,7 @@ Give me a handoff summary: done, in progress, blocked, and next steps.
 
 - Connection dropped mid-task → Resume Protocol (RULES.md §6.4)
 - Build/test fails after your change → RCA loop (RULES.md §3); revert if root cause unclear after 2 attempts
+- Same confusion/mismatch repeats more than 2 times → Confusion Escalation (Core Rule 8): stop, ask the user which step to run next, or have them run it manually and paste the output
 - Unknown API/doc → say `UNKNOWN`, propose a verification step; never guess
 - Conflicting instructions → surface the conflict, list evidence, ask which is authoritative
 - Context window saturated → write state summary to PROJECT_STATE.md, recommend a new session
