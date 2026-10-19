@@ -1,6 +1,6 @@
 # PROJECT_STATE.md
 
-**Last Updated:** 2026-10-06 00:55 (UTC+7) by AI (Claude) — CHG-0023
+**Last Updated:** 2026-10-19 02:45 (UTC+7) by AI (Claude) — CHG-0024
 **Active Context:** A (Next.js) — evidence: `next@16.3.6` in `package.json`, `app/` dir present, `components.json` present
 **Current Branch:** `dev` (tracking `origin/dev`; remote `origin` → https://github.com/IlamHM/moyen-boilerplate.git)
 
@@ -28,9 +28,8 @@ project starts with identical tooling, conventions, and documentation structure.
 | Maps       | Leaflet + react-leaflet (client-only, dynamic import) | 1.9.4 / 5.0.0 | `package.json` + `app/map/page.tsx` |
 | Lint       | ESLint (eslint-config-next) | ^9 | `package.json` + `eslint.config.mjs`|
 | Format     | Prettier (+tailwind plugin) | ^3.9.9 | `package.json`                  |
-| DB (primary) | PostgreSQL via `pg` driver, no ORM (ADR-0012) | pg ^8.23.1, @types/pg ^8.23.1 (dev) | `package.json` + `lib/db.ts` |
-| DB (alternative) | Firebase (client SDK + Admin SDK, ADR-0014) | firebase ^13.0.0, firebase-admin ^14.5.0 | `package.json` + `lib/firebase.client.ts` + `lib/firebase.admin.ts` |
-| Auth | — NOT INSTALLED (direction decided: Better Auth default / Clerk opt-in per ADR-0013; Firebase Auth if the Firebase path is chosen per ADR-0014) | — | `docs/PROJECT_STATE.md` §6 |
+| DB (primary) | **Firebase only** (client SDK + Admin SDK, ADR-0014; PostgreSQL archived to `postgres-db` branch per ADR-0015) | firebase ^13.0.0, firebase-admin ^14.5.0 | `package.json` + `lib/firebase.client.ts` + `lib/firebase.admin.ts` |
+| Auth | — NOT INSTALLED (direction decided: **Firebase Auth** per ADR-0015; Better Auth/Clerk are archived alternatives on `postgres-db`) | — | `docs/PROJECT_STATE.md` §6 |
 | Testing    | Vitest + RTL (unit) + Playwright (E2E) | vitest@4.1.11, @playwright/test@1.63.0 | `package.json` + `vitest.config.ts` + `playwright.config.ts` |
 
 ## 3. Architecture Snapshot
@@ -58,8 +57,7 @@ No database yet. When one is added, document tables/relations here and in
 
 | Name | Scope | Required | Purpose |
 |------|-------|----------|---------|
-| `DATABASE_URL` | used by `lib/db.ts` (Phase 1 installed, CHG-0020) | yes for the PostgreSQL path (ADR-0012) | Local PostgreSQL connection string; pool singleton consumed on first query |
-| `NEXT_PUBLIC_FIREBASE_API_KEY` | public client config (`lib/firebase.client.ts`) | yes for the Firebase path (ADR-0014) | Firebase Web app config (public by design; restrict usage in Google Cloud Console) |
+| `NEXT_PUBLIC_FIREBASE_API_KEY` | public client config (`lib/firebase.client.ts`) | yes (Firebase is the only backend, ADR-0015) | Firebase Web app config (public by design; restrict usage in Google Cloud Console) |
 | `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN` | public client config | yes for the Firebase path | Firebase Auth domain |
 | `NEXT_PUBLIC_FIREBASE_PROJECT_ID` | public client config | yes for the Firebase path | Firebase project ID |
 | `NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET` | public client config | yes for the Firebase path | Firebase Storage bucket |
@@ -86,7 +84,8 @@ No database yet. When one is added, document tables/relations here and in
 | ADR-0011 | DB prep: Prisma + PostgreSQL adopted as the documented direction, implemented in phases; no packages/code installed yet (docs-only Phase 0) | 2026-10-03 | User mandate: record the roadmap now so projects inherit a decided path, but keep the boilerplate free of unused DB code; phases trigger only on real project need (plan in SCHEMA_DATABASE.md §1a) | Superseded by ADR-0012 |
 | ADR-0012 | DB direction revised: **PostgreSQL (local instance) + `pg` driver, no ORM by default**; Prisma/Drizzle remain documented alternatives. Still docs-only — no packages/code installed; phases trigger on real project need | 2026-10-03 | User mandate: local Postgres keeps the dev loop self-contained; a direct `pg` query layer is dependency-light and SQL-explicit; ORMs stay opt-in per project. Revises ADR-0011 (plan location unchanged: SCHEMA_DATABASE.md §1a) | Accepted |
 | ADR-0013 | Auth direction (docs-only): **Better Auth as the documented default** for the future auth layer (self-hosted library, "auth lives inside your app", works directly with own PostgreSQL — aligns with ADR-0012; first-class credentials + email verification + session management built in; plugin ecosystem for passkey/2FA/organizations; joining Vercel). **Clerk as opt-in SaaS alternative** (prebuilt UI + dashboard, free up to 50K MRU/app, Pro from $20/mo, users hosted in Clerk's cloud — vendor lock-in, not self-contained). **Auth.js/NextAuth v5 not recommended**: still `next-auth@5.0.0-beta` and the project itself now redirects to Better Auth | 2026-10-05 | Research-driven: ADR-0012's local-first, no-vendor-dependency stance rules out Clerk as default; Better Auth is the same philosophy applied to auth (own DB via `pg`-compatible adapters, no SaaS dependency, MIT-style OSS); Auth.js is in maintenance/migration mode. No packages installed — triggers only when a real project needs auth | Accepted (user-confirmed 2026-10-05, CHG-0019) |
-| ADR-0014 | Backend-as-choice: **PostgreSQL (`pg`, ADR-0012) = primary; Firebase = documented alternative** — a project picks exactly ONE. DB setup layer installed for both (Phase 1-equivalent: `lib/db.ts` pool singleton; `lib/firebase.client.ts` + `lib/firebase.admin.ts`). Auth follows the chosen backend: PostgreSQL → Better Auth (ADR-0013), Firebase → Firebase Auth. Context B reference in `docs/guides/CONTEXTS_B_C_D.md` slimmed to a pointer to `docs/SCHEMA_DATABASE.md` §1b to avoid duplicated guidance | 2026-10-05 | User mandate: future projects may legitimately need Firebase (managed auth, realtime, serverless-first), so both setup paths ship in the boilerplate instead of one hypothetical winning; the one-backend rule prevents accidental dual-backend complexity. Setup-only: no schema, rules files, or Cloud Functions installed — those remain per-project (SCHEMA_DATABASE.md §1a Phase 2+ / §1b) | Accepted |
+| ADR-0014 | Backend-as-choice: **PostgreSQL (`pg`, ADR-0012) = primary; Firebase = documented alternative** — a project picks exactly ONE. DB setup layer installed for both (Phase 1-equivalent: `lib/db.ts` pool singleton; `lib/firebase.client.ts` + `lib/firebase.admin.ts`). Auth follows the chosen backend: PostgreSQL → Better Auth (ADR-0013), Firebase → Firebase Auth. Context B reference in `docs/guides/CONTEXTS_B_C_D.md` slimmed to a pointer to `docs/SCHEMA_DATABASE.md` §1b to avoid duplicated guidance | 2026-10-05 | User mandate: future projects may legitimately need Firebase (managed auth, realtime, serverless-first), so both setup paths ship in the boilerplate instead of one hypothetical winning; the one-backend rule prevents accidental dual-backend complexity. Setup-only: no schema, rules files, or Cloud Functions installed — those remain per-project (SCHEMA_DATABASE.md §1a Phase 2+ / §1b) | **Superseded by ADR-0015** |
+| ADR-0015 | **Firebase-only backend on `dev`/`main`; PostgreSQL archived to `postgres-db` branch** — `pg`/`@types/pg` deps removed, `lib/db.ts` deleted, docs updated to Firebase-primary. Auth direction: Firebase Auth (not Better Auth). Branch `postgres-db` (commit 7800906) is the standing snapshot for any project that needs PostgreSQL instead — restore `lib/db.ts` + deps from there | 2026-10-19 | User mandate: simplify the boilerplate to one backend (Firebase) since most new projects need managed auth/realtime; keeping PostgreSQL as a dormant alternative adds unused code and docs complexity. The `postgres-db` branch preserves the full dual-setup state for projects that explicitly need SQL | Accepted |
 
 ## 7. Known Issues / Tech Debt
 
@@ -102,9 +101,9 @@ No database yet. When one is added, document tables/relations here and in
 
 ## 8. Task Board
 
-- [ ] TODO: Postgres Phase 2+ when a project requires schema/migrations (plain SQL in `/db/migrations`, runner script, seeds — roadmap in `docs/SCHEMA_DATABASE.md` §1a; Phase 1 setup DONE via CHG-0020)
-- [ ] TODO: Firebase per-project files when a project chooses the Firebase path (`firestore.rules`, `firestore.indexes.json`, `storage.rules`, `firebase.json`, Cloud Functions — `docs/SCHEMA_DATABASE.md` §1b; setup layer DONE via CHG-0020)
-- [ ] TODO: Add auth layer when a project requires it (Better Auth default per ADR-0013 on the PostgreSQL path; Firebase Auth on the Firebase path per ADR-0014; Clerk opt-in; Auth.js excluded)
+- [ ] TODO: Firebase per-project files when a project adds Firestore (`firestore.rules`, `firestore.indexes.json`, `storage.rules`, `firebase.json`, Cloud Functions — `docs/SCHEMA_DATABASE.md` §2 checklist)
+- [ ] TODO: Add auth layer when a project requires it (**Firebase Auth** per ADR-0015; Better Auth/Clerk archived on `postgres-db` branch)
+- [x] DONE: TASK-0014 — Firebase-only backend: PostgreSQL archived to `postgres-db` branch (ADR-0015, CHG-0024); `pg` deps removed, `lib/db.ts` deleted, docs updated
 - [ ] DONE: TASK-0013 — Repeatable release flow codified: RULES §8.4 (R7.15–R7.19 post-merge release prompt, release-branch-per-release, template cleanup checklist, one-way export), R7.5 amended (AI prompts but never executes the release PR), HOW_TO_DEPLOY §5 rewritten to the template model (CHG-0022, KI-7)
 - [x] DONE: TASK-0012 — DB setup layer: PostgreSQL Phase 1 (`pg` + `lib/db.ts` pool singleton) + Firebase alternative (`firebase` / `firebase-admin` + `lib/firebase.client.ts` / `lib/firebase.admin.ts`) + ADR-0014 backend-as-choice + Context B docs consolidation (CHG-0020)
 - [x] DONE: TASK-0010 — Branch protection on `main`: **closed as SKIPPED by user decision** (CHG-0019) — GitHub Pro / public repo not pursued; manual release gate (ADR-0009/R7.5) is the standing mitigation; KI-6 closed. Revisit triggers: repo goes public, GitHub Pro upgrade, or added collaborators.
@@ -122,6 +121,30 @@ No database yet. When one is added, document tables/relations here and in
 - [x] DONE: TASK-0007 — Flow polish: docs merge, avatar fix, notifications, landing→login→dashboard flow, chart variety, Leaflet map page (CHG-0015)
 
 ## 9. Active Task Journal
+
+### ACTIVE TASK: TASK-0014 — Firebase-only backend: PostgreSQL archived to `postgres-db` branch
+- **Status:** DONE
+- **Goal:** Simplify the boilerplate to a single backend (Firebase) by removing PostgreSQL code/deps from `dev`/`main` and archiving the dual-setup state to a `postgres-db` branch.
+- **Plan (ordered, idempotent steps):**
+  1. [x] Commit pending AGENTS.md change (Core Rule 8) to `dev`
+  2. [x] Create `postgres-db` branch from `dev` (7800906) + push to origin
+  3. [x] Switch back to `dev`
+  4. [x] Remove PostgreSQL: `npm uninstall pg @types/pg`, `git rm lib/db.ts`
+  5. [x] Update `.env.example` — Firebase-only
+  6. [x] Update `docs/SCHEMA_DATABASE.md` — Firebase primary, PostgreSQL archive section
+  7. [x] Update `docs/PROJECT_STATE.md` — Tech Stack, env vars, ADR-0015, Task Board
+  8. [x] Update `README.md` — Firebase primary
+  9. [x] Update `docs/PRD.md` — In Scope / Out of Scope / Backlog
+  10. [x] Update `docs/ARCHITECTURE.md` — Context A note
+  11. [x] Update `docs/guides/CONTEXTS_B_C_D.md` — Context B pointer
+  12. [x] Append CHG-0024 to `docs/CHANGELOG_AI.md`
+  13. [x] Verify: `npx tsc --noEmit` PASS
+  14. [x] Commit on `dev`
+- **Files touched so far:** `package.json`, `package-lock.json`, `lib/db.ts` (deleted), `.env.example`, `docs/SCHEMA_DATABASE.md`, `docs/PROJECT_STATE.md`, `README.md`, `docs/PRD.md`, `docs/ARCHITECTURE.md`, `docs/guides/CONTEXTS_B_C_D.md`, `docs/CHANGELOG_AI.md`
+- **Files NOT yet touched but required:** none
+- **Partial-state warnings:** none
+- **Resume instruction:** none — task complete
+- **Last checkpoint:** 2026-10-19 02:37 (UTC+7)
 
 ### ACTIVE TASK: TASK-0013 — Repeatable release flow (post-merge release prompt + release-branch template protocol)
 - **Status:** DONE

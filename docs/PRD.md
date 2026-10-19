@@ -31,15 +31,15 @@ curated starting point.
 - Dark/light theming (next-themes) with system default + `d` hotkey
 - Fonts: Instrument Sans + Geist Mono (next/font)
 - ESLint (next config) + Prettier (+ tailwind plugin)
-- **DB setup layer (CHG-0020 / ADR-0014):** PostgreSQL `pg` pool singleton (`lib/db.ts`, ADR-0012 Phase 1) AND Firebase client/admin init (`lib/firebase.client.ts` / `lib/firebase.admin.ts`) — a project picks exactly one backend at first use
+- **DB setup layer (CHG-0020 / ADR-0014 / ADR-0015):** **Firebase only** — client SDK (`lib/firebase.client.ts`) + Admin SDK (`lib/firebase.admin.ts`). PostgreSQL is archived on the `postgres-db` branch (ADR-0015)
 - Testing: Vitest + React Testing Library (unit/component) + Playwright (E2E, local-only per ADR-0010) — installed since CHG-0014
 - Documentation system: `docs/` (RULES, ARCHITECTURE, DESIGN, PRD, SCHEMA_DATABASE, PROJECT_STATE, CHANGELOG_AI, guides/)
 - Git workflow: `main` + `dev` branches, branch naming convention
 
 ## 4. Out of Scope (deliberately not installed — add per project)
 
-- DB schema/migrations/seeds (PostgreSQL Phase 2+ per ADR-0012; Firestore collections/rules/functions per ADR-0014 — the setup layer is installed, the data layer is per-project; document in `docs/SCHEMA_DATABASE.md`)
-- Authentication (direction decided: Better Auth default / Clerk opt-in per ADR-0013 on the PostgreSQL path; Firebase Auth on the Firebase path per ADR-0014 — install when a project needs auth)
+- DB schema/migrations/seeds (Firestore collections/rules/functions per ADR-0014/ADR-0015 — the setup layer is installed, the data layer is per-project; document in `docs/SCHEMA_DATABASE.md`)
+- Authentication (direction decided: **Firebase Auth** per ADR-0015 — install when a project needs auth; Better Auth/Clerk are archived alternatives on `postgres-db` branch)
 - CI/CD pipelines beyond the included lint+typecheck+build workflow (`.github/workflows/ci.yml`), remote hosting config
 - i18n, analytics, error tracking (Sentry etc.)
 
@@ -64,7 +64,7 @@ and upgrade burden for projects that don't use it. Opt-in, not opt-out.
 | ID | Requirement | Target |
 |----|-------------|--------|
 | NFR-1 | Typecheck clean | `npx tsc --noEmit` exits 0 |
-| NFR-2 | Deterministic installs | lockfile committed; `npm ci` reproducible |
+| NFR-2 | Deterministic installs | lockfile committed; `npm install` reproducible |
 | NFR-3 | Accessibility | Radix primitives; semantic HTML; keyboard navigable |
 | NFR-4 | No secrets in repo | `.env*` ignored; `.env.example` names only |
 | NFR-5 | Fast cold start | minimal dependency surface; only what's in Scope |
@@ -73,7 +73,7 @@ and upgrade burden for projects that don't use it. Opt-in, not opt-out.
 
 1. Test runner setup (Vitest + Playwright) — unblocks regression discipline
 2. Remaining shadcn preset components (add on demand per feature)
-3. ~~PostgreSQL (local) + `pg` driver layer~~ (SETUP DONE 2026-10-05, CHG-0020: `pg` + `lib/db.ts` pool singleton + Firebase alternative init installed, ADR-0014; schema/migrations remain per-project)
+3. ~~PostgreSQL (local) + `pg` driver layer~~ (ARCHIVED 2026-10-19, ADR-0015: moved to `postgres-db` branch; Firebase is now the only backend on `dev`/`main`)
 4. ~~Auth layer evaluation~~ (DONE 2026-10-05: ADR-0013 Better Auth default / Clerk opt-in / Auth.js excluded; ADR-0014 maps Firebase Auth to the Firebase path — implementation still per-project)
 5. CI pipeline (GitHub Actions: lint + typecheck + test) — DONE (verified green 2026-10-05, TASK-0008)
 6. ~~Remote repository~~ (DONE 2026-10-03: `origin` → https://github.com/IlamHM/moyen-boilerplate.git) + branch protection on `main` (CLOSED as SKIPPED by user decision, CHG-0019)

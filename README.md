@@ -22,7 +22,7 @@ copy it, `npm install`, and start building features on day one.
 | Theming | next-themes (light/dark/system, hotkey `d`) |
 | Tooling | ESLint + Prettier |
 
-Deliberately **not** included (add per project): database/ORM, auth, test runner.
+Deliberately **not** included (add per project): auth, Firestore collections/rules, Cloud Functions.
 CI (lint + typecheck + build via GitHub Actions) IS included — see
 [`.github/workflows/ci.yml`](./.github/workflows/ci.yml). See `docs/PRD.md` for scope rationale.
 
@@ -41,7 +41,7 @@ npx tsc --noEmit # typecheck
 
 ## Documentation Map
 
-All documentation lives in [`docs/`](./docs/):
+All documentation lives in [`docs/`](./docs/) — **read these files first for application context** (architecture, rules, living state, and decisions):
 
 | File | Purpose |
 |---|---|
@@ -49,7 +49,7 @@ All documentation lives in [`docs/`](./docs/):
 | [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) | Architecture rules + verified repo structure |
 | [`docs/DESIGN.md`](./docs/DESIGN.md) | Design system: pinned preset, theme tokens, fonts |
 | [`docs/PRD.md`](./docs/PRD.md) | Product requirements for this boilerplate |
-| [`docs/SCHEMA_DATABASE.md`](./docs/SCHEMA_DATABASE.md) | Database documentation (none installed; template inside) |
+| [`docs/SCHEMA_DATABASE.md`](./docs/SCHEMA_DATABASE.md) | Database documentation (Firebase-only; Firestore template inside) |
 | [`docs/PROJECT_STATE.md`](./docs/PROJECT_STATE.md) | **Living state**: stack, decisions (ADRs), tasks, drift log |
 | [`docs/CHANGELOG_AI.md`](./docs/CHANGELOG_AI.md) | **Living log**: one entry per change (append-only) |
 | [`docs/guides/`](./docs/guides/) | How-to workflows (see below) |

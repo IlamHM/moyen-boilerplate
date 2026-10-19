@@ -3,6 +3,33 @@
 > Append-only. Newest entry at the top. Never rewrite history; add a corrective entry instead.
 > Entry IDs are sequential (CHG-0001, CHG-0002, ...). Read the latest ID before assigning the next.
 
+## [CHG-0024] Firebase-only backend: PostgreSQL archived to `postgres-db` branch (ADR-0015)
+- **Date:** 2026-10-19 02:45 (UTC+7)
+- **Type:** refactor (backend simplification) + docs (process updates)
+- **Scope/Context:** A / backend setup layer (lib/, package.json, docs, CI workflow)
+- **Task Ref:** TASK-0014 (user request: "update untuk docs serta README untuk diganti ke firebase bukan postgre dan juga untuk tambahan buat branch baru untuk keep penggunaan database menggunakan postgre"; follow-ups: "jangan gunakan ci ... cukup untuk menggunakan npm install", "tambahkan mentioning untuk membaca folder docs dalam AGENTS.md serta README.md untuk context aplikasi")
+- **Why:** User mandate: simplify the boilerplate to a single backend (Firebase) since most new projects need managed auth/realtime; keeping PostgreSQL as a dormant alternative adds unused code and docs complexity. The `postgres-db` branch preserves the full dual-setup state for projects that explicitly need SQL.
+- **What Changed:**
+  - Branch `postgres-db` created from `dev` (7800906) and pushed to origin — snapshot of dual-setup state (PostgreSQL + Firebase both installed)
+  - `package.json` + `package-lock.json` — REMOVED deps: `pg ^8.23.1`, `@types/pg ^8.23.1` (dev)
+  - `lib/db.ts` — DELETED (PostgreSQL pool singleton)
+  - `.env.example` — REWRITE: PostgreSQL `DATABASE_URL` section removed; Firebase-only env groups (client 6 + admin 3)
+  - `docs/SCHEMA_DATABASE.md` — REWRITE: §1 Current State (Firebase-only), §1a Firebase Backend Setup (was §1b), §1b PostgreSQL Archive Branch (pointer to `postgres-db`), §2 checklist now Firestore-focused, §3 template now Firestore collection format
+  - `docs/PROJECT_STATE.md` — EDIT: §2 Tech Stack (DB row → Firebase-only, Auth row → Firebase Auth), §5 env vars table (DATABASE_URL removed, Firebase rows now "yes" not "yes for Firebase path"), §6 ADR-0014 status → Superseded by ADR-0015, new ADR-0015 row, §8 Task Board (TODOs updated to Firebase-only, TASK-0014 marked DONE), §9 journal entry pending
+  - `docs/PRD.md` — EDIT: §3 In Scope (DB setup layer → Firebase-only), §4 Out of Scope (PostgreSQL Phase 2+ removed; auth direction → Firebase Auth), §7 Backlog item 3 updated (PostgreSQL archived)
+  - `docs/ARCHITECTURE.md` — EDIT: §1 NOTE rewritten (Firebase-only, not dual-setup), Context A declaration updated
+  - `docs/guides/CONTEXTS_B_C_D.md` — EDIT: Context B pointer updated (SCHEMA_DATABASE §1a not §1b, PostgreSQL archived note added), drift note updated (§2 checklist not §1b)
+  - `README.md` — EDIT: "not included" list now auth/Firestore/Cloud Functions (was database/ORM/auth/test runner), SCHEMA_DATABASE.md description updated; Documentation Map section now leads with "read these files first for application context"
+  - `AGENTS.md` — EDIT: new "Project Context (read before any task)" section appended after the Next.js auto-generated block — mandates reading `docs/ARCHITECTURE.md`, `docs/RULES.md`, `docs/PROJECT_STATE.md`, `docs/CHANGELOG_AI.md` at session start; lists supporting docs; notes Firebase-only backend (ADR-0015)
+  - npm ci → npm install sweep (user mandate: some dependencies fail under `npm ci`): `.github/workflows/ci.yml` (`run: npm ci` → `run: npm install`), `docs/PRD.md` NFR-2 ("`npm install` reproducible"), `docs/RULES.md` R7.17 step 5 (fresh-clone smoke test now runs `npm install`), `docs/guides/HOW_TO_DEPLOY.md` §5 step 4, `docs/guides/HOW_TO_DEBUG.md` (Windows long-paths tip). Historical CHANGELOG_AI/PROJECT_STATE journal entries mentioning `npm ci` left untouched (append-only policy)
+- **DB / Infra Impact:** no DB instance provisioned (Firebase still needs a console project + env vars). PostgreSQL local instance no longer needed.
+- **Breaking?:** yes — any project relying on `lib/db.ts` or `pg` will break. Mitigation: restore from `postgres-db` branch or pin to commit 7800906.
+- **Verification:** `npx tsc --noEmit` — RUN, PASS (0 errors). `npm run lint` / `npm test` / CI — NOT RUN locally (KI-5/KI-7 host quirks; CI runs on push).
+- **Rollback Plan:** `git checkout postgres-db -- lib/db.ts package.json package-lock.json .env.example docs/SCHEMA_DATABASE.md docs/PROJECT_STATE.md docs/PRD.md docs/ARCHITECTURE.md docs/guides/CONTEXTS_B_C_D.md README.md && npm install`
+- **Follow-ups:** none (ADR-0015 is the standing decision; PostgreSQL revival is a deliberate per-project action)
+- **Assumptions Made:** "keep penggunaan database menggunakan postgre" = archive branch, not delete forever — confirmed via follow-up question (Option A: snapshot state sekarang apa adanya)
+- **Confidence:** High
+
 ## [CHG-0023] R7.17 gap fix: fresh-clone install smoke test (npm ci) added to the release checklist
 - **Date:** 2026-10-06 00:55 (UTC+7)
 - **Type:** docs (process fix)

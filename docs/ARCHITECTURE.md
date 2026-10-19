@@ -15,14 +15,15 @@
 | `components.json` in repo root | shadcn/ui installed → check preset ID (this repo: `b27Gdmim`, ADR-0001) |
 | `radix-ui` in dependencies | Radix-based UI (base = radix) |
 
-> **NOTE (ADR-0014, CHG-0020):** this repo now contains BOTH `pg` and
-> `firebase`/`firebase-admin` because the boilerplate ships a setup layer for
-> each backend choice. That is not a HYBRID context — the repo is still
-> Context A (UI-only, no DB actually wired). A forked project's chosen backend
-> is the one whose env vars are filled in `.env` and whose feature code is used.
+> **NOTE (ADR-0015, CHG-0024):** this repo ships **Firebase only** as the
+> backend setup layer (`firebase` + `firebase-admin`). PostgreSQL was archived
+> to the `postgres-db` branch (commit 7800906) — `pg`/`@types/pg` and `lib/db.ts`
+> are no longer on `dev`/`main`. The repo is still **Context A** (UI-only, no
+> DB actually wired); a forked project's chosen backend is the one whose env
+> vars are filled in `.env` and whose feature code is used.
 
 Declare in the first response: `ACTIVE CONTEXT: [A|B|C|D|HYBRID|OTHER] — Evidence: <files/deps>`.
-This repo currently declares **Context A** (UI-only; DB setup layer present per ADR-0014, no schema/auth yet).
+This repo currently declares **Context A** (UI-only; Firebase setup layer present per ADR-0015, no Firestore schema/auth yet).
 
 ## 2. Verified Structure (as it exists today)
 

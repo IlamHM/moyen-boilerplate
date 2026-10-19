@@ -7,11 +7,11 @@
 
 ## Context B — Next.js + Firebase
 
-> **Slimmed to a pointer (ADR-0014, CHG-0020):** the Firebase-on-Next.js setup
-> is now part of this boilerplate itself (both `pg` and Firebase setup layers
-> ship in-repo; a project picks one backend). The canonical Firebase guidance
-> lives in **`docs/SCHEMA_DATABASE.md` §1b** (installed modules, env vars,
+> **Slimmed to a pointer (ADR-0015, CHG-0024):** the Firebase-on-Next.js setup
+> is now the **only** backend on `dev`/`main`. The canonical Firebase guidance
+> lives in **`docs/SCHEMA_DATABASE.md` §1a** (installed modules, env vars,
 > client/admin separation, security-rules-first, per-project files).
+> PostgreSQL was archived to the `postgres-db` branch — see §1b there.
 > Keep the rules below as the behavioral reference when working on a project
 > that chose the Firebase path.
 
@@ -45,8 +45,8 @@ firebase.json
 > **Drift note (this repo):** init modules live at `lib/firebase.client.ts` /
 > `lib/firebase.admin.ts` (repo root alias `@/*`, no `/src` prefix). The
 > per-project files (`firestore.rules`, `firebase.json`, `/functions`, ...) are
-> NOT in the boilerplate — create them only when a project picks the Firebase
-> path (SCHEMA_DATABASE.md §1b).
+> NOT in the boilerplate — create them only when a project adds Firestore
+> (SCHEMA_DATABASE.md §2 checklist).
 
 **Architectural rules**
 
