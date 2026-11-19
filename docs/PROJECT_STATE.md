@@ -1,6 +1,6 @@
 # PROJECT_STATE.md
 
-**Last Updated:** 2026-10-19 02:45 (UTC+7) by AI (Claude) — CHG-0024
+**Last Updated:** 2026-11-19 18:55 (UTC+7) by AI (Copilot) — CHG-0026
 **Active Context:** A (Next.js) — evidence: `next@16.3.6` in `package.json`, `app/` dir present, `components.json` present
 **Current Branch:** `dev` (tracking `origin/dev`; remote `origin` → https://github.com/IlamHM/moyen-boilerplate.git)
 
@@ -28,6 +28,7 @@ project starts with identical tooling, conventions, and documentation structure.
 | Maps       | Leaflet + react-leaflet (client-only, dynamic import) | 1.9.4 / 5.0.0 | `package.json` + `app/map/page.tsx` |
 | Lint       | ESLint (eslint-config-next) | ^9 | `package.json` + `eslint.config.mjs`|
 | Format     | Prettier (+tailwind plugin) | ^3.9.9 | `package.json`                  |
+| Validation | zod (env validation at boot, `lib/env.ts`) | ^4.6.7 | `package.json` + `lib/env.ts` |
 | DB (primary) | **Firebase only** (client SDK + Admin SDK, ADR-0014; PostgreSQL archived to `postgres-db` branch per ADR-0015) | firebase ^13.0.0, firebase-admin ^14.5.0 | `package.json` + `lib/firebase.client.ts` + `lib/firebase.admin.ts` |
 | Auth | — NOT INSTALLED (direction decided: **Firebase Auth** per ADR-0015; Better Auth/Clerk are archived alternatives on `postgres-db`) | — | `docs/PROJECT_STATE.md` §6 |
 | Testing    | Vitest + RTL (unit) + Playwright (E2E) | vitest@4.1.11, @playwright/test@1.63.0 | `package.json` + `vitest.config.ts` + `playwright.config.ts` |
@@ -101,8 +102,29 @@ No database yet. When one is added, document tables/relations here and in
 
 ## 8. Task Board
 
-- [ ] TODO: Firebase per-project files when a project adds Firestore (`firestore.rules`, `firestore.indexes.json`, `storage.rules`, `firebase.json`, Cloud Functions — `docs/SCHEMA_DATABASE.md` §2 checklist)
-- [ ] TODO: Add auth layer when a project requires it (**Firebase Auth** per ADR-0015; Better Auth/Clerk archived on `postgres-db` branch)
+### Roadmap TASK-0016..TASK-0026 (PM plan, recorded CHG-0026)
+
+**Phase 1 — Hardening (boilerplate quality gates)**
+- [x] DONE: TASK-0016 — Zod env validation at boot (`lib/env.ts`, wired into `lib/firebase.client.ts` + `lib/firebase.admin.ts`, replaces hand-rolled guards) — CHG-0026
+- [x] DONE: TASK-0018 — `.env.example` audit/sync against the env schema (names only, grouping comments, Firebase Console pointers, comment-only Emulator Suite vars) — CHG-0026
+- [x] DONE: TASK-0019 — Unit tests for `lib/env.ts` (`lib/env.test.ts`, colocated per ADR-0010; 10 tests: happy path, missing/malformed vars, server-leak guards) — CHG-0026
+- [ ] TODO: TASK-0017 — Security/env audit pass (secret handling, `.gitignore` coverage, `NEXT_PUBLIC_` leak check, npm audit triage)
+- [ ] TODO: TASK-0020 — Server Action + Route Handler skeletons per RULES mutation pipeline (auth check → Zod → authorization → transaction → revalidation; typed `{ ok, data | error }` results)
+
+**Phase 2 — Firebase starter (usable backend foundation per ADR-0015)**
+- [ ] TODO: TASK-0021 — Firestore per-project files (`firestore.rules`, `firestore.indexes.json`, `storage.rules`, `firebase.json` — `docs/SCHEMA_DATABASE.md` §2 checklist)
+- [ ] TODO: TASK-0022 — Firebase Auth layer (login/session wiring; follow `docs/SCHEMA_DATABASE.md`; replaces demo login page)
+- [ ] TODO: TASK-0023 — Firestore repository pattern in `server/` (typed collections, server-only access via Admin SDK)
+
+**Phase 3 — Onboarding & release**
+- [ ] TODO: TASK-0024 — Onboarding docs polish (README quickstart verified against fresh clone, `.env` setup walkthrough)
+- [ ] TODO: TASK-0025 — E2E smoke coverage for the auth/env boot path (Playwright, local-only per ADR-0010)
+- [ ] TODO: TASK-0026 — Release v0.2.0 template prep (RULES §8.4: fresh `release/v0.2.0-template` branch, R7.17 cleanup checklist + fresh-clone smoke test)
+
+### General TODOs
+
+- [ ] TODO: Firebase per-project files when a project adds Firestore (`firestore.rules`, `firestore.indexes.json`, `storage.rules`, `firebase.json`, Cloud Functions — `docs/SCHEMA_DATABASE.md` §2 checklist) — tracked as TASK-0021 above
+- [ ] TODO: Add auth layer when a project requires it (**Firebase Auth** per ADR-0015; Better Auth/Clerk archived on `postgres-db` branch) — tracked as TASK-0022 above
 - [x] DONE: TASK-0014 — Firebase-only backend: PostgreSQL archived to `postgres-db` branch (ADR-0015, CHG-0024); `pg` deps removed, `lib/db.ts` deleted, docs updated
 - [ ] DONE: TASK-0013 — Repeatable release flow codified: RULES §8.4 (R7.15–R7.19 post-merge release prompt, release-branch-per-release, template cleanup checklist, one-way export), R7.5 amended (AI prompts but never executes the release PR), HOW_TO_DEPLOY §5 rewritten to the template model (CHG-0022, KI-7)
 - [x] DONE: TASK-0012 — DB setup layer: PostgreSQL Phase 1 (`pg` + `lib/db.ts` pool singleton) + Firebase alternative (`firebase` / `firebase-admin` + `lib/firebase.client.ts` / `lib/firebase.admin.ts`) + ADR-0014 backend-as-choice + Context B docs consolidation (CHG-0020)
@@ -121,6 +143,26 @@ No database yet. When one is added, document tables/relations here and in
 - [x] DONE: TASK-0007 — Flow polish: docs merge, avatar fix, notifications, landing→login→dashboard flow, chart variety, Leaflet map page (CHG-0015)
 
 ## 9. Active Task Journal
+
+### ACTIVE TASK: TASK-0016/0018/0019 — Zod env validation + .env.example audit + env unit tests
+- **Status:** DONE (on branch `feat/env-validation`, pending user merge to `dev`)
+- **Goal:** Replace the hand-rolled env guards in the Firebase initializers with a Zod-based fail-fast validation module (TASK-0016), sync `.env.example` against the schema with grouping comments + emulator placeholders (TASK-0018), and cover the module with colocated Vitest tests (TASK-0019).
+- **Plan (ordered, idempotent steps):**
+  1. [x] Read context (RULES, PROJECT_STATE §5/§7/§8, CHANGELOG_AI top entries, firebase modules, vitest config)
+  2. [x] Commit pre-existing uncommitted changes (`.github/agents/*` + CHG-0025 docs edits) as WIP on `feat/env-validation`; branch implementation work off clean `dev`
+  3. [x] Install `zod` (user-approved) — `npm install` (not `npm ci`, KI-7)
+  4. [x] Create `lib/env.ts` (schemas, aggregated parse errors, lazy singletons, server-only separation)
+  5. [x] Wire into `lib/firebase.client.ts` + `lib/firebase.admin.ts`
+  6. [x] Create `lib/env.test.ts` (10 tests)
+  7. [x] Update `.env.example` (schema sync + emulator comment group)
+  8. [x] Verify: `npx tsc --noEmit --incremental false` PASS · `npm run lint` PASS (0 errors) · `npm test` PASS (13/13). `next build` NOT RUN (KI-5)
+  9. [x] Docs: CHG-0026, §2 Tech Stack zod row, §8 roadmap TASK-0016..0026, this journal, Last Updated
+  10. [x] Commit + push branch; merge to `dev` left to the user (R7.12, `--no-ff`)
+- **Files touched so far:** `package.json`, `package-lock.json`, `lib/env.ts` (new), `lib/env.test.ts` (new), `lib/firebase.client.ts`, `lib/firebase.admin.ts`, `.env.example`, `docs/CHANGELOG_AI.md`, `docs/PROJECT_STATE.md`
+- **Files NOT yet touched but required:** none
+- **Partial-state warnings:** the branch carries a WIP commit (bf57ec1) of pre-existing uncommitted work (agent files + CHG-0025 docs edits) that should be cherry-picked/merged into `dev` separately — CHANGELOG_AI numbering assumes CHG-0025 lands before CHG-0026
+- **Resume instruction:** none — task complete
+- **Last checkpoint:** 2026-11-19 18:55 (UTC+7)
 
 ### ACTIVE TASK: TASK-0014 — Firebase-only backend: PostgreSQL archived to `postgres-db` branch
 - **Status:** DONE
