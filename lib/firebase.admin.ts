@@ -10,6 +10,11 @@ import { getServerEnv } from "@/lib/env";
  * vars, validated by `lib/env.ts` (Zod, CHG-0026) — the `\n`-escaped private
  * key is unescaped by the schema transform before use.
  *
+ * Emulator Suite (TASK-0021): NO code changes needed here — the Admin SDK
+ * reads `FIRESTORE_EMULATOR_HOST` (@google-cloud/firestore) and
+ * `FIREBASE_AUTH_EMULATOR_HOST` (firebase-admin/auth) from the environment
+ * automatically. Local dev only; never set these vars in production (R3.8).
+ *
  * Feature code imports what it needs, e.g.:
  *   import { getAuth } from "firebase-admin/auth";
  *   const auth = getAuth(firebaseAdminApp);

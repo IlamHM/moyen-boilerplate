@@ -43,7 +43,7 @@ project-specific and must not be created speculatively in the boilerplate.
 - **Security Rules are the real authorization layer** — default deny, explicit
   per-collection rules, tested with the Emulator Suite.
 - **Local dev via the Firebase Emulator Suite** — never develop against
-  production data.
+  production data. Setup: `docs/guides/HOW_TO_FIREBASE.md`.
 - **Data modeling for read patterns** (NoSQL denormalization is deliberate and
   documented per collection, in this file).
 - **Timestamps:** `serverTimestamp()`, never client time. **Writes:** merge /
@@ -83,9 +83,12 @@ Since Firebase is already the shipped backend, "adding a database" means
    `firestore.indexes.json` + `storage.rules` at repo root — **default deny**.
    Per project: replace the commented example blocks with explicit
    per-collection rules as collections are defined.
-3. [ ] Install Firebase Emulator Suite for local dev (`npm i -D firebase-tools`
-   if CLI not present — currently used via `npx --no-install` / global
-   install only; decide the convention in TASK-0021).
+3. [x] Firebase Emulator Suite dev loop wired (CHG-0029 / TASK-0021):
+   firebase-tools is a **documented GLOBAL install only, never a dependency**;
+   `npm run emulators` starts the suite; env-guarded emulator connect in
+   `lib/firebase.client.ts` (+ `lib/emulator.ts` helpers); Admin SDK honors
+   `FIRESTORE_EMULATOR_HOST` / `FIREBASE_AUTH_EMULATOR_HOST` automatically.
+   See `docs/guides/HOW_TO_FIREBASE.md`.
 4. First collection: document it in §3 below (fields, indexes, access patterns).
 5. Update `docs/PROJECT_STATE.md` §2 (Tech Stack), §4 (Data Model), §5 (Env
    Vars if new ones added).
