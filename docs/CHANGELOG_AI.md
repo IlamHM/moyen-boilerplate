@@ -3,6 +3,26 @@
 > Append-only. Newest entry at the top. Never rewrite history; add a corrective entry instead.
 > Entry IDs are sequential (CHG-0001, CHG-0002, ...). Read the latest ID before assigning the next.
 
+## [CHG-0033] Dependency patch/minor upgrade and non-breaking audit sweep
+- **Date:** 2026-11-19 20:20 (UTC+7)
+- **Type:** chore
+- **Scope/Context:** A / dependencies, lockfile, maintenance policy (`package.json`, `package-lock.json`, `AGENTS.md`, `docs/PROJECT_STATE.md`, `docs/CHANGELOG_AI.md`)
+- **Task Ref:** TASK-0025 (branch `chore/dep-sweep` off `dev` 50f2ef8; user-redefined scope: dependency upgrade + audit sweep, replacing the stale auth/env E2E board description)
+- **Why:** Apply all direct patch/minor updates, remediate semver-compatible security findings, and defer majors under risk R-4 without changing application behavior.
+- **What Changed:**
+  - `package.json` + `package-lock.json` — direct upgrades: `@base-ui/react` 1.8.0→1.9.0; `@playwright/test` 1.63.0→1.65.1; `@tailwindcss/postcss` 4.3.3→4.3.5; `@tanstack/react-table` 9.2.4→9.3.1; `cn` 0.4.0→0.5.2; `eslint-config-next` 16.3.6→16.4.6; `firebase` 13.0.0→13.4.0; `firebase-admin` 14.5.0→14.5.1; `lucide-react` 1.50.0→1.76.0; `next` 16.3.6→16.4.6; `prettier` 3.9.9→3.10.1; `radix-ui` 1.6.7→1.8.1; `react` 19.2.8→19.3.1; `react-dom` 19.2.8→19.3.1; `react-resizable-panels` 4.14.2→4.24.1; `recharts` 3.8.0→3.11.0; `shadcn` 4.21.1→4.23.0; `tailwindcss` 4.3.3→4.3.5; `vitest` 4.1.11→4.1.12. Existing exact pins for Next.js, React, React DOM, Playwright, eslint-config-next, and Vitest remain exact. Non-breaking transitive audit fixes were applied via `npm audit fix`.
+  - `AGENTS.md` — Next.js dev tooling regenerated the managed agent-rules heading from `#` to `##`; no instruction content changed.
+  - `docs/PROJECT_STATE.md` — §2 actual direct-version bumps, TASK-0025 DONE under its user-redefined scope, quarterly/per-release dependency cadence, §9 journal, Last Updated.
+  - `docs/CHANGELOG_AI.md` — this entry.
+  - **Deferred direct majors (unchanged):** `@testing-library/jest-dom` 7.0.1→8.0.0; `@types/node` 20.19.43→26.6.6; `@vitejs/plugin-react` 5.2.0→6.3.0; `eslint` 9.39.5→10.15.0; `typescript` 5.9.3→7.0.2. Each requires a separate ADR-backed task (risk R-4).
+- **DB / Infra Impact:** none. No application code, tests, env vars, Firebase config/rules, or CI changed. No secrets committed.
+- **Breaking?:** no known breakage. An attempted development-install batch including majors failed npm peer resolution; nothing from that failed command was applied, and the majors were then excluded. No forced or legacy-peer install was used.
+- **Verification:** RUN: `npm outdated --long` — initial in-scope set classified and applied; final output lists only the five direct majors above. RUN: `npm audit` — initial 35 findings (1 critical, 12 high, 21 moderate, 1 low); after direct upgrades and `npm audit fix` (no `--force`), final 13 findings (4 high, 9 moderate). Residual chains: Firebase/Firestore `@grpc/grpc-js` advisories whose npm-proposed fix downgrades Firebase to 9.14.0; shadcn/ts-morph `minimatch` advisories whose proposed fix downgrades shadcn to 1.0.0; Google Cloud `glob`/`rimraf` transitive advisories requiring upstream compatible releases. RUN: `npx tsc --noEmit --incremental false` — PASS (0 errors) before E2E and in the final sequential gate. RUN: `npm run lint` — PASS (0 errors, 15 pre-existing warnings) before E2E and in the final sequential gate. RUN: `npm test` — PASS (31/31 across 5 files) before and after audit fixes. RUN: `npm run test:e2e` — ATTEMPTED, NOT RUN (0 executed/passed): all 15 tests failed at browser launch because the Playwright 1.65.1 Chromium, Firefox, and WebKit executables are absent; no browser installation was performed. An E2E dev-server generation race temporarily caused a generated `.next` type mismatch and a transient lint `test-results` scandir error; both cleared in the final sequential gate and are not source failures. NOT RUN: `next build` — KI-5.
+- **Rollback Plan:** `git revert` this commit to restore `package.json`/`package-lock.json`, the generated AGENTS heading, and docs; then run `npm install`.
+- **Follow-ups:** create an ADR-backed major-upgrade task covering the five deferred packages and residual audit chains; install matching Playwright browsers before the next local E2E run.
+- **Assumptions Made:** TASK-0025's explicit dependency-sweep scope replaces the stale board row. `npm outdated` reports latest majors for exact-pinned packages, but their latest minors/patches were checked and applied where available. No auth/env E2E tests are implied by this DONE status.
+- **Confidence:** High for dependency/type/lint/unit results; residual audit remediation and browser behavior remain unverified for the reasons above.
+
 ## [CHG-0032] Deployment guide verification against the repo (degraded: static checks only)
 - **Date:** 2026-11-19 20:03 (UTC+7)
 - **Type:** docs
