@@ -25,6 +25,24 @@
 - **Assumptions Made:** (1) Emulator vars stay optional/comment-only and are deliberately NOT in the Zod schema (they'd force a fourth "mode" into boot validation for a local-dev-only concern; SDKs read them directly). (2) Plain single-line private keys (real newlines, e.g. from a secrets manager) are accepted — refine accepts either form. (3) The PM roadmap (Phase 1 hardening / Phase 2 Firebase starter / Phase 3 onboarding+release) is recorded with one-line scope summaries; individual tasks get refined when picked up. (4) CHG-0025 predates this entry chronologically even though it is not yet on `dev` — ID order on `dev` will be restored when both branches merge.
 - **Confidence:** High
 
+## [CHG-0025] Kill stale Prisma/PostgreSQL defaults inherited by forked projects
+- **Date:** 2026-11-19 18:10 (UTC+7)
+- **Type:** docs (drift fix)
+- **Scope/Context:** A / docs (ARCHITECTURE §3/§4, RULES §1, PROJECT_STATE §6/§8/§10)
+- **Task Ref:** TASK-0015 (user report: "tiap load boilerplate buat project baru, by default dia ngebacanya ke prisma padahal udah migrasi full ke firebase")
+- **Why:** CHG-0024 (ADR-0015) removed the Prisma/PostgreSQL code and deps, but three doc surfaces still told agents a Postgres-first story, so fresh forks kept "reading Prisma by default": (1) `ARCHITECTURE.md` §3 target structure listed `/prisma (or /drizzle)` and §4 rules mandated `prisma migrate` + an ORM runtime note; (2) `RULES.md` §1 priority 6 led with `prisma/schema.prisma` as the DB data-truth file; (3) ADR-0012 (PostgreSQL+pg primary) and ADR-0013 (Better Auth default) still carried status **Accepted**, making them look like standing decisions next to ADR-0015.
+- **What Changed:**
+  - `docs/ARCHITECTURE.md` — §3 `/prisma (or /drizzle)` row now marked as the PostgreSQL **archive path only** (`postgres-db` branch) and notes Firestore per-project files at repo root; §4 "Migrations" rule rewritten: no ORM/migrations on `dev`/`main`, Firestore schema via `firestore.rules` + `firestore.indexes.json`; §4 "Edge vs Node runtime" now references the Firebase Admin SDK instead of "the ORM/DB driver"
+  - `docs/RULES.md` — §1 priority 6 (DB schema data truth) now Firebase-first (`firestore.rules`, `firestore.indexes.json`, `firebase.json`); `prisma/schema.prisma`/`/migrations` demoted to "PostgreSQL archive branch only"
+  - `docs/PROJECT_STATE.md` — ADR-0012 status → Superseded by ADR-0015 (preserved on `postgres-db` branch); ADR-0013 status → Superseded by ADR-0015 (Firebase Auth; Better Auth/Clerk archived); §2 Tech Stack DB row now cites ADR-0015 (was ADR-0014); §8 Task Board + §10 Drift Log updated; Last Updated → CHG-0025
+- **DB / Infra Impact:** none (docs-only; no code, deps, or schema touched).
+- **Breaking?:** no.
+- **Verification:** docs-only — `grep -i prisma` re-run after edits: remaining hits are historical (CHANGELOG_AI append-only entries), the Context A detection table in `ARCHITECTURE.md` (intentional generic detector), archive-branch pointers in `SCHEMA_DATABASE.md`/`CONTEXTS_B_C_D.md`, and superseded historical ADR rows — all expected. NOT RUN: `npm run lint` / `npm test` (no code changed).
+- **Rollback Plan:** `git revert` this docs commit.
+- **Follow-ups:** none — historical CHG-0015/0016/0020 entries stay untouched per append-only policy; agents reading top-down hit ADR-0015 first.
+- **Assumptions Made:** the Context A detection table row "`prisma`, `drizzle-orm`, `pg`, ... → PostgreSQL" is kept intentionally — it detects foreign/legacy repos, not this repo's direction.
+- **Confidence:** High
+
 ## [CHG-0024] Firebase-only backend: PostgreSQL archived to `postgres-db` branch (ADR-0015)
 - **Date:** 2026-10-19 02:45 (UTC+7)
 - **Type:** refactor (backend simplification) + docs (process updates)
