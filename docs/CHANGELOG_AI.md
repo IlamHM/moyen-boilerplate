@@ -3,6 +3,24 @@
 > Append-only. Newest entry at the top. Never rewrite history; add a corrective entry instead.
 > Entry IDs are sequential (CHG-0001, CHG-0002, ...). Read the latest ID before assigning the next.
 
+## [CHG-0032] Deployment guide verification against the repo (degraded: static checks only)
+- **Date:** 2026-11-19 20:03 (UTC+7)
+- **Type:** docs
+- **Scope/Context:** A / deployment and backend onboarding (`docs/guides/HOW_TO_DEPLOY.md`, `docs/PROJECT_STATE.md`, `docs/CHANGELOG_AI.md`)
+- **Task Ref:** TASK-0024 (branch `docs/deploy-guide-review` off `dev` e475152; user-redefined scope: deployment guide verification, degraded to docs review + local static checks under risk R-3)
+- **Why:** The guide predated CI, Firebase configuration, and Zod env validation, so a fork following it would miss required credentials and the separate Firestore/Storage rules deployment.
+- **What Changed:**
+  - `docs/guides/HOW_TO_DEPLOY.md` — corrected current-state claims; made Vercel fork setup, Node 20.9+, `npm install`, and `npm run build` explicit; enumerated exactly the nine required Firebase vars; prohibited emulator vars in Vercel; documented Next 16 Turbopack defaults and the empty `next.config.ts`; added a separate Firebase rules/index deploy command; corrected self-hosted/Docker guidance and conditional automatic deployment wording; replaced stale Prisma-era rollback guidance; added static-verification evidence and live-deploy checklist
+  - `docs/PROJECT_STATE.md` — TASK-0024 DONE with degraded verification and remaining live gaps; journal entry; current branch and Last Updated refreshed
+  - `docs/CHANGELOG_AI.md` — this entry
+- **DB / Infra Impact:** none. No application code, dependencies, env values, CI, Firebase rules/config, or hosting integration changed; no deployment executed.
+- **Breaking?:** no.
+- **Verification:** RUN: `npx tsc --noEmit --incremental false` — PASS (0 errors). RUN: `npm test` — PASS (31/31 across 5 files). RUN: `npm run lint` — PASS (0 errors, 15 pre-existing warnings). RUN: static cross-check against `package.json`, `package-lock.json`, `.env.example`, `lib/env.ts`, `firebase.json`, `next.config.ts`, installed Next.js 16.3.6 docs/types, and `.github/workflows/ci.yml` — PASS; CI is the Linux production-build verification path (`npm install` → lint → typecheck → unit tests → `npm run build`). RUN: `firebase deploy --help` — CLI target syntax inspected only, no deploy. NOT RUN: live Vercel/Firebase deploy — no sandbox account confirmed (risk R-3); production UI, credentials, rules deployment, and rollback remain unverified. NOT RUN: `next build` locally — KI-5; no current CI run was claimed as a local build result. NOT RUN: `npm run test:e2e` — docs-only change and no deployed preview available.
+- **Rollback Plan:** `git revert` this commit (docs only).
+- **Follow-ups:** execute §2.3 with user-approved sandbox Vercel/Firebase projects; verify production client/Admin Firebase behavior and rules/index deployment; check the actual CI Build step for the deployed commit; verify Vercel rollback promotion.
+- **Assumptions Made:** the user's deployment-review scope replaces the stale TASK-0024 onboarding/fresh-clone board description. Vercel project UI behavior is procedural guidance, not a claim that an integration was created or tested. No sandbox credentials or live Firebase project were assumed.
+- **Confidence:** High for repo/static claims; Low for live deployment behavior until the follow-up is run.
+
 ## [CHG-0031] Fork-focused README quickstart and onboarding boundaries (docs-only)
 - **Date:** 2026-11-19 19:56 (UTC+7)
 - **Type:** docs
