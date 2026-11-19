@@ -3,6 +3,26 @@
 > Append-only. Newest entry at the top. Never rewrite history; add a corrective entry instead.
 > Entry IDs are sequential (CHG-0001, CHG-0002, ...). Read the latest ID before assigning the next.
 
+## [CHG-0030] Firebase Auth recipe guide `docs/guides/HOW_TO_ADD_AUTH.md` (docs-only)
+- **Date:** 2026-11-19 19:40 (UTC+7)
+- **Type:** docs
+- **Scope/Context:** A / docs (`docs/guides/HOW_TO_ADD_AUTH.md`, `README.md`, `docs/guides/HOW_TO_ADD_FEATURES.md`, `docs/PROJECT_STATE.md`, `docs/CHANGELOG_AI.md`)
+- **Task Ref:** TASK-0022 (branch `docs/auth-recipe` off `dev` 0bd191d; user-redefined scope: **documentation-only recipe** — PRD §4 keeps auth implementation per-project, so this task ships the tested-pattern guide, not an installed auth layer)
+- **Why:** Forks need a canonical, verified recipe for wiring Firebase Auth (ADR-0015 direction) that stays consistent with the CHG-0029 emulator wiring pattern and the CHG-0028 rules skeleton, instead of re-deriving it per project.
+- **What Changed:**
+  - `docs/guides/HOW_TO_ADD_AUTH.md` — CREATED: 9-section recipe — when to use + Firebase Console prerequisites; client wiring (`getAuth` on the existing `lib/firebase.client.ts` singleton + `connectAuthEmulator` guarded by `getAuthEmulatorTarget()`/`runOnce` from `lib/emulator.ts`, matching HOW_TO_FIREBASE §4); `features/auth/` `AuthProvider` (`onAuthStateChanged`, typed context, mount inside `ThemeProvider` per `app/layout.tsx` conventions); two-layer route guarding (client `RequireAuth` UX guard vs Admin SDK `verifyIdToken` server verification with `runtime = "nodejs"` per ARCHITECTURE §4); demo `/login` swap (`signInWithEmailAndPassword`, FirebaseError → sonner toast mapping, removing the R-6 DEMO ONLY banner from CHG-0027); `firestore.rules` tie-in (exact commented EXAMPLE 1/EXAMPLE 2 blocks, `request.auth`); security notes (R3.8 never trust client uid, server-side token verification, emulator vars never in production); testing pointers (emulator auth, `@firebase/rules-unit-testing` deferred to TASK-0023). All snippets marked "adapt per project"
+  - `README.md` — Documentation Map: linked the new guide under Guides
+  - `docs/guides/HOW_TO_ADD_FEATURES.md` — §3 step 4 placement list: pointer to the auth recipe (natural spot — file placement)
+  - `docs/PROJECT_STATE.md` — §8 (TASK-0022 DONE), §9 journal, Last Updated header; §6 ADR-0015 row untouched
+  - `docs/CHANGELOG_AI.md` — this entry
+- **DB / Infra Impact:** none. No code, no dependencies, no env vars — documentation only.
+- **Breaking?:** no.
+- **Verification:** docs-only change. RUN: API names verified against installed `node_modules` via grep on type sources — client `firebase@13.0.0`/`@firebase/auth@1.13.7`: `getAuth` (platform_browser/index.d.ts:27), `onAuthStateChanged` (core/index.d.ts:139), `signOut` (core/index.d.ts:181), `signInWithEmailAndPassword` (core/strategies/email_and_password.d.ts:139), `connectAuthEmulator` (core/auth/emulator.d.ts:40), `User` (model/public_types.d.ts:907), error codes `auth/invalid-credential` / `auth/invalid-email` / `auth/user-not-found` / `auth/too-many-requests` (core/errors.d.ts); admin `firebase-admin@14.5.0`: `getAuth` (auth/index.d.ts:45), `verifyIdToken` (auth/base-auth.d.ts:130) [R1.1 VERIFIED]. RUN: `npx tsc --noEmit --incremental false` — PASS (0 errors). RUN: `npm test` — PASS (31/31 across 5 files, unchanged). NOT RUN: `npm run lint` — markdown-only change, no lintable files touched. NOT RUN: `next build` — KI-5 (Windows host type-check worker crash; CI covers builds). NOT RUN: `npm run test:e2e` — no UI change.
+- **Rollback Plan:** `git revert` this commit (docs only).
+- **Follow-ups:** per-project auth implementation (the recipe's consumer); TASK-0023 (Firestore repository pattern + `@firebase/rules-unit-testing` once real collections exist — the recipe defers rules testing there).
+- **Assumptions Made:** (1) TASK-0022's user-prompt scope (docs-only recipe) overrides the stale §8 board row reading "login/session wiring; replaces demo login page" (precedent: CHG-0027/0028/0029); the actual login replacement is per-project work the recipe describes. (2) The guide deliberately shows a minimal email/password flow — other providers follow the same wiring per Firebase docs, left to the project. (3) `FirebaseError` is exported from `firebase/app` (verified: `node_modules/firebase/app/dist/app/index.d.ts` re-exports `@firebase/app`, which declares `FirebaseError`).
+- **Confidence:** High
+
 ## [CHG-0029] Emulator Suite dev loop: `npm run emulators` + env-guarded client connect + HOW_TO_FIREBASE guide
 - **Date:** 2026-11-19 19:35 (UTC+7)
 - **Type:** feature (dev tooling) + docs

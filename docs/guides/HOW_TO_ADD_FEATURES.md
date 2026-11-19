@@ -38,6 +38,7 @@ Branch naming conventions: `feat/*`, `fix/*`, `docs/*`, `chore/*`, `release/*`.
    - Domain feature (logic + components together) → `features/<domain>/`
    - Custom hook → `hooks/use-<name>.ts`
    - Server-only logic → `server/` (create when first needed)
+   - Auth (provider, guards, sign-in) → see `docs/guides/HOW_TO_ADD_AUTH.md` (Firebase Auth recipe, per project)
 5. **Write tests** for non-trivial logic (see `HOW_TO_ADD_TESTS.md`; note: no runner installed yet — at minimum describe manual verification steps).
 6. **Verify:** `npx tsc --noEmit` + `npm run lint` + `npm run build` (or `npm run dev` + manual check).
 7. **Log & update state:** append CHG entry to `docs/CHANGELOG_AI.md`; update `docs/PROJECT_STATE.md` (Task Board, Task Journal, ADR if a decision was made, Known Issues if debt emerged).
