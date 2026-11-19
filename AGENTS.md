@@ -15,7 +15,7 @@ This repo's **application context, rules, decisions, and living state** all live
 1. [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) — active context declaration, repo structure, architecture rules.
 2. [`docs/RULES.md`](./docs/RULES.md) — behavioral rules (verify-don't-guess, RCA, commit/merge/release rules).
 3. [`docs/PROJECT_STATE.md`](./docs/PROJECT_STATE.md) — living state: tech stack, ADR index, task board, known issues.
-4. [`docs/CHANGELOG_AI.md`](./docs/CHANGELOG_AI.md) — append-only log; read the last few entries to see what changed recently.
+4. `docs/CHANGELOG_AI.md` — local-only append-only log; if absent in a fresh clone, there is no prior history. Create it from `docs/RULES.md` §6.2 when logging the first change.
 
 Supporting docs: [`docs/PRD.md`](./docs/PRD.md) (product scope), [`docs/SCHEMA_DATABASE.md`](./docs/SCHEMA_DATABASE.md) (backend/DB: **Firebase-only**, ADR-0015), [`docs/DESIGN.md`](./docs/DESIGN.md) (design system), and [`docs/guides/`](./docs/guides/) (how-to workflows).
 

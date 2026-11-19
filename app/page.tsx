@@ -60,7 +60,7 @@ const features = [
   {
     title: "Docs-first workflow",
     description:
-      "RULES, PROJECT_STATE, and CHANGELOG_AI docs keep every change auditable across sessions.",
+      "Shared architecture, workflow, and project-state docs keep every change auditable across sessions.",
   },
 ]
 

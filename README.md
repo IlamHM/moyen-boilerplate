@@ -3,7 +3,7 @@
 A reusable **Next.js 16 (App Router) starter** with a pinned shadcn design system,
 Firebase setup, quality tooling, and documentation for AI-assisted development.
 
-## Fork quickstart
+## Starting a new project
 
 1. Fork this repository, then clone your fork:
 
@@ -52,7 +52,7 @@ Firebase setup, quality tooling, and documentation for AI-assisted development.
 - [ ] Rename the project in [`package.json`](./package.json).
 - [ ] Point `origin` to your new repository: `git remote set-url origin <your-repository-url>`.
 - [ ] Create a Firebase Console project and fill `.env`; keep server credentials private.
-- [ ] Reset [`docs/PROJECT_STATE.md`](./docs/PROJECT_STATE.md) for the new project.
+- [ ] Replace the starter values in [`docs/PROJECT_STATE.md`](./docs/PROJECT_STATE.md) with the new project's reality.
 - [ ] Replace the kitchen-sink demo pages with your application; the demo login is not authentication.
 - [ ] Review Firestore/Storage rules before deploying project-specific collections.
 
@@ -82,7 +82,7 @@ Start with [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md),
 | [`docs/PRD.md`](./docs/PRD.md) | Product requirements and scope |
 | [`docs/SCHEMA_DATABASE.md`](./docs/SCHEMA_DATABASE.md) | Firebase-only backend and Firestore guidance |
 | [`docs/PROJECT_STATE.md`](./docs/PROJECT_STATE.md) | Living stack, ADRs, tasks, and known issues |
-| [`docs/CHANGELOG_AI.md`](./docs/CHANGELOG_AI.md) | Append-only change log, newest first |
+| `docs/CHANGELOG_AI.md` | Local-only append-only change log; create it when logging the first change |
 
 **Guides:**
 
@@ -94,14 +94,13 @@ Start with [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md),
 - [Deploying](./docs/guides/HOW_TO_DEPLOY.md) — Vercel, alternatives, release flow
 - [Debugging](./docs/guides/HOW_TO_DEBUG.md) — root-cause analysis and repo quirks
 - [Writing and maintaining docs](./docs/guides/HOW_TO_WRITE_DOCS.md) — documentation conventions
-- [Contexts B/C/D](./docs/guides/CONTEXTS_B_C_D.md) — Firebase and SPA variant reference
 
 ## Working with AI assistants
 
 - [`AGENTS.md`](./AGENTS.md) is the always-on session baseline.
 - [`docs/RULES.md`](./docs/RULES.md) defines verification and root-cause-analysis rules.
-- [`docs/PROJECT_STATE.md`](./docs/PROJECT_STATE.md) and
-  [`docs/CHANGELOG_AI.md`](./docs/CHANGELOG_AI.md) preserve project state between sessions.
+- [`docs/PROJECT_STATE.md`](./docs/PROJECT_STATE.md) and a locally created
+  `docs/CHANGELOG_AI.md` preserve project state between sessions.
 
 Branch model: `main` (stable) ← `dev` (integration); feature and documentation
 branches start from `dev`.

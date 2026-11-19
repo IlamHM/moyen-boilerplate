@@ -5,9 +5,10 @@
 **Installed (Phase 1-equivalent, CHG-0020 / ADR-0014 / ADR-0015):** Firebase is
 the **only backend** shipped in this boilerplate — `firebase` client SDK +
 `firebase-admin` server SDK, `lib/firebase.client.ts` / `lib/firebase.admin.ts`.
-**No schema, migrations, seed data, Firestore rules, or Cloud Functions exist
-yet** — those arrive per project (Firestore collections + security rules +
-indexes + functions when needed).
+**No project schema, migrations, seed data, or Cloud Functions exist yet.** The
+default-deny Firestore/Storage rules, empty indexes skeleton, and Emulator Suite
+configuration are starter baselines; project collections, explicit rules,
+indexes, and functions arrive per project.
 
 **PostgreSQL is NOT shipped on `dev`/`main` anymore** (ADR-0015, CHG-0024). It
 lives on the `postgres-db` archive branch (snapshot of the dual-setup state at
@@ -62,7 +63,7 @@ project-specific and must not be created speculatively in the boilerplate.
   `DATABASE_URL` guard
 - `.env.example` with `DATABASE_URL` reserved
 - Docs: SCHEMA_DATABASE §1a (old phased plan), PROJECT_STATE §2/§5/§6,
-  PRD §3/§4/§7, CONTEXTS_B_C_D.md Context B
+  PRD §3/§4/§7 and local-only Context B notes (not shipped in the template)
 
 **To revive PostgreSQL in a project:**
 

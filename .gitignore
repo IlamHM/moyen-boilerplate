@@ -47,6 +47,10 @@ database-debug.log*
 *.tsbuildinfo
 next-env.d.ts
 
+# local-only maintainer session history (not shipped in the template)
+docs/CHANGELOG_AI.md
+docs/guides/CONTEXTS_B_C_D.md
+
 # NOTE: components.json MUST be committed (shadcn preset config, Section 2.6)
 .tmp/  
 *_out.txt  
