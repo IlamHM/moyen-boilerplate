@@ -18,7 +18,7 @@ Never write, modify, or delete code until context is established. Context = real
 | 3 | `docs/CHANGELOG_AI.md` (last 10 entries) | What changed recently and why |
 | 4 | `README.md`, `docs/**` (ARCHITECTURE, DESIGN, PRD, guides) | Intent and decisions |
 | 5 | `package.json`, lockfile, `tsconfig.json`, `.env.example` | Real dependencies, versions, config |
-| 6 | DB schema (`prisma/schema.prisma`, `/migrations`, `firestore.rules`, etc.) | Data truth |
+| 6 | DB schema (`firestore.rules`, `firestore.indexes.json`, `firebase.json`; PostgreSQL archive branch only: `prisma/schema.prisma`, `/migrations`) | Data truth |
 | 7 | The specific files being modified + their direct importers/consumers | Blast radius |
 
 **Hard rules:**

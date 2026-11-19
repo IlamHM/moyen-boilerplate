@@ -5,9 +5,10 @@
 **Installed (Phase 1-equivalent, CHG-0020 / ADR-0014 / ADR-0015):** Firebase is
 the **only backend** shipped in this boilerplate — `firebase` client SDK +
 `firebase-admin` server SDK, `lib/firebase.client.ts` / `lib/firebase.admin.ts`.
-**No schema, migrations, seed data, Firestore rules, or Cloud Functions exist
-yet** — those arrive per project (Firestore collections + security rules +
-indexes + functions when needed).
+**No project schema, migrations, seed data, or Cloud Functions exist yet.** The
+default-deny Firestore/Storage rules, empty indexes skeleton, and Emulator Suite
+configuration are starter baselines; project collections, explicit rules,
+indexes, and functions arrive per project.
 
 **PostgreSQL is NOT shipped on `dev`/`main` anymore** (ADR-0015, CHG-0024). It
 lives on the `postgres-db` archive branch (snapshot of the dual-setup state at
@@ -30,11 +31,11 @@ realtime sync, storage, or serverless-first infrastructure.
 |-------|------|---------|
 | `firebase` (client SDK, v9+ modular) | `lib/firebase.client.ts` | Browser-safe init from `NEXT_PUBLIC_FIREBASE_*` env; `getApps()` guard against double-init (React Strict Mode / hot reload) |
 | `firebase-admin` (Admin SDK) | `lib/firebase.admin.ts` | Server-only init from service account env vars (`FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY`); reuse-default-app guard for hot reload |
+| Firestore/Storage starter files (default-deny skeleton) | `firestore.rules`, `firestore.indexes.json`, `storage.rules`, `firebase.json` | Security baseline + Emulator Suite wiring (CHG-0028); extend per project, test with the Emulator Suite |
 
-**Not installed (per project, when Firestore is used):** `firestore.rules`,
-`firestore.indexes.json`, `storage.rules`, `firebase.json`, Cloud Functions —
-these are project-specific and must not be created speculatively in the
-boilerplate.
+**Not installed (per project, when Firestore is used):** real
+per-collection rules/indexes entries, Cloud Functions — these are
+project-specific and must not be created speculatively in the boilerplate.
 
 **Rules (inherited from Context B):**
 
@@ -43,7 +44,7 @@ boilerplate.
 - **Security Rules are the real authorization layer** — default deny, explicit
   per-collection rules, tested with the Emulator Suite.
 - **Local dev via the Firebase Emulator Suite** — never develop against
-  production data.
+  production data. Setup: `docs/guides/HOW_TO_FIREBASE.md`.
 - **Data modeling for read patterns** (NoSQL denormalization is deliberate and
   documented per collection, in this file).
 - **Timestamps:** `serverTimestamp()`, never client time. **Writes:** merge /
@@ -62,7 +63,7 @@ boilerplate.
   `DATABASE_URL` guard
 - `.env.example` with `DATABASE_URL` reserved
 - Docs: SCHEMA_DATABASE §1a (old phased plan), PROJECT_STATE §2/§5/§6,
-  PRD §3/§4/§7, CONTEXTS_B_C_D.md Context B
+  PRD §3/§4/§7 and local-only Context B notes (not shipped in the template)
 
 **To revive PostgreSQL in a project:**
 
@@ -79,10 +80,16 @@ Since Firebase is already the shipped backend, "adding a database" means
 
 1. **Decide Firestore vs Realtime Database** (default: Firestore — record the
    choice as a new ADR in `docs/PROJECT_STATE.md` §6 if RTDB is chosen).
-2. Create `firebase.json` + `firestore.rules` + `firestore.indexes.json`
-   (default deny, explicit per-collection rules).
-3. Install Firebase Emulator Suite for local dev (`npm i -D firebase-tools`
-   if CLI not present).
+2. [x] Starter files exist (CHG-0028): `firebase.json` + `firestore.rules` +
+   `firestore.indexes.json` + `storage.rules` at repo root — **default deny**.
+   Per project: replace the commented example blocks with explicit
+   per-collection rules as collections are defined.
+3. [x] Firebase Emulator Suite dev loop wired (CHG-0029 / TASK-0021):
+   firebase-tools is a **documented GLOBAL install only, never a dependency**;
+   `npm run emulators` starts the suite; env-guarded emulator connect in
+   `lib/firebase.client.ts` (+ `lib/emulator.ts` helpers); Admin SDK honors
+   `FIRESTORE_EMULATOR_HOST` / `FIREBASE_AUTH_EMULATOR_HOST` automatically.
+   See `docs/guides/HOW_TO_FIREBASE.md`.
 4. First collection: document it in §3 below (fields, indexes, access patterns).
 5. Update `docs/PROJECT_STATE.md` §2 (Tech Stack), §4 (Data Model), §5 (Env
    Vars if new ones added).

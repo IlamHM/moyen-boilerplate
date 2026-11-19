@@ -2,7 +2,7 @@
 
 > This repo is **Context A: Next.js (App Router) + TypeScript strict**. Evidence: `next@16.3.6` + `app/` dir in `package.json`/repo, `components.json` (shadcn) present.
 > Architectural targets below are **not mandates to rewrite the repo** — where the repo diverges, follow the repo and flag the drift in `docs/PROJECT_STATE.md` §10.
-> For the other boilerplate contexts (B: Next.js+Firebase, C: React SPA+PostgreSQL, D: React SPA+Firebase), see the local-only reference `docs/guides/CONTEXTS_B_C_D.md` (gitignored; if absent, the Firebase path is documented in `docs/SCHEMA_DATABASE.md` §1b).
+> Firebase backend guidance lives in `docs/SCHEMA_DATABASE.md`; archived PostgreSQL setup notes are in its §1b.
 
 ## 1. Context Detection (run at every session start)
 
@@ -61,7 +61,7 @@ This repo currently declares **Context A** (UI-only; Firebase setup layer presen
 /lib                    # db client, auth, utils, env validation
 /server                 # server-only logic (services, repositories)
 /types
-/prisma (or /drizzle)   # schema + migrations
+/prisma (or /drizzle)   # PostgreSQL archive path only (`postgres-db` branch) — Firebase-only on `dev`/`main` (ADR-0015); Firestore per-project files (`firestore.rules`, `firestore.indexes.json`, `firebase.json`) live at repo root
 /tests
 ```
 
@@ -72,9 +72,9 @@ This repo currently declares **Context A** (UI-only; Firebase setup layer presen
 - **Mutations** via Server Actions or Route Handlers with: auth check → Zod validation → authorization check → transaction → cache revalidation (`revalidatePath` / `revalidateTag`).
 - **Single DB client instance** (global singleton pattern in dev to avoid connection exhaustion on hot reload). Use a connection pooler for serverless.
 - **Env validation** at boot (e.g., `@t3-oss/env-nextjs` or custom Zod) — fail fast if misconfigured.
-- **Migrations:** schema changes only via migration files (`prisma migrate`). Never edit prod DB by hand. Include indexes for foreign keys and frequent filters.
+- **Migrations (PostgreSQL archive path only, `postgres-db` branch):** schema changes via migration files. On `dev`/`main` there is **no ORM and no migrations** (ADR-0015) — Firestore schema is managed via `firestore.rules` + `firestore.indexes.json` (composite indexes for every multi-field query), never edited by hand in production without review.
 - **Caching awareness:** be explicit about `fetch` cache, `dynamic`, `revalidate`, and the dev vs production difference.
-- **Edge vs Node runtime:** the ORM/DB driver typically requires Node runtime; declare `export const runtime = "nodejs"` where needed.
+- **Edge vs Node runtime:** the Firebase Admin SDK requires the Node runtime; declare `export const runtime = "nodejs"` on any route handler that uses it.
 - **Maps:** Leaflet via `react-leaflet` (client-only). Pages load `components/map-view.tsx` through `next/dynamic` with `ssr: false` — Leaflet touches `window` at import time and cannot be server-rendered. Tiles: CARTO light/dark, theme-aware via `next-themes`. Use `L.divIcon` markers (avoids default-marker image asset bundling issues).
 - **Error handling:** `error.tsx`, `not-found.tsx`, `loading.tsx` per route group; typed result objects (`{ ok, data | error }`) for actions.
 

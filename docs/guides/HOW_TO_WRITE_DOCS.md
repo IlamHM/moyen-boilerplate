@@ -2,14 +2,13 @@
 
 ## 0. Template policy: local-only files
 
-Two files are **gitignored on purpose** — they carry the maintainer's session
-history, not the shipped template:
+Two files are **gitignored on purpose** — they carry maintainer session history,
+not shipped template state:
 
-- `docs/CHANGELOG_AI.md` — if missing (fresh clone), create it from the header
+- `docs/CHANGELOG_AI.md` — if missing in a fresh clone, create it from the header
   template in `docs/RULES.md` §6.2 and start at CHG-0001.
-- `docs/guides/CONTEXTS_B_C_D.md` — if missing, the canonical Firebase
-  guidance lives in `docs/SCHEMA_DATABASE.md` §1b (the Contexts C & D reference
-  can be reconstructed from upstream if ever needed).
+- `docs/guides/CONTEXTS_B_C_D.md` — optional local reference; canonical Firebase
+  guidance lives in `docs/SCHEMA_DATABASE.md`.
 
 Everything else in `docs/` ships with the template.
 
@@ -29,8 +28,8 @@ docs/
 ├── SCHEMA_DATABASE.md           DB truth: PostgreSQL setup (§1a) + Firebase alternative (§1b).
 ├── PROJECT_STATE.md             LIVING STATE: tech stack, ADRs, known issues, task board,
 │                                 active task journal, drift log. Updated EVERY session.
-├── CHANGELOG_AI.md              LIVING LOG: append-only, one CHG entry per change.
-│                                 (local-only — gitignored; see §0)
+└── CHANGELOG_AI.md              LIVING LOG: append-only, one CHG entry per change.
+                                 (local-only — gitignored; see §0)
 └── guides/
     ├── HOW_TO_ADD_FEATURES.md   Feature workflow (branch → build → verify → log → merge).
     ├── HOW_TO_MODIFY_APP.md     Changing existing details (theme, fonts, layout, metadata).
@@ -38,8 +37,7 @@ docs/
     ├── HOW_TO_DEPLOY.md         Deploy (Vercel default; no deployment configured yet).
     ├── HOW_TO_DEBUG.md          RCA loop + failure modes + this repo's quirks.
     ├── HOW_TO_WRITE_DOCS.md     This file — how to maintain all of the above.
-    └── CONTEXTS_B_C_D.md        Reference for contexts B/C/D.
-                                  (local-only — gitignored; see §0)
+    └── CONTEXTS_B_C_D.md        Optional local reference (gitignored; see §0).
 ```
 
 **Language rule:** file contents stay in **English** (RULES.md §10); explanations to the
