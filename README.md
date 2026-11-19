@@ -1,88 +1,118 @@
 # My Boilerplate — Next.js Master Boilerplate
 
-Repo: **https://github.com/IlamHM/moyen-boilerplate** (`origin`, branches `main` + `dev`)
+A reusable **Next.js 16 (App Router) starter** with a pinned shadcn design system,
+Firebase setup, quality tooling, and documentation for AI-assisted development.
 
-A reusable **Next.js 16 (App Router) starter template** with a pinned shadcn design
-system and a documentation structure designed for **AI-assisted development** (and
-humans too).
+## Fork quickstart
 
-## Why this exists
+1. Fork this repository, then clone your fork:
 
-Every new project reinvents setup — framework config, lint, UI kit, docs, AI-agent
-rules — producing inconsistency. This repo is the single curated starting point:
-copy it, `npm install`, and start building features on day one.
+   ```bash
+   git clone <your-fork-url>
+   cd <your-fork-directory>
+   npm install
+   ```
 
-## Stack
+2. Copy [`.env.example`](./.env.example) to `.env` and fill in the Firebase values.
+   The public web-app values and server-only Admin SDK credentials are listed in
+   [`docs/PROJECT_STATE.md`](./docs/PROJECT_STATE.md#5-environment-variables-names-only).
 
-| Layer | Tech |
+   ```bash
+   cp .env.example .env
+   npm run dev
+   ```
+
+   Open http://localhost:3000.
+
+3. Optional: run the Firebase Emulator Suite using the global `firebase-tools` CLI.
+   See [Firebase local development](./docs/guides/HOW_TO_FIREBASE.md) for emulator
+   environment variables and SDK behavior. Never enable emulator variables in production.
+
+   ```bash
+   npm install --global firebase-tools
+   npm run emulators
+   ```
+
+## What's included vs. per-project
+
+| Included in this boilerplate | Add or customize per project |
 |---|---|
-| Framework | Next.js 16 (App Router) + React 19 + TypeScript (strict) |
-| Styling | Tailwind CSS v4 |
-| UI kit | shadcn (radix-rhea style, **pinned preset `b27Gdmim`**) + Lucide icons |
-| Theming | next-themes (light/dark/system, hotkey `d`) |
-| Tooling | ESLint + Prettier |
+| Next.js 16 + React 19 + TypeScript strict mode | [Firebase Auth](./docs/guides/HOW_TO_ADD_AUTH.md) |
+| Tailwind CSS v4 + 52 shadcn components + Lucide icons | [Firestore collections, indexes, and rules](./docs/SCHEMA_DATABASE.md) |
+| Recharts, TanStack Table, sonner, and Leaflet | [Storage rules and Cloud Functions](./docs/SCHEMA_DATABASE.md) |
+| Firebase client + Admin SDK setup and Zod env validation | [Deployment configuration and release flow](./docs/guides/HOW_TO_DEPLOY.md) |
+| Error boundaries and loading/not-found UI | Application-specific schema, features, and authorization |
+| Starter Firestore/Storage rules + Emulator Suite wiring | |
+| Vitest + React Testing Library + Playwright | |
+| [GitHub Actions CI](./.github/workflows/ci.yml) + ESLint + Prettier | |
+| Documentation and AI-assistant conventions | |
 
-Deliberately **not** included (add per project): auth, Firestore collections/rules, Cloud Functions.
-CI (lint + typecheck + build via GitHub Actions) IS included — see
-[`.github/workflows/ci.yml`](./.github/workflows/ci.yml). See `docs/PRD.md` for scope rationale.
+## First-fork checklist
 
-## Quickstart
+- [ ] Rename the project in [`package.json`](./package.json).
+- [ ] Point `origin` to your new repository: `git remote set-url origin <your-repository-url>`.
+- [ ] Create a Firebase Console project and fill `.env`; keep server credentials private.
+- [ ] Reset [`docs/PROJECT_STATE.md`](./docs/PROJECT_STATE.md) for the new project.
+- [ ] Replace the kitchen-sink demo pages with your application; the demo login is not authentication.
+- [ ] Review Firestore/Storage rules before deploying project-specific collections.
+
+## Common commands
 
 ```bash
-npm install
-npm run dev      # http://localhost:3000
-```
-
-```bash
-npm run build    # production build
-npm run lint     # eslint
-npx tsc --noEmit # typecheck
+npm run dev            # development server
+npm run build          # production build
+npm run lint           # ESLint
+npx tsc --noEmit       # typecheck
+npm test               # unit/component tests
+npm run test:e2e       # Playwright E2E tests (local)
+npm run emulators      # Firebase Emulator Suite
 ```
 
 ## Documentation Map
 
-All documentation lives in [`docs/`](./docs/) — **read these files first for application context** (architecture, rules, living state, and decisions):
+Start with [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md),
+[`docs/RULES.md`](./docs/RULES.md), and
+[`docs/PROJECT_STATE.md`](./docs/PROJECT_STATE.md) for application context.
 
 | File | Purpose |
 |---|---|
-| [`docs/RULES.md`](./docs/RULES.md) | Behavioral rules for AI assistants + state/change tracking protocols |
-| [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) | Architecture rules + verified repo structure |
-| [`docs/DESIGN.md`](./docs/DESIGN.md) | Design system: pinned preset, theme tokens, fonts |
-| [`docs/PRD.md`](./docs/PRD.md) | Product requirements for this boilerplate |
-| [`docs/SCHEMA_DATABASE.md`](./docs/SCHEMA_DATABASE.md) | Database documentation (Firebase-only; Firestore template inside) |
-| [`docs/PROJECT_STATE.md`](./docs/PROJECT_STATE.md) | **Living state**: stack, decisions (ADRs), tasks, drift log |
-| [`docs/CHANGELOG_AI.md`](./docs/CHANGELOG_AI.md) | **Living log**: one entry per change (append-only) |
-| [`docs/guides/`](./docs/guides/) | How-to workflows (see below) |
+| [`docs/RULES.md`](./docs/RULES.md) | Assistant behavior, verification, state, and change protocols |
+| [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) | Architecture rules and repo structure |
+| [`docs/DESIGN.md`](./docs/DESIGN.md) | Design system, theme tokens, and fonts |
+| [`docs/PRD.md`](./docs/PRD.md) | Product requirements and scope |
+| [`docs/SCHEMA_DATABASE.md`](./docs/SCHEMA_DATABASE.md) | Firebase-only backend and Firestore guidance |
+| [`docs/PROJECT_STATE.md`](./docs/PROJECT_STATE.md) | Living stack, ADRs, tasks, and known issues |
+| [`docs/CHANGELOG_AI.md`](./docs/CHANGELOG_AI.md) | Append-only change log, newest first |
 
 **Guides:**
 
-- [Adding features](./docs/guides/HOW_TO_ADD_FEATURES.md) — branch → build → verify → log → merge
-- [Firebase local dev](./docs/guides/HOW_TO_FIREBASE.md) — Emulator Suite setup, env vars, global firebase-tools convention
-- [Adding auth](./docs/guides/HOW_TO_ADD_AUTH.md) — Firebase Auth recipe: client wiring, provider, route guards, login swap, rules tie-in
+- [Adding features](./docs/guides/HOW_TO_ADD_FEATURES.md) — branch, build, verify, log, merge
+- [Firebase local development](./docs/guides/HOW_TO_FIREBASE.md) — emulators, env vars, SDK wiring
+- [Adding Firebase Auth](./docs/guides/HOW_TO_ADD_AUTH.md) — client, provider, guards, login, rules
 - [Modifying app details](./docs/guides/HOW_TO_MODIFY_APP.md) — theme, fonts, layout, metadata
-- [Adding tests](./docs/guides/HOW_TO_ADD_TESTS.md) — no runner yet; setup guide inside
-- [Deploying](./docs/guides/HOW_TO_DEPLOY.md) — Vercel default, alternatives, release flow
-- [Debugging](./docs/guides/HOW_TO_DEBUG.md) — RCA loop + this repo's quirks
-- [Writing/maintaining docs](./docs/guides/HOW_TO_WRITE_DOCS.md) — how to fill every file in `docs/`
-- [Contexts B/C/D](./docs/guides/CONTEXTS_B_C_D.md) — reference for Firebase/SPA variants
+- [Adding tests](./docs/guides/HOW_TO_ADD_TESTS.md) — Vitest, React Testing Library, Playwright
+- [Deploying](./docs/guides/HOW_TO_DEPLOY.md) — Vercel, alternatives, release flow
+- [Debugging](./docs/guides/HOW_TO_DEBUG.md) — root-cause analysis and repo quirks
+- [Writing and maintaining docs](./docs/guides/HOW_TO_WRITE_DOCS.md) — documentation conventions
+- [Contexts B/C/D](./docs/guides/CONTEXTS_B_C_D.md) — Firebase and SPA variant reference
 
 ## Working with AI assistants
 
-This repo is designed for AI-assisted development:
+- [`AGENTS.md`](./AGENTS.md) is the always-on session baseline.
+- [`docs/RULES.md`](./docs/RULES.md) defines verification and root-cause-analysis rules.
+- [`docs/PROJECT_STATE.md`](./docs/PROJECT_STATE.md) and
+  [`docs/CHANGELOG_AI.md`](./docs/CHANGELOG_AI.md) preserve project state between sessions.
 
-- `AGENTS.md` (repo root) is the always-on baseline every AI session reads first — it also carries the Master Skill (session boot sequence, conflict rules, quick-start prompts; merged from the former `AGENT_MASTER_SKILL.md`).
-- `docs/RULES.md` defines behavior: verify-don't-guess, root-cause analysis, task tiers, honest RUN/NOT RUN reporting.
-- `docs/PROJECT_STATE.md` + `docs/CHANGELOG_AI.md` track reality so a fresh AI session picks up where the last one stopped.
+Branch model: `main` (stable) ← `dev` (integration); feature and documentation
+branches start from `dev`.
 
-Branch model: `main` (stable) ← `dev` (integration); feature branches `feat/*` off `dev`.
+## Adding shadcn components
 
-## Adding components (shadcn)
+Use only the pinned preset (`b27Gdmim`, ADR-0001), never random registries:
 
 ```bash
 npx shadcn@latest add <component-name>
 ```
-
-Only from the pinned preset (`b27Gdmim`, ADR-0001) — never random registries. Import:
 
 ```tsx
 import { Button } from "@/components/ui/button";

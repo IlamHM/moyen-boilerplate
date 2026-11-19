@@ -1,8 +1,8 @@
 # PROJECT_STATE.md
 
-**Last Updated:** 2026-11-19 19:40 (UTC+7) by AI (Copilot) — CHG-0030
+**Last Updated:** 2026-11-19 19:56 (UTC+7) by AI (Copilot) — CHG-0031
 **Active Context:** A (Next.js) — evidence: `next@16.3.6` in `package.json`, `app/` dir present, `components.json` present
-**Current Branch:** `docs/auth-recipe` (off `dev` 0bd191d; remote `origin` → https://github.com/IlamHM/moyen-boilerplate.git)
+**Current Branch:** `docs/readme-fork-quickstart` (off `dev` 9209d45; remote `origin` → https://github.com/IlamHM/moyen-boilerplate.git)
 
 ## 1. Project Summary
 
@@ -118,7 +118,7 @@ No database yet. When one is added, document tables/relations here and in
 **Phase 2 — Firebase starter (usable backend foundation per ADR-0015)**
 - [x] DONE: TASK-0021 — Emulator Suite dev loop: `npm run emulators` script (global firebase-tools convention — never a dependency), env-guarded `connectFirestoreEmulator` in `lib/firebase.client.ts` via new `lib/emulator.ts` helpers (HMR-safe `runOnce`), Admin SDK auto-honors emulator env vars (verified in node_modules), `docs/guides/HOW_TO_FIREBASE.md`, 12 new unit tests — CHG-0029. NOTE: this board row originally read "Firestore per-project files" — CHG-0028 already shipped those files as the default-deny skeleton; the user redefined TASK-0021 to its remaining substance (the dev loop CHG-0028 explicitly deferred here). Per-project collection rules remain SCHEMA_DATABASE §2 items 4+.
 - [x] DONE: TASK-0022 — Firebase Auth recipe doc `docs/guides/HOW_TO_ADD_AUTH.md` (client wiring, AuthProvider, route guards, login swap, rules tie-in; docs-only — no auth code installed) (CHG-0030)
-- [ ] TODO: TASK-0023 — Firestore repository pattern in `server/` (typed collections, server-only access via Admin SDK)
+- [x] DONE: TASK-0023 — Fork-focused README quickstart, included-vs-per-project boundaries, first-fork checklist, and verified Documentation Map links (docs-only; CHG-0031). NOTE: the board originally described a Firestore repository pattern; the user redefined TASK-0023 to this README scope, and that implementation was not delivered.
 
 **Phase 3 — Onboarding & release**
 - [ ] TODO: TASK-0024 — Onboarding docs polish (README quickstart verified against fresh clone, `.env` setup walkthrough)
