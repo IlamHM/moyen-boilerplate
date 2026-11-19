@@ -1,8 +1,8 @@
 # PROJECT_STATE.md
 
-**Last Updated:** 2026-11-19 19:56 (UTC+7) by AI (Copilot) — CHG-0031
+**Last Updated:** 2026-11-19 20:03 (UTC+7) by AI (Copilot) — CHG-0032
 **Active Context:** A (Next.js) — evidence: `next@16.3.6` in `package.json`, `app/` dir present, `components.json` present
-**Current Branch:** `docs/readme-fork-quickstart` (off `dev` 9209d45; remote `origin` → https://github.com/IlamHM/moyen-boilerplate.git)
+**Current Branch:** `docs/deploy-guide-review` (off `dev` e475152; remote `origin` → https://github.com/IlamHM/moyen-boilerplate.git)
 
 ## 1. Project Summary
 
@@ -121,7 +121,7 @@ No database yet. When one is added, document tables/relations here and in
 - [x] DONE: TASK-0023 — Fork-focused README quickstart, included-vs-per-project boundaries, first-fork checklist, and verified Documentation Map links (docs-only; CHG-0031). NOTE: the board originally described a Firestore repository pattern; the user redefined TASK-0023 to this README scope, and that implementation was not delivered.
 
 **Phase 3 — Onboarding & release**
-- [ ] TODO: TASK-0024 — Onboarding docs polish (README quickstart verified against fresh clone, `.env` setup walkthrough)
+- [x] DONE: TASK-0024 — Deployment guide review against the actual repo: Vercel install/build commands, Node 20.9+, all nine Firebase env vars, emulator exclusions, Firebase rules/index deployment, and Firebase-only rollback guidance (docs-only; CHG-0032). DEGRADED verification: static/local checks only; no live Vercel/Firebase deploy because no sandbox account was confirmed (risk R-3), and no local `next build` (KI-5). NOTE: the original onboarding/fresh-clone scope was superseded by the user's deployment-review request; live checklist items remain open.
 - [ ] TODO: TASK-0025 — E2E smoke coverage for the auth/env boot path (Playwright, local-only per ADR-0010)
 - [ ] TODO: TASK-0026 — Release v0.2.0 template prep (RULES §8.4: fresh `release/v0.2.0-template` branch, R7.17 cleanup checklist + fresh-clone smoke test)
 
@@ -147,6 +147,24 @@ No database yet. When one is added, document tables/relations here and in
 - [x] DONE: TASK-0007 — Flow polish: docs merge, avatar fix, notifications, landing→login→dashboard flow, chart variety, Leaflet map page (CHG-0015)
 
 ## 9. Active Task Journal
+
+### TASK-0024 — Deployment guide repo verification — DONE (degraded verification)
+- **Status:** DONE on branch `docs/deploy-guide-review`, not merged. Docs/static verification only; live Vercel and Firebase deploys NOT RUN because no sandbox account was confirmed (risk R-3).
+- **Goal:** walk the deployment guide as a fork deployment to Vercel + Firebase and correct every repo mismatch without changing application or infrastructure configuration.
+- **Plan (ordered, idempotent steps):**
+  1. [x] Read RULES, the full deployment guide, PROJECT_STATE §5/§7/§8, CHANGELOG_AI top entries, package scripts, next.config.ts, .env.example, firebase.json, lib/env.ts, and CI
+  2. [x] Branch `docs/deploy-guide-review` off `dev` e475152
+  3. [x] Verify all nine required env vars against `lib/env.ts` + `.env.example`; verify emulator vars are optional/local-only; verify Firebase config and absence of Prisma/DATABASE_URL
+  4. [x] Verify Node >=20.9.0, Turbopack build default, Node/Docker deployment commands, and `output: "standalone"` against installed Next.js 16.3.6 docs/types
+  5. [x] Update HOW_TO_DEPLOY with exact commands, nine names-only env vars, emulator exclusions, separate Firebase backend deployment, conditional Vercel auto-deploy wording, and explicit degraded-verification checklist
+  6. [x] Verify: `npx tsc --noEmit --incremental false` PASS; `npm test` PASS (31/31 across 5 files); `npm run lint` PASS (0 errors, 15 pre-existing warnings); CI YAML read and cited as the Linux build verification path; `next build` NOT RUN (KI-5); live deploy NOT RUN (R-3)
+  7. [x] Docs: CHG-0032, §8 DONE with degraded verification, this journal, Last Updated
+  8. [x] Final diff verified; commit + push branch; do not merge
+- **Files touched:** `docs/guides/HOW_TO_DEPLOY.md`, `docs/CHANGELOG_AI.md`, `docs/PROJECT_STATE.md`
+- **Files NOT touched:** application code, package files, env files, Firebase config/rules, CI config
+- **Remaining gaps requiring live infrastructure:** real Vercel install/build and production rendering/hydration/fonts; real Firebase client/Admin connectivity; rules/index deployment and authorization behavior; rollback/promotion behavior.
+- **Resume instruction:** complete step 8 after reviewing the final diff; no merge or release prep.
+- **Last checkpoint:** 2026-11-19 20:03 (UTC+7)
 
 ### TASK-0022 — Firebase Auth recipe (docs-only) — DONE
 - **Goal:** ship a copy-pasteable Firebase Auth recipe guide; no code, no packages.
