@@ -1,6 +1,6 @@
 # PROJECT_STATE.md
 
-**Last Updated:** 2026-11-19 20:20 (UTC+7) by AI (Copilot) — CHG-0033
+**Last Updated:** 2026-11-19 21:03 (UTC+7) by AI (Copilot) — CHG-0035: process rule addition (three-strike stop rule R1.9 + orchestrator router/delivery mandate)
 **Active Context:** A (Next.js) — evidence: `next@16.4.6` in `package.json`, `app/` dir present, `components.json` present
 **Current Branch:** `chore/dep-sweep` (off `dev` 50f2ef8; remote `origin` → https://github.com/IlamHM/moyen-boilerplate.git)
 
