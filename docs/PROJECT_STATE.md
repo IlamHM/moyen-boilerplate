@@ -1,8 +1,8 @@
 # PROJECT_STATE.md
 
-**Last Updated:** 2026-11-19 20:03 (UTC+7) by AI (Copilot) — CHG-0032
-**Active Context:** A (Next.js) — evidence: `next@16.3.6` in `package.json`, `app/` dir present, `components.json` present
-**Current Branch:** `docs/deploy-guide-review` (off `dev` e475152; remote `origin` → https://github.com/IlamHM/moyen-boilerplate.git)
+**Last Updated:** 2026-11-19 20:20 (UTC+7) by AI (Copilot) — CHG-0033
+**Active Context:** A (Next.js) — evidence: `next@16.4.6` in `package.json`, `app/` dir present, `components.json` present
+**Current Branch:** `chore/dep-sweep` (off `dev` 50f2ef8; remote `origin` → https://github.com/IlamHM/moyen-boilerplate.git)
 
 ## 1. Project Summary
 
@@ -14,24 +14,24 @@ project starts with identical tooling, conventions, and documentation structure.
 
 | Layer      | Technology             | Version  | Source of truth                     |
 |------------|------------------------|----------|-------------------------------------|
-| Framework  | Next.js (App Router)   | 16.3.6   | `package.json`                      |
-| UI         | React                  | 19.2.8   | `package.json`                      |
+| Framework  | Next.js (App Router)   | 16.4.6   | `package.json`                      |
+| UI         | React                  | 19.3.1   | `package.json`                      |
 | Language   | TypeScript (strict)    | ^5       | `package.json` + `tsconfig.json`    |
-| Styling    | Tailwind CSS           | ^4       | `package.json` + `app/globals.css`  |
-| UI kit     | shadcn (radix-rhea)    | ^4.21.1  | `package.json` + `components.json`  |
-| Icons      | Lucide (lucide-react)  | ^1.50.0  | `package.json`                      |
+| Styling    | Tailwind CSS           | ^4.3.5   | `package.json` + `app/globals.css`  |
+| UI kit     | shadcn (radix-rhea)    | ^4.23.0  | `package.json` + `components.json`  |
+| Icons      | Lucide (lucide-react)  | ^1.76.0  | `package.json`                      |
 | Theming    | next-themes            | ^0.4.6   | `package.json`                      |
-| Class util | cn                     | ^0.4.0   | `package.json` + `lib/utils.ts`     |
-| Charts     | Recharts (via shadcn `chart`) | ^3.8.0 | `package.json` + `components/ui/chart.tsx` |
-| Tables     | @tanstack/react-table (headless) | ^9.2.4   | `package.json` |
+| Class util | cn                     | ^0.5.2   | `package.json` + `lib/utils.ts`     |
+| Charts     | Recharts (via shadcn `chart`) | ^3.11.0 | `package.json` + `components/ui/chart.tsx` |
+| Tables     | @tanstack/react-table (headless) | ^9.3.1   | `package.json` |
 | Toast      | sonner (via shadcn `sonner`)  | ^2.0.8 | `package.json` + `components/ui/sonner.tsx` |
 | Maps       | Leaflet + react-leaflet (client-only, dynamic import) | 1.9.4 / 5.0.0 | `package.json` + `app/map/page.tsx` |
-| Lint       | ESLint (eslint-config-next) | ^9 | `package.json` + `eslint.config.mjs`|
-| Format     | Prettier (+tailwind plugin) | ^3.9.9 | `package.json`                  |
+| Lint       | ESLint (eslint-config-next) | ^9 / 16.4.6 | `package.json` + `eslint.config.mjs`|
+| Format     | Prettier (+tailwind plugin) | ^3.10.1 | `package.json`                  |
 | Validation | zod (env validation at boot, `lib/env.ts`) | ^4.6.7 | `package.json` + `lib/env.ts` |
-| DB (primary) | **Firebase only** (client SDK + Admin SDK, ADR-0015; PostgreSQL archived to `postgres-db` branch) | firebase ^13.0.0, firebase-admin ^14.5.0 | `package.json` + `lib/firebase.client.ts` + `lib/firebase.admin.ts` |
+| DB (primary) | **Firebase only** (client SDK + Admin SDK, ADR-0015; PostgreSQL archived to `postgres-db` branch) | firebase ^13.4.0, firebase-admin ^14.5.1 | `package.json` + `lib/firebase.client.ts` + `lib/firebase.admin.ts` |
 | Auth | — NOT INSTALLED (direction decided: **Firebase Auth** per ADR-0015; Better Auth/Clerk are archived alternatives on `postgres-db`) | — | `docs/PROJECT_STATE.md` §6 |
-| Testing    | Vitest + RTL (unit) + Playwright (E2E) | vitest@4.1.11, @playwright/test@1.63.0 | `package.json` + `vitest.config.ts` + `playwright.config.ts` |
+| Testing    | Vitest + RTL (unit) + Playwright (E2E) | vitest@4.1.12, @playwright/test@1.65.1 | `package.json` + `vitest.config.ts` + `playwright.config.ts` |
 
 ## 3. Architecture Snapshot
 
@@ -122,7 +122,11 @@ No database yet. When one is added, document tables/relations here and in
 
 **Phase 3 — Onboarding & release**
 - [x] DONE: TASK-0024 — Deployment guide review against the actual repo: Vercel install/build commands, Node 20.9+, all nine Firebase env vars, emulator exclusions, Firebase rules/index deployment, and Firebase-only rollback guidance (docs-only; CHG-0032). DEGRADED verification: static/local checks only; no live Vercel/Firebase deploy because no sandbox account was confirmed (risk R-3), and no local `next build` (KI-5). NOTE: the original onboarding/fresh-clone scope was superseded by the user's deployment-review request; live checklist items remain open.
-- [ ] TODO: TASK-0025 — E2E smoke coverage for the auth/env boot path (Playwright, local-only per ADR-0010)
+- [x] DONE: TASK-0025 — Dependency upgrade + audit sweep on `chore/dep-sweep` (user-redefined scope replacing the stale auth/env E2E board row): 19 patch/minor direct updates, semver-safe audit fixes, quarterly cadence, and full static/unit verification — CHG-0033. Five direct majors remain deferred to a future ADR-backed task (risk R-4); E2E NOT RUN because the upgraded Playwright browser executables are absent.
+
+### Dependency maintenance
+
+Run a dependency and `npm audit` sweep quarterly and before each template release. Patch/minor updates may ship without an ADR after the full verification gate; group them on a `chore/*` branch, use `npm install` (never `npm ci` per CHG-0024), and record exact from→to versions in CHANGELOG_AI. Major upgrades require a separate task and ADR (risk R-4). Never use `npm audit fix --force`; document unresolved advisories and their upstream/breaking-fix constraints instead.
 - [ ] TODO: TASK-0026 — Release v0.2.0 template prep (RULES §8.4: fresh `release/v0.2.0-template` branch, R7.17 cleanup checklist + fresh-clone smoke test)
 
 ### General TODOs
@@ -147,6 +151,24 @@ No database yet. When one is added, document tables/relations here and in
 - [x] DONE: TASK-0007 — Flow polish: docs merge, avatar fix, notifications, landing→login→dashboard flow, chart variety, Leaflet map page (CHG-0015)
 
 ## 9. Active Task Journal
+
+### TASK-0025 — Dependency upgrade + audit sweep — DONE
+- **Status:** DONE on `chore/dep-sweep`, not merged; user-redefined scope supersedes the stale auth/env E2E board description.
+- **Goal:** update every direct dependency within patch/minor boundaries, apply non-breaking security fixes, and leave all major upgrades for a future ADR.
+- **Plan (ordered, idempotent steps):**
+  1. [x] Read required context, confirm a clean worktree, and branch from `dev` 50f2ef8
+  2. [x] Run `npm outdated` and the initial `npm audit` (35 findings: 1 critical, 12 high, 21 moderate, 1 low)
+  3. [x] Upgrade 19 direct dependencies using `npm install`; preserve existing exact-pin styles; defer five direct majors
+  4. [x] Apply `npm audit fix` without force; residual 13 findings (4 high, 9 moderate) require breaking/downgrade or upstream fixes
+  5. [x] Verify sequentially: TypeScript PASS; lint PASS (0 errors, 15 pre-existing warnings); unit tests PASS (31/31 across 5 files)
+  6. [x] Attempt local Playwright matrix: NOT RUN (all 15 tests failed before launch because the Playwright 1.65.1 Chromium/Firefox/WebKit executables are absent)
+  7. [x] Docs: CHG-0033, §2 actual version changes, §8 DONE + maintenance cadence, this journal, Last Updated
+  8. [x] Review final diff, commit, push; do not merge
+- **Files touched:** `package.json`, `package-lock.json`, `AGENTS.md` (Next.js-generated managed heading), `docs/CHANGELOG_AI.md`, `docs/PROJECT_STATE.md`
+- **Files NOT touched:** application logic, tests, `.github/agents/`, env files, Firebase config/rules, CI
+- **Partial-state warnings:** residual audit advisories and deferred majors require separate follow-up; Playwright browser installation was not performed.
+- **Resume instruction:** task complete; review/push branch only, no merge.
+- **Last checkpoint:** 2026-11-19 20:20 (UTC+7)
 
 ### TASK-0024 — Deployment guide repo verification — DONE (degraded verification)
 - **Status:** DONE on branch `docs/deploy-guide-review`, not merged. Docs/static verification only; live Vercel and Firebase deploys NOT RUN because no sandbox account was confirmed (risk R-3).
