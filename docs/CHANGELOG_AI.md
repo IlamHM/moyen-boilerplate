@@ -3,6 +3,28 @@
 > Append-only. Newest entry at the top. Never rewrite history; add a corrective entry instead.
 > Entry IDs are sequential (CHG-0001, CHG-0002, ...). Read the latest ID before assigning the next.
 
+## [CHG-0026] Zod env validation at boot + .env.example audit + env unit tests
+- **Date:** 2026-11-19 18:55 (UTC+7)
+- **Type:** feature (+ test, chore)
+- **Scope/Context:** A / backend setup layer (`lib/env.ts`, `lib/firebase.client.ts`, `lib/firebase.admin.ts`, `.env.example`, `lib/env.test.ts`)
+- **Task Ref:** TASK-0016 + TASK-0018 + TASK-0019 (user-approved `zod` install; branch `feat/env-validation`)
+- **Why:** The Firebase initializers used hand-rolled missing-var guards (manual `if (!x)` checks) that validated nothing beyond presence. A Zod schema gives one canonical, aggregated, fail-fast boot validation for all 9 Firebase env vars (R3.6 fail loudly, R3.7 validate at the boundary), catches malformed values (private key without newlines, non-email client email), and gives `.env.example` a schema to stay in sync with.
+- **What Changed:**
+  - `package.json` + `package-lock.json` — ADDED dep: `zod ^4.6.7` (R3.10: purpose = runtime env/input validation; zod is the ecosystem standard, already implied by RULES R3.7; alternatives considered = @t3-oss/env-nextjs (rejected: task mandates plain zod, no extra wrapper dep), hand-rolled guards (rejected: what this change replaces))
+  - `lib/env.ts` — CREATED: Zod schemas for the 6 public `NEXT_PUBLIC_FIREBASE_*` vars and 3 server-only vars (`FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL` with loose email check, `FIREBASE_PRIVATE_KEY` with refine = must contain `\n`/`\n`-escaped newlines + transform unescaping `\\n` → `\n`). `parseEnv()` throws ONE aggregated error listing every issue; `getPublicEnv()`/`getServerEnv()` are lazy singletons (parse on first use, not import, so tooling/tests don't trip the throw); `_resetEnvCacheForTests()` exported for tests. Server-only separation matches `lib/firebase.admin.ts`: server vars are reachable only via `getServerEnv()`, which is consumed only by the server-only admin module (firebase-admin does not load in browser bundles)
+  - `lib/firebase.client.ts` — EDIT: hand-rolled missing-var guard replaced by `getPublicEnv()`; same loud-failure behavior, now with Zod detail
+  - `lib/firebase.admin.ts` — EDIT: hand-rolled guard + manual `\\n` unescape replaced by `getServerEnv()` (unescape now lives in the schema transform); doc comment refs updated ADR-0014 → ADR-0015
+  - `.env.example` — EDIT (TASK-0018): synced against the schema (9 names, values still absent); added grouping comments with pointers to exact Firebase Console locations (Web app config object; service-account JSON fields `project_id`/`client_email`/`private_key`); added comment-only Emulator Suite group (`FIRESTORE_EMULATOR_HOST`, `FIREBASE_AUTH_EMULATOR_HOST`) explicitly marked NOT validated by `lib/env.ts` and never for production
+  - `lib/env.test.ts` — CREATED (TASK-0019, colocated per ADR-0010): 10 tests — happy path (public + server), missing var (public + server), aggregated multi-missing error, malformed private key (no newlines) rejected, malformed client email rejected, `\n` unescape transform, and 3 server-leak tests (PublicEnv has exactly the 6 NEXT_PUBLIC keys; public parse ignores server vars in the source; public/server schemas validate disjoint var sets)
+  - `docs/PROJECT_STATE.md` — §2 Tech Stack (zod row), §8 Task Board (TASK-0016/0018/0019 DONE + full TASK-0016..0026 roadmap in 3 phases), §9 journal entry, Last Updated header
+- **DB / Infra Impact:** new env var names: none (the 9 Firebase vars already existed); new optional comment-only vars in `.env.example`: `FIRESTORE_EMULATOR_HOST`, `FIREBASE_AUTH_EMULATOR_HOST`. New runtime dependency: `zod`.
+- **Breaking?:** no for correctly-configured projects (missing vars still throw loudly, with better messages). Behavior change: `FIREBASE_PRIVATE_KEY` without any newlines now throws (was silently accepted) — intentional validation tightening.
+- **Verification:** RUN: `npx tsc --noEmit --incremental false` — PASS (0 errors). RUN: `npm run lint` — PASS (0 errors; 15 warnings, all pre-existing on `dev`, none from new files). RUN: `npm test` — PASS (2 files, 13 tests: 10 new env tests + 3 button smoke tests). NOT RUN: `next build` — KI-5 (Windows host type-check worker crash 0xC0000142; not a code error; CI covers the full build).
+- **Rollback Plan:** `git revert` this commit + `npm uninstall zod` (restores hand-rolled guards in both firebase modules).
+- **Follow-ups:** TASK-0017 / TASK-0020..TASK-0026 per the §8 roadmap; consider wiring `getServerEnv()` into a future `server/` service layer so Server Actions share the same validated env. CHG-0025 (uncommitted at session start) lives on branch `feat/env-validation` as a WIP commit — merge it into `dev` before/with this one so CHANGELOG_AI stays sequential.
+- **Assumptions Made:** (1) Emulator vars stay optional/comment-only and are deliberately NOT in the Zod schema (they'd force a fourth "mode" into boot validation for a local-dev-only concern; SDKs read them directly). (2) Plain single-line private keys (real newlines, e.g. from a secrets manager) are accepted — refine accepts either form. (3) The PM roadmap (Phase 1 hardening / Phase 2 Firebase starter / Phase 3 onboarding+release) is recorded with one-line scope summaries; individual tasks get refined when picked up. (4) CHG-0025 predates this entry chronologically even though it is not yet on `dev` — ID order on `dev` will be restored when both branches merge.
+- **Confidence:** High
+
 ## [CHG-0025] Kill stale Prisma/PostgreSQL defaults inherited by forked projects
 - **Date:** 2026-11-19 18:10 (UTC+7)
 - **Type:** docs (drift fix)
