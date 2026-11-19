@@ -3,6 +3,24 @@
 > Append-only. Newest entry at the top. Never rewrite history; add a corrective entry instead.
 > Entry IDs are sequential (CHG-0001, CHG-0002, ...). Read the latest ID before assigning the next.
 
+## [CHG-0031] Fork-focused README quickstart and onboarding boundaries (docs-only)
+- **Date:** 2026-11-19 19:56 (UTC+7)
+- **Type:** docs
+- **Scope/Context:** A / onboarding documentation (`README.md`, `docs/CHANGELOG_AI.md`, `docs/PROJECT_STATE.md`)
+- **Task Ref:** TASK-0023 (branch `docs/readme-fork-quickstart` off `dev` 9209d45; user-redefined scope: documentation-only fork quickstart, replacing the board's stale Firestore repository-pattern description)
+- **Why:** New forks need an accurate, short setup path and a clear boundary between the installed boilerplate and project-specific Firebase work.
+- **What Changed:**
+  - `README.md` — REWRITTEN for fork onboarding: clone/install/env/dev quickstart, optional global firebase-tools emulator loop, included-vs-per-project table, first-fork checklist, verified Documentation Map links, and concise commands
+  - `docs/PROJECT_STATE.md` — TASK-0023 marked DONE under its user-redefined documentation scope; Last Updated header refreshed; stale repository-pattern work explicitly left unimplemented
+  - `docs/CHANGELOG_AI.md` — this entry
+- **DB / Infra Impact:** none. No code, dependencies, environment variables, rules, or deployment configuration changed.
+- **Breaking?:** no.
+- **Verification:** RUN: `npx tsc --noEmit --incremental false` — PASS (0 errors). RUN: `npm test` — PASS (31/31 across 5 files, unchanged). RUN: README relative-link resolution check — PASS. NOT RUN: `npm run lint` — markdown-only change, no lintable files touched. NOT RUN: `next build` — KI-5 (Windows host type-check worker crash; CI covers builds). NOT RUN: `npm run test:e2e` — no UI change.
+- **Rollback Plan:** `git revert` this commit (docs only).
+- **Follow-ups:** decide a new task ID for Firestore repository-pattern implementation and `@firebase/rules-unit-testing`; TASK-0023 now tracks only this README documentation change. Validate the quickstart against a fresh clone under TASK-0024.
+- **Assumptions Made:** TASK-0023's explicit user-prompt scope overrides the stale §8 board description; no repository-pattern code is implied or delivered.
+- **Confidence:** High
+
 ## [CHG-0030] Firebase Auth recipe guide `docs/guides/HOW_TO_ADD_AUTH.md` (docs-only)
 - **Date:** 2026-11-19 19:40 (UTC+7)
 - **Type:** docs
