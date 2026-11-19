@@ -1,8 +1,8 @@
 # PROJECT_STATE.md
 
-**Last Updated:** 2026-11-19 18:55 (UTC+7) by AI (Copilot) — CHG-0026
+**Last Updated:** 2026-11-19 19:15 (UTC+7) by AI (Copilot) — CHG-0027
 **Active Context:** A (Next.js) — evidence: `next@16.3.6` in `package.json`, `app/` dir present, `components.json` present
-**Current Branch:** `dev` (tracking `origin/dev`; remote `origin` → https://github.com/IlamHM/moyen-boilerplate.git)
+**Current Branch:** `feat/error-boundaries` (off `dev` db727ef; remote `origin` → https://github.com/IlamHM/moyen-boilerplate.git)
 
 ## 1. Project Summary
 
@@ -110,7 +110,8 @@ No database yet. When one is added, document tables/relations here and in
 - [x] DONE: TASK-0016 — Zod env validation at boot (`lib/env.ts`, wired into `lib/firebase.client.ts` + `lib/firebase.admin.ts`, replaces hand-rolled guards) — CHG-0026
 - [x] DONE: TASK-0018 — `.env.example` audit/sync against the env schema (names only, grouping comments, Firebase Console pointers, comment-only Emulator Suite vars) — CHG-0026
 - [x] DONE: TASK-0019 — Unit tests for `lib/env.ts` (`lib/env.test.ts`, colocated per ADR-0010; 10 tests: happy path, missing/malformed vars, server-leak guards) — CHG-0026
-- [ ] TODO: TASK-0017 — Security/env audit pass (secret handling, `.gitignore` coverage, `NEXT_PUBLIC_` leak check, npm audit triage)
+- [x] DONE: TASK-0017 — Error boundaries per route group (`app/error.tsx`, `app/dashboard/error.tsx`, shared `components/error-fallback.tsx` on the Next 16 `{ error, retry, reset }` props) + root `not-found.tsx`/`loading.tsx` + "DEMO ONLY" banner on `/login` (mitigates risk R-6 deceptive demo login) — CHG-0027. NOTE: the original board row read "Security/env audit pass" — scope was redefined by the user to error boundaries + demo banner; the security audit is now tracked as TASK-0027 below.
+- [ ] TODO: TASK-0027 — Security/env audit pass (secret handling, `.gitignore` coverage, `NEXT_PUBLIC_` leak check, npm audit triage) — carried over from the original TASK-0017 row
 - [ ] TODO: TASK-0020 — Server Action + Route Handler skeletons per RULES mutation pipeline (auth check → Zod → authorization → transaction → revalidation; typed `{ ok, data | error }` results)
 
 **Phase 2 — Firebase starter (usable backend foundation per ADR-0015)**
@@ -145,6 +146,25 @@ No database yet. When one is added, document tables/relations here and in
 - [x] DONE: TASK-0007 — Flow polish: docs merge, avatar fix, notifications, landing→login→dashboard flow, chart variety, Leaflet map page (CHG-0015)
 
 ## 9. Active Task Journal
+
+### ACTIVE TASK: TASK-0017 — Error boundaries per route group + "DEMO ONLY" banner on /login
+- **Status:** DONE (on branch `feat/error-boundaries`, pending user merge to `dev`)
+- **Goal:** Add App Router error-handling conventions (per ARCHITECTURE.md §4 "Error handling"): root `error.tsx` + `not-found.tsx` + `loading.tsx`, a dashboard-scoped `error.tsx`, and a prominent "DEMO ONLY — no real authentication" banner on the fake login page (mitigates risk R-6: forks shipping a deceptive login).
+- **Plan (ordered, idempotent steps):**
+  1. [x] Read context (RULES, ARCHITECTURE §2/§4, PROJECT_STATE §7/§8, DESIGN, CHANGELOG_AI CHG-0026) + verify Next 16.3.6 error-boundary prop signatures from `node_modules/next/dist/docs` (props are `{ error, retry, reset }` — `retry()` preferred, `reset()` kept as secondary)
+  2. [x] Branch `feat/error-boundaries` off `dev` (db727ef)
+  3. [x] `components/error-fallback.tsx` (shared client fallback UI) + `app/error.tsx` + `app/dashboard/error.tsx` (only segment where a scoped variant adds value — R1.5, no route groups exist to group)
+  4. [x] `app/not-found.tsx` (server component, Empty + link home) + `app/loading.tsx` (Skeleton)
+  5. [x] `/login` demo banner (Alert destructive variant, theme tokens only)
+  6. [x] Tests: `app/error.test.tsx` (4), `app/not-found.test.tsx` (2), `e2e/not-found.spec.ts` (bogus URL → 404 → back home)
+  7. [x] Verify: `npx tsc --noEmit --incremental false` PASS (0 errors) · `npm run lint` PASS (0 errors, 15 pre-existing warnings) · `npm test` PASS (19/19). `next build` NOT RUN (KI-5)
+  8. [x] Docs: CHG-0027, §8 board (TASK-0017 DONE + TASK-0027 carries the original security-audit scope), this journal, Last Updated
+  9. [x] Commit + push branch; merge to `dev` left to the user (R7.12, `--no-ff`)
+- **Files touched so far:** `components/error-fallback.tsx` (new), `app/error.tsx` (new), `app/dashboard/error.tsx` (new), `app/not-found.tsx` (new), `app/loading.tsx` (new), `app/error.test.tsx` (new), `app/not-found.test.tsx` (new), `e2e/not-found.spec.ts` (new), `app/login/page.tsx`, `docs/CHANGELOG_AI.md`, `docs/PROJECT_STATE.md`
+- **Files NOT yet touched but required:** none
+- **Partial-state warnings:** `npm run format` (Prettier, config `printWidth: 80`) reformats ~36 committed files repo-wide — pre-existing formatting drift on `dev`, deliberately NOT included in this change (R1.5); flagged for a future chore task. Note: committed files are not currently prettier-clean, so running `npm run format` before commit will stage unrelated churn.
+- **Resume instruction:** none — task complete
+- **Last checkpoint:** 2026-11-19 19:15 (UTC+7)
 
 ### ACTIVE TASK: TASK-0016/0018/0019 — Zod env validation + .env.example audit + env unit tests
 - **Status:** DONE (on branch `feat/env-validation`, pending user merge to `dev`)
