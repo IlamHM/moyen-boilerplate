@@ -3,6 +3,26 @@
 > Append-only. Newest entry at the top. Never rewrite history; add a corrective entry instead.
 > Entry IDs are sequential (CHG-0001, CHG-0002, ...). Read the latest ID before assigning the next.
 
+## [CHG-0035] Three-strike stop rule and orchestrator router mandate
+- **Date:** 2026-11-19 21:03 (UTC+7)
+- **Type:** docs
+- **Scope/Context:** A / AI agent process rules (`docs/RULES.md`, `AGENTS.md`, `.github/agents/orchestrator.agent.md`, `docs/PROJECT_STATE.md`, `docs/CHANGELOG_AI.md`)
+- **Task Ref:** user request (branch `docs/three-strike-rule` off `dev` 12ea25c)
+- **Why:** Prevent agents from repeating unproductive attempts and clarify that the orchestrator routes and delivers work rather than executing specialist tasks.
+- **What Changed:**
+  - `docs/RULES.md` — added hard rule R1.9 requiring all agents to stop after more than 3 repeated attempts without new information or progress, return partial results, and escalate with findings, options, and a recommendation
+  - `AGENTS.md` — added a Project Context pointer to R1.9
+  - `.github/agents/orchestrator.agent.md` — defined the router/delivery mandate and the duty to surface specialist escalations instead of relaunching the same objective
+  - `docs/PROJECT_STATE.md` — updated the Last Updated header with the process rule addition
+  - `docs/CHANGELOG_AI.md` — this entry
+- **DB / Infra Impact:** none. No application code, dependencies, env vars, Firebase config/rules, CI, or deployment target changed. No secrets committed.
+- **Breaking?:** no.
+- **Verification:** RUN: `npx tsc --noEmit --incremental false` — PASS (0 errors). RUN: `npm test` — PASS (31/31 tests across 5 files). Both commands passed on the docs branch; post-merge verification recorded in the dev merge result.
+- **Rollback Plan:** revert the docs commit on `docs/three-strike-rule` or delete the branch before merge.
+- **Follow-ups:** none.
+- **Assumptions Made:** none.
+- **Confidence:** High.
+
 ## [CHG-0033] Dependency patch/minor upgrade and non-breaking audit sweep
 - **Date:** 2026-11-19 20:20 (UTC+7)
 - **Type:** chore

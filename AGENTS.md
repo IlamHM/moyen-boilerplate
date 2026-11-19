@@ -20,3 +20,5 @@ This repo's **application context, rules, decisions, and living state** all live
 Supporting docs: [`docs/PRD.md`](./docs/PRD.md) (product scope), [`docs/SCHEMA_DATABASE.md`](./docs/SCHEMA_DATABASE.md) (backend/DB: **Firebase-only**, ADR-0015), [`docs/DESIGN.md`](./docs/DESIGN.md) (design system), and [`docs/guides/`](./docs/guides/) (how-to workflows).
 
 **Backend:** this repo is Firebase-only (client SDK + Admin SDK). PostgreSQL was archived to the `postgres-db` branch per ADR-0015 — do not reintroduce `pg`/`lib/db.ts` on `dev`/`main`.
+
+**Three-strike stop rule:** all agents must follow `docs/RULES.md` **R1.9** — after more than 3 repeated attempts without new information or progress, stop, return partial results, and escalate with findings, 2–3 options, and one recommendation.

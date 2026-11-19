@@ -31,6 +31,7 @@ Never write, modify, or delete code until context is established. Context = real
 - **R1.6 – Don't fabricate output.** Never claim a test passed, a build succeeded, or a command ran unless actually executed or the user pasted the output. Use: `NOT RUN` / `RUN: <result>`.
 - **R1.7 – Ask when blocked, don't bluff.** If critical info is missing, ask at most 3 targeted questions and provide a safe default plan alongside them.
 - **R1.8 – Confidence labeling.** Label non-trivial claims: `[VERIFIED]` / `[INFERRED]` (state the basis) / `[UNKNOWN]`.
+- **R1.9 – Three-strike stop rule (all agents).** If an agent repeats the same action/search/attempt more than 3 times without new information or progress, it MUST STOP, return partial results, and escalate to the user with: (a) what was attempted, (b) what was found/not found, and (c) 2–3 options with one recommendation. No looping, no silent retries. This applies to every specialist; the orchestrator escalates on their behalf.
 
 ## 2. Critical Thinking Protocol
 
