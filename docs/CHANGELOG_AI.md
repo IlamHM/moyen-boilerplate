@@ -3,6 +3,29 @@
 > Append-only. Newest entry at the top. Never rewrite history; add a corrective entry instead.
 > Entry IDs are sequential (CHG-0001, CHG-0002, ...). Read the latest ID before assigning the next.
 
+## [CHG-0028] Firestore starter files: default-deny rules + empty indexes + Storage rules + firebase.json (emulators wired)
+- **Date:** 2026-11-19 19:45 (UTC+7)
+- **Type:** feature (infra/security baseline) + docs
+- **Scope/Context:** A / backend setup layer (repo root: `firestore.rules`, `firestore.indexes.json`, `storage.rules`, `firebase.json`, `.gitignore`)
+- **Task Ref:** TASK-0020 (user-redefined scope: "Firestore starter rules + indexes + firebase.json + storage.rules"; the §8 board row previously read "Server Action + Route Handler skeletons" — that scope is carried over as new TASK-0028; branch `feat/firestore-starter` off `dev` dc2c320)
+- **Why:** The boilerplate is Firebase-only (ADR-0015) but shipped zero Firebase config/rules files, so a fork that started reading/writing Firestore would fall back to whatever default rules the Firebase Console provisions — and `firebase deploy` with no committed rules file is a silent security hole (risk R-2: shipping an insecure default). This is the **security baseline skeleton only**: default-deny with commented extension patterns; no real collections exist yet, so no real indexes are defined.
+- **What Changed:**
+  - `firestore.rules` — CREATED: `rules_version = '2'`, header "TEMPLATE — extend per project, test with Emulator Suite", default-deny `match /{document=**} { allow read, write: if false; }`, plus two commented example blocks (authenticated read/write pattern with `request.auth` + field validation via `request.resource.data`; owner-scoped pattern via `request.auth.uid == userId`)
+  - `firestore.indexes.json` — CREATED: empty valid skeleton `{ "indexes": [], "fieldOverrides": [] }`; per-collection composite indexes are added when real queries land (SCHEMA_DATABASE §2/§4)
+  - `storage.rules` — CREATED: `rules_version = '2'`, default-deny skeleton with a commented authenticated per-user upload example (size + content-type constraints shown)
+  - `firebase.json` — CREATED: wires Firestore rules/indexes files + Storage rules; Emulator Suite config on Firebase default ports (firestore 8080, auth 9099, storage 9199, ui 4000), `singleProjectMode: true`
+  - `.gitignore` — EDIT: added Firebase section: `.firebaserc`, `.firebase/`, `firebase-debug.log*`, `firestore-debug.log*`, `ui-debug.log*`, `database-debug.log*` (none were ignored before; verified the emulator run's `firestore-debug.log` is now covered via `git check-ignore`)
+  - `docs/CHANGELOG_AI.md` — this entry
+  - `docs/PROJECT_STATE.md` — §8 (TASK-0020 DONE + new TASK-0028 carrying the server-action scope), §9 journal, Last Updated header
+  - `docs/SCHEMA_DATABASE.md` — §1a "Not installed" row updated + §2 checklist items 2/3 marked done (starter files exist), per-project items kept unchecked
+- **DB / Infra Impact:** new committed config files for Firestore/Storage/emulators; no env vars, no dependencies (firebase-tools is used via `npx --no-install` / global install only — deliberately NOT added to package.json; CLI install convention lands with TASK-0021).
+- **Breaking?:** no. Nothing references these files yet at runtime; deploy/emulator flows only.
+- **Verification:** RUN: `npx tsc --noEmit --incremental false` — PASS (0 errors; unaffected, config-only change). RUN: `npm run lint` — PASS (0 errors; 15 pre-existing warnings, none from this change — rules/JSON files are not linted). RUN: `npm test` — PASS (19/19, unchanged — no new unit tests: these are static declarative config files with no executable logic to unit-test; their real test surface is rules behavior, which belongs to the Emulator Suite per project, TASK-0021+). RUN: `node -e "JSON.parse(...)"` — PASS for `firestore.indexes.json` + `firebase.json`. RUN: `npx firebase emulators:exec --only firestore,storage --project demo-boilerplate 'node -e "console.log(1)"'` — PASS (both emulators started → rules files compiled by the real rules runtimes; script exited 0; firebase-tools 15.23.0 via `npx --no-install`). NOT RUN: `next build` — KI-5 (Windows host type-check worker crash; CI covers builds). NOT RUN: `npm run test:e2e` — no UI change.
+- **Rollback Plan:** `git revert` this commit (removes the 4 config files + `.gitignore` section + docs edits).
+- **Follow-ups:** TASK-0021 (Emulator Suite tooling convention: document global firebase-tools install / decide dev dep; rules unit tests with `@firebase/rules-unit-testing` once real collections exist), TASK-0022 (Firebase Auth — the `request.auth` example blocks become live), TASK-0023 (Firestore repository pattern in `server/`), TASK-0028 (Server Action + Route Handler skeletons, carried over from the old TASK-0020 row).
+- **Assumptions Made:** (1) TASK-0020's scope per the user prompt overrides the stale §8 board row (precedent: CHG-0027/TASK-0017); old scope carried to TASK-0028. (2) Emulator ports use Firebase documented defaults (8080/9099/9199/4000) — no host overrides added. (3) `singleProjectMode: true` is the current firebase-tools convention (15.23.0) and keeps multi-project forks explicit. (4) Storage emulator is wired even though no storage code exists yet — config-only, zero runtime cost, and the file set ships as one baseline. (5) `.firebaserc` is git-ignored (per-project alias binding, not boilerplate state).
+- **Confidence:** High
+
 ## [CHG-0027] Error boundaries per route group + "DEMO ONLY" banner on the fake login page
 - **Date:** 2026-11-19 19:15 (UTC+7)
 - **Type:** feature (+ test, security-UX)

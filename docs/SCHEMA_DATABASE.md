@@ -30,11 +30,11 @@ realtime sync, storage, or serverless-first infrastructure.
 |-------|------|---------|
 | `firebase` (client SDK, v9+ modular) | `lib/firebase.client.ts` | Browser-safe init from `NEXT_PUBLIC_FIREBASE_*` env; `getApps()` guard against double-init (React Strict Mode / hot reload) |
 | `firebase-admin` (Admin SDK) | `lib/firebase.admin.ts` | Server-only init from service account env vars (`FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY`); reuse-default-app guard for hot reload |
+| Firestore/Storage starter files (default-deny skeleton) | `firestore.rules`, `firestore.indexes.json`, `storage.rules`, `firebase.json` | Security baseline + Emulator Suite wiring (CHG-0028); extend per project, test with the Emulator Suite |
 
-**Not installed (per project, when Firestore is used):** `firestore.rules`,
-`firestore.indexes.json`, `storage.rules`, `firebase.json`, Cloud Functions —
-these are project-specific and must not be created speculatively in the
-boilerplate.
+**Not installed (per project, when Firestore is used):** real
+per-collection rules/indexes entries, Cloud Functions — these are
+project-specific and must not be created speculatively in the boilerplate.
 
 **Rules (inherited from Context B):**
 
@@ -79,10 +79,13 @@ Since Firebase is already the shipped backend, "adding a database" means
 
 1. **Decide Firestore vs Realtime Database** (default: Firestore — record the
    choice as a new ADR in `docs/PROJECT_STATE.md` §6 if RTDB is chosen).
-2. Create `firebase.json` + `firestore.rules` + `firestore.indexes.json`
-   (default deny, explicit per-collection rules).
-3. Install Firebase Emulator Suite for local dev (`npm i -D firebase-tools`
-   if CLI not present).
+2. [x] Starter files exist (CHG-0028): `firebase.json` + `firestore.rules` +
+   `firestore.indexes.json` + `storage.rules` at repo root — **default deny**.
+   Per project: replace the commented example blocks with explicit
+   per-collection rules as collections are defined.
+3. [ ] Install Firebase Emulator Suite for local dev (`npm i -D firebase-tools`
+   if CLI not present — currently used via `npx --no-install` / global
+   install only; decide the convention in TASK-0021).
 4. First collection: document it in §3 below (fields, indexes, access patterns).
 5. Update `docs/PROJECT_STATE.md` §2 (Tech Stack), §4 (Data Model), §5 (Env
    Vars if new ones added).

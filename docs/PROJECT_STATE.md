@@ -1,8 +1,8 @@
 # PROJECT_STATE.md
 
-**Last Updated:** 2026-11-19 19:15 (UTC+7) by AI (Copilot) — CHG-0027
+**Last Updated:** 2026-11-19 19:45 (UTC+7) by AI (Copilot) — CHG-0028
 **Active Context:** A (Next.js) — evidence: `next@16.3.6` in `package.json`, `app/` dir present, `components.json` present
-**Current Branch:** `feat/error-boundaries` (off `dev` db727ef; remote `origin` → https://github.com/IlamHM/moyen-boilerplate.git)
+**Current Branch:** `feat/firestore-starter` (off `dev` dc2c320; remote `origin` → https://github.com/IlamHM/moyen-boilerplate.git)
 
 ## 1. Project Summary
 
@@ -112,7 +112,8 @@ No database yet. When one is added, document tables/relations here and in
 - [x] DONE: TASK-0019 — Unit tests for `lib/env.ts` (`lib/env.test.ts`, colocated per ADR-0010; 10 tests: happy path, missing/malformed vars, server-leak guards) — CHG-0026
 - [x] DONE: TASK-0017 — Error boundaries per route group (`app/error.tsx`, `app/dashboard/error.tsx`, shared `components/error-fallback.tsx` on the Next 16 `{ error, retry, reset }` props) + root `not-found.tsx`/`loading.tsx` + "DEMO ONLY" banner on `/login` (mitigates risk R-6 deceptive demo login) — CHG-0027. NOTE: the original board row read "Security/env audit pass" — scope was redefined by the user to error boundaries + demo banner; the security audit is now tracked as TASK-0027 below.
 - [ ] TODO: TASK-0027 — Security/env audit pass (secret handling, `.gitignore` coverage, `NEXT_PUBLIC_` leak check, npm audit triage) — carried over from the original TASK-0017 row
-- [ ] TODO: TASK-0020 — Server Action + Route Handler skeletons per RULES mutation pipeline (auth check → Zod → authorization → transaction → revalidation; typed `{ ok, data | error }` results)
+- [x] DONE: TASK-0020 — Firestore starter files: default-deny `firestore.rules` + empty `firestore.indexes.json` + `storage.rules` + `firebase.json` (Emulator Suite wired, default ports) + `.gitignore` Firebase entries — CHG-0028. NOTE: this board row originally read "Server Action + Route Handler skeletons" — scope was redefined by the user to the Firestore starter; the server-action scope is carried over as TASK-0028 below.
+- [ ] TODO: TASK-0028 — Server Action + Route Handler skeletons per RULES mutation pipeline (auth check → Zod → authorization → transaction → revalidation; typed `{ ok, data | error }` results) — carried over from the original TASK-0020 row
 
 **Phase 2 — Firebase starter (usable backend foundation per ADR-0015)**
 - [ ] TODO: TASK-0021 — Firestore per-project files (`firestore.rules`, `firestore.indexes.json`, `storage.rules`, `firebase.json` — `docs/SCHEMA_DATABASE.md` §2 checklist)
@@ -146,6 +147,24 @@ No database yet. When one is added, document tables/relations here and in
 - [x] DONE: TASK-0007 — Flow polish: docs merge, avatar fix, notifications, landing→login→dashboard flow, chart variety, Leaflet map page (CHG-0015)
 
 ## 9. Active Task Journal
+
+### ACTIVE TASK: TASK-0020 — Firestore starter files (rules + indexes + storage.rules + firebase.json)
+- **Status:** DONE (on branch `feat/firestore-starter`, pending user merge to `dev`)
+- **Goal:** Ship the Firebase security/config baseline (risk R-2 mitigation): default-deny Firestore + Storage rules with commented extension examples, empty valid indexes skeleton, and `firebase.json` wiring the Emulator Suite — so forks never deploy with console-default permissive rules.
+- **Plan (ordered, idempotent steps):**
+  1. [x] Read context (RULES, SCHEMA_DATABASE §1a/§2, PROJECT_STATE §5/§7/§8, ARCHITECTURE §4, CHANGELOG_AI top 2) + note board row mismatch (TASK-0020 row said server actions; user redefined scope → carried to TASK-0028, precedent CHG-0027)
+  2. [x] Branch `feat/firestore-starter` off `dev` (dc2c320)
+  3. [x] `firestore.rules` (default deny + commented auth/owner examples, TEMPLATE header) + `firestore.indexes.json` (empty skeleton) + `storage.rules` (default deny + commented auth example)
+  4. [x] `firebase.json` (firestore rules/indexes + storage rules + emulators: 8080/9099/9199/4000, singleProjectMode)
+  5. [x] `.gitignore`: add `.firebaserc`, `.firebase/`, `firebase-debug.log*`, `firestore-debug.log*`, `ui-debug.log*`, `database-debug.log*`
+  6. [x] Verify: JSON parse PASS · `firebase emulators:exec --only firestore,storage` PASS (rules compile in real runtime, firebase-tools 15.23.0 via `npx --no-install`) · `tsc --noEmit` PASS · `lint` PASS (15 pre-existing warnings) · `npm test` PASS (19/19) · no new unit tests (static declarative config; rules behavior testing is per-project via Emulator Suite)
+  7. [x] Docs: CHG-0028, §8 board (TASK-0020 DONE + TASK-0028 carried), this journal, SCHEMA_DATABASE §1a/§2, Last Updated
+  8. [x] Commit + push branch; merge to `dev` left to the user (R7.12, `--no-ff`)
+- **Files touched so far:** `firestore.rules` (new), `firestore.indexes.json` (new), `storage.rules` (new), `firebase.json` (new), `.gitignore`, `docs/CHANGELOG_AI.md`, `docs/PROJECT_STATE.md`, `docs/SCHEMA_DATABASE.md`
+- **Files NOT yet touched but required:** none
+- **Partial-state warnings:** none
+- **Resume instruction:** none — task complete
+- **Last checkpoint:** 2026-11-19 19:45 (UTC+7)
 
 ### ACTIVE TASK: TASK-0017 — Error boundaries per route group + "DEMO ONLY" banner on /login
 - **Status:** DONE (on branch `feat/error-boundaries`, pending user merge to `dev`)
