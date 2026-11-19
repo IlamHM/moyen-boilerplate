@@ -58,6 +58,7 @@ All documentation lives in [`docs/`](./docs/) — **read these files first for a
 
 - [Adding features](./docs/guides/HOW_TO_ADD_FEATURES.md) — branch → build → verify → log → merge
 - [Firebase local dev](./docs/guides/HOW_TO_FIREBASE.md) — Emulator Suite setup, env vars, global firebase-tools convention
+- [Adding auth](./docs/guides/HOW_TO_ADD_AUTH.md) — Firebase Auth recipe: client wiring, provider, route guards, login swap, rules tie-in
 - [Modifying app details](./docs/guides/HOW_TO_MODIFY_APP.md) — theme, fonts, layout, metadata
 - [Adding tests](./docs/guides/HOW_TO_ADD_TESTS.md) — no runner yet; setup guide inside
 - [Deploying](./docs/guides/HOW_TO_DEPLOY.md) — Vercel default, alternatives, release flow
