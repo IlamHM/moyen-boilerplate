@@ -3,6 +3,31 @@
 > Append-only. Newest entry at the top. Never rewrite history; add a corrective entry instead.
 > Entry IDs are sequential (CHG-0001, CHG-0002, ...). Read the latest ID before assigning the next.
 
+## [CHG-0027] Error boundaries per route group + "DEMO ONLY" banner on the fake login page
+- **Date:** 2026-11-19 19:15 (UTC+7)
+- **Type:** feature (+ test, security-UX)
+- **Scope/Context:** A / routing & UX (`app/`, `components/error-fallback.tsx`, `app/login/page.tsx`)
+- **Task Ref:** TASK-0017 (branch `feat/error-boundaries`; note: the §8 board row for TASK-0017 originally read "Security/env audit pass" — user redefined the scope to this change; the audit is carried over as TASK-0027)
+- **Why:** The boilerplate shipped zero error-handling route files, so any render error fell back to Next.js default UI off-theme, and unmatched URLs showed the default 404 (ARCHITECTURE.md §4 mandates `error.tsx`/`not-found.tsx`/`loading.tsx` per route group). Separately, the `/login` page performs fake auth (any credentials "work", toast says "Signed in (demo)") with no above-the-fold warning — risk R-6: forked projects could ship a deceptive login screen to real users.
+- **What Changed:**
+  - `components/error-fallback.tsx` — CREATED: shared client fallback UI (destructive icon tile, title/description, error `digest` shown when present, "Try again" → `retry()`, optional "Reset view" → `reset()`, "Home" link; `console.error` in `useEffect` with a TODO for a future reporting service). Props verified against installed `next@16.3.6` (`node_modules/next/dist/docs/.../error.md` + `dist/client/components/error-boundary.js`): boundaries receive `{ error: Error & { digest?: string }, retry, reset }`; `retry()` re-fetches + re-renders (docs-preferred), `reset()` clears the boundary without re-fetching
+  - `app/error.tsx` — CREATED: root segment error boundary (client, thin wrapper over `ErrorFallback`)
+  - `app/dashboard/error.tsx` — CREATED: dashboard-scoped variant ("Dashboard failed to load" copy) — the only segment where a scoped variant adds value; routes are flat (`/`, `/login`, `/dashboard`, `/map`, `/users`, `/settings`), no route groups exist, so none were invented (R1.5)
+  - `app/not-found.tsx` — CREATED: root 404 (server component, shadcn `empty` + `button`, Compass icon, link back home)
+  - `app/loading.tsx` — CREATED: root loading state (shadcn `skeleton` blocks, `aria-busy`)
+  - `app/login/page.tsx` — EDIT: prominent `Alert` (destructive variant, TriangleAlert icon) above the login card: "DEMO ONLY — no real authentication. Any credentials work and nothing is verified or stored. Replace this page with a real auth flow (e.g. Firebase Auth) before shipping."
+  - `app/error.test.tsx` — CREATED (colocated, ADR-0010): 4 tests — root fallback renders + digest shown, `retry()` wired, `reset()` wired, dashboard variant renders + retries
+  - `app/not-found.test.tsx` — CREATED: 2 tests — 404 renders, link points at `/`
+  - `e2e/not-found.spec.ts` — CREATED (local-only per ADR-0010): bogus URL returns HTTP 404 with the custom page, "Back to home" navigates to `/`
+  - `docs/PROJECT_STATE.md` — §8 (TASK-0017 DONE + new TASK-0027 carrying the original security-audit scope), §9 journal, header (Last Updated + Current Branch)
+- **DB / Infra Impact:** none. No new dependencies, no env vars.
+- **Breaking?:** no. New route files only change fallback UX; the login banner is additive.
+- **Verification:** RUN: `npx tsc --noEmit --incremental false` — PASS (0 errors; detached per KI-7). RUN: `npm run lint` — PASS (0 errors; 15 warnings, all pre-existing unused-import warnings on `dev`, none from new files). RUN: `npm test` — PASS (19/19: 4 files — error.test 4, not-found.test 2, env.test 10, button.test 3). NOT RUN: `next build` — KI-5 (Windows host type-check worker crash 0xC0000142; not a code error; CI on Linux covers the full build). NOT RUN: `npm run test:e2e` — Playwright e2e is local-only and requires manual browser run per ADR-0010; spec follows the existing home.spec.ts pattern.
+- **Rollback Plan:** `git revert` this commit (removes the new route files, restores the un-badged login page).
+- **Follow-ups:** TASK-0027 (security/env audit, carried over), TASK-0022 (replace the demo login with Firebase Auth — removes the need for the banner), wire an error-reporting service into `ErrorFallback`'s `useEffect` when observability lands. Chore: repo-wide `npm run format` drift (~36 files off Prettier style on `dev`) should be its own formatting commit.
+- **Assumptions Made:** (1) Next 16 `retry` prop is available in production boundaries — [VERIFIED] via installed runtime source passing both `reset` and `retry` to the fallback component. (2) Only the dashboard segment merits a scoped error variant today; `/map`, `/users`, `/settings` fall through to the root boundary until they gain data dependencies. (3) Root `not-found.tsx` handles both `notFound()` calls and unmatched URLs (single root layout, no `global-not-found` needed).
+- **Confidence:** High
+
 ## [CHG-0026] Zod env validation at boot + .env.example audit + env unit tests
 - **Date:** 2026-11-19 18:55 (UTC+7)
 - **Type:** feature (+ test, chore)

@@ -15,6 +15,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import {
   Card,
   CardContent,
@@ -32,15 +33,24 @@ import {
   ComboboxList,
 } from "@/components/ui/combobox"
 import { Input } from "@/components/ui/input"
-import { InputOTP, InputOTPGroup, InputOTPSeparator, InputOTPSlot } from "@/components/ui/input-otp"
-import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group"
+import {
+  InputOTP,
+  InputOTPGroup,
+  InputOTPSeparator,
+  InputOTPSlot,
+} from "@/components/ui/input-otp"
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+} from "@/components/ui/input-group"
 import { Kbd, KbdGroup } from "@/components/ui/kbd"
 import { Label } from "@/components/ui/label"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Separator } from "@/components/ui/separator"
 import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
-import { ArrowRight, Eye, EyeOff } from "lucide-react"
+import { ArrowRight, Eye, EyeOff, TriangleAlert } from "lucide-react"
 
 const roles = [
   { label: "Admin", value: "admin" },
@@ -63,7 +73,16 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-svh items-center justify-center p-4">
+    <div className="flex min-h-svh flex-col items-center justify-center gap-4 p-4">
+      {/* Risk R-6: forks must not ship this page looking like real auth. */}
+      <Alert variant="destructive" className="w-full max-w-sm">
+        <TriangleAlert />
+        <AlertTitle>DEMO ONLY — no real authentication</AlertTitle>
+        <AlertDescription>
+          Any credentials work and nothing is verified or stored. Replace this
+          page with a real auth flow (e.g. Firebase Auth) before shipping.
+        </AlertDescription>
+      </Alert>
       <Card className="w-full max-w-sm">
         <CardHeader>
           <CardTitle className="text-xl">Welcome back</CardTitle>
@@ -76,7 +95,12 @@ export default function LoginPage() {
             <div className="flex flex-col gap-2">
               <Label htmlFor="email">Email</Label>
               <InputGroup>
-                <InputGroupInput id="email" type="email" placeholder="you@example.com" required />
+                <InputGroupInput
+                  id="email"
+                  type="email"
+                  placeholder="you@example.com"
+                  required
+                />
               </InputGroup>
             </div>
             <div className="flex flex-col gap-2">
@@ -93,7 +117,9 @@ export default function LoginPage() {
                     type="button"
                     variant="ghost"
                     size="icon-sm"
-                    aria-label={showPassword ? "Hide password" : "Show password"}
+                    aria-label={
+                      showPassword ? "Hide password" : "Show password"
+                    }
                     onClick={() => setShowPassword((v) => !v)}
                   >
                     {showPassword ? <EyeOff /> : <Eye />}
@@ -103,7 +129,11 @@ export default function LoginPage() {
             </div>
             <div className="flex flex-col gap-2">
               <Label>Sign in as</Label>
-              <RadioGroup value={role} onValueChange={setRole} className="gap-2">
+              <RadioGroup
+                value={role}
+                onValueChange={setRole}
+                className="gap-2"
+              >
                 {roles.map((r) => (
                   <Label
                     key={r.value}
@@ -160,18 +190,24 @@ export default function LoginPage() {
         </CardContent>
         <CardFooter className="flex-col gap-3">
           <p className="text-xs text-muted-foreground">
-            Press <KbdGroup><Kbd>Enter</Kbd></KbdGroup> to submit the form.
+            Press{" "}
+            <KbdGroup>
+              <Kbd>Enter</Kbd>
+            </KbdGroup>{" "}
+            to submit the form.
           </p>
           <AlertDialog>
             <AlertDialogTrigger asChild>
-              <Button variant="outline" className="w-full">Need help?</Button>
+              <Button variant="outline" className="w-full">
+                Need help?
+              </Button>
             </AlertDialogTrigger>
             <AlertDialogContent>
               <AlertDialogHeader>
                 <AlertDialogTitle>Forgot your password?</AlertDialogTitle>
                 <AlertDialogDescription>
-                  This is a demo login page — no real authentication is performed.
-                  Contact your administrator in a real deployment.
+                  This is a demo login page — no real authentication is
+                  performed. Contact your administrator in a real deployment.
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
@@ -183,7 +219,10 @@ export default function LoginPage() {
             </AlertDialogContent>
           </AlertDialog>
           <p className="text-xs text-muted-foreground">
-            No account? <Link href="/login" className="underline underline-offset-4">Back to login</Link>
+            No account?{" "}
+            <Link href="/login" className="underline underline-offset-4">
+              Back to login
+            </Link>
           </p>
         </CardFooter>
       </Card>
