@@ -104,6 +104,15 @@ Before producing code, run this checklist (briefly externally):
 
 ### 6.2 Change Log Entry Format (append to `docs/CHANGELOG_AI.md`)
 
+> **Note:** `docs/CHANGELOG_AI.md` is **local-only** (gitignored). If it does not exist (fresh clone / new project), create it first with the header below, then append your entry as CHG-0001:
+>
+> ```markdown
+> # CHANGELOG_AI.md
+>
+> > Append-only. Newest entry at the top. Never rewrite history; add a corrective entry instead.
+> > Entry IDs are sequential (CHG-0001, CHG-0002, ...). Read the latest ID before assigning the next.
+> ```
+
 ```markdown
 ## [CHG-XXXX] <Short title>
 - **Date:** <YYYY-MM-DD HH:MM TZ>
