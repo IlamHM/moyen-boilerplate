@@ -1,8 +1,8 @@
 # PROJECT_STATE.md
 
-**Last Updated:** 2026-11-19 19:45 (UTC+7) by AI (Copilot) — CHG-0028
+**Last Updated:** 2026-11-19 19:35 (UTC+7) by AI (Copilot) — CHG-0029
 **Active Context:** A (Next.js) — evidence: `next@16.3.6` in `package.json`, `app/` dir present, `components.json` present
-**Current Branch:** `feat/firestore-starter` (off `dev` dc2c320; remote `origin` → https://github.com/IlamHM/moyen-boilerplate.git)
+**Current Branch:** `feat/emulator-devloop` (off `dev` 64be2d6; remote `origin` → https://github.com/IlamHM/moyen-boilerplate.git)
 
 ## 1. Project Summary
 
@@ -116,7 +116,7 @@ No database yet. When one is added, document tables/relations here and in
 - [ ] TODO: TASK-0028 — Server Action + Route Handler skeletons per RULES mutation pipeline (auth check → Zod → authorization → transaction → revalidation; typed `{ ok, data | error }` results) — carried over from the original TASK-0020 row
 
 **Phase 2 — Firebase starter (usable backend foundation per ADR-0015)**
-- [ ] TODO: TASK-0021 — Firestore per-project files (`firestore.rules`, `firestore.indexes.json`, `storage.rules`, `firebase.json` — `docs/SCHEMA_DATABASE.md` §2 checklist)
+- [x] DONE: TASK-0021 — Emulator Suite dev loop: `npm run emulators` script (global firebase-tools convention — never a dependency), env-guarded `connectFirestoreEmulator` in `lib/firebase.client.ts` via new `lib/emulator.ts` helpers (HMR-safe `runOnce`), Admin SDK auto-honors emulator env vars (verified in node_modules), `docs/guides/HOW_TO_FIREBASE.md`, 12 new unit tests — CHG-0029. NOTE: this board row originally read "Firestore per-project files" — CHG-0028 already shipped those files as the default-deny skeleton; the user redefined TASK-0021 to its remaining substance (the dev loop CHG-0028 explicitly deferred here). Per-project collection rules remain SCHEMA_DATABASE §2 items 4+.
 - [ ] TODO: TASK-0022 — Firebase Auth layer (login/session wiring; follow `docs/SCHEMA_DATABASE.md`; replaces demo login page)
 - [ ] TODO: TASK-0023 — Firestore repository pattern in `server/` (typed collections, server-only access via Admin SDK)
 
@@ -147,6 +147,24 @@ No database yet. When one is added, document tables/relations here and in
 - [x] DONE: TASK-0007 — Flow polish: docs merge, avatar fix, notifications, landing→login→dashboard flow, chart variety, Leaflet map page (CHG-0015)
 
 ## 9. Active Task Journal
+
+### ACTIVE TASK: TASK-0021 — Emulator Suite dev loop wiring + docs
+- **Status:** DONE (on branch `feat/emulator-devloop`, pending user merge to `dev`)
+- **Goal:** Close the CHG-0028 follow-up: make the Emulator Suite actually usable for local dev — start script, client-SDK emulator connect, documented firebase-tools install convention (global only, never a dependency), and a developer guide.
+- **Plan (ordered, idempotent steps):**
+  1. [x] Read context (RULES, SCHEMA_DATABASE §1a/§2, PROJECT_STATE §5/§7/§8, CHANGELOG_AI CHG-0028/CHG-0027, firebase.json, .env.example, lib/firebase.client.ts, lib/firebase.admin.ts, lib/env.ts) + note board-row mismatch (row said per-project files; CHG-0028 already shipped those → user redefined scope to the dev loop, precedent CHG-0027/CHG-0028)
+  2. [x] Branch `feat/emulator-devloop` off `dev` (64be2d6)
+  3. [x] Verify Admin SDK auto-emulator claim in node_modules (R1.1): `FIRESTORE_EMULATOR_HOST` read by `@google-cloud/firestore/build/src/index.js:614`, `FIREBASE_AUTH_EMULATOR_HOST` by `firebase-admin/lib/auth/auth-api-request.js:2051` → admin wiring = comment only, no code
+  4. [x] `lib/emulator.ts` (parseHostPort / env getters / globalThis `runOnce`) + wire `connectFirestoreEmulator` into `lib/firebase.client.ts` (env-guarded, once-guarded) + `emulators` script in package.json
+  5. [x] `lib/emulator.test.ts` — 12 tests on guard/parsing logic (real SDK connect not unit-tested — jsdom import disproportionate; noted in-file)
+  6. [x] Verify: `tsc --noEmit --incremental false` PASS · `lint` PASS (0 errors, 15 pre-existing warnings) · `npm test` PASS (31/31) · `firebase emulators:exec --only firestore` PASS (global 15.23.0, clean boot + exit 0) · no `next build` (KI-5)
+  7. [x] Docs: `docs/guides/HOW_TO_FIREBASE.md` (new), README Documentation Map link, SCHEMA_DATABASE §1a + §2 item 3 done, CHG-0029, §8 board, this journal, Last Updated
+  8. [x] Commit + push branch; merge to `dev` left to the user (R7.12, `--no-ff`)
+- **Files touched so far:** `package.json`, `lib/emulator.ts` (new), `lib/emulator.test.ts` (new), `lib/firebase.client.ts`, `lib/firebase.admin.ts`, `docs/guides/HOW_TO_FIREBASE.md` (new), `README.md`, `docs/SCHEMA_DATABASE.md`, `docs/CHANGELOG_AI.md`, `docs/PROJECT_STATE.md`
+- **Files NOT yet touched but required:** none
+- **Partial-state warnings:** none
+- **Resume instruction:** none — task complete
+- **Last checkpoint:** 2026-11-19 19:35 (UTC+7)
 
 ### ACTIVE TASK: TASK-0020 — Firestore starter files (rules + indexes + storage.rules + firebase.json)
 - **Status:** DONE (on branch `feat/firestore-starter`, pending user merge to `dev`)

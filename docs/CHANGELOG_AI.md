@@ -3,6 +3,31 @@
 > Append-only. Newest entry at the top. Never rewrite history; add a corrective entry instead.
 > Entry IDs are sequential (CHG-0001, CHG-0002, ...). Read the latest ID before assigning the next.
 
+## [CHG-0029] Emulator Suite dev loop: `npm run emulators` + env-guarded client connect + HOW_TO_FIREBASE guide
+- **Date:** 2026-11-19 19:35 (UTC+7)
+- **Type:** feature (dev tooling) + docs
+- **Scope/Context:** A / backend setup layer (`package.json`, `lib/firebase.client.ts`, `lib/firebase.admin.ts`, `lib/emulator.ts`, `lib/emulator.test.ts`, `docs/guides/HOW_TO_FIREBASE.md`, `README.md`, `docs/SCHEMA_DATABASE.md`)
+- **Task Ref:** TASK-0021 (branch `feat/emulator-devloop` off `dev` 64be2d6; note: the §8 board row read "Firestore per-project files" — CHG-0028 already shipped those files as the default-deny skeleton, so the user redefined TASK-0021 to its remaining substance: the Emulator Suite dev-loop wiring the CHG-0028 follow-up explicitly deferred here; per-project collection rules remain checklist items 4+)
+- **Why:** SCHEMA_DATABASE §1a mandates the Emulator Suite for local dev, and CHG-0028 wired the emulator config in `firebase.json` but left the actual dev loop unimplemented: no script to start the suite, no code path connecting the client SDK to it, and no documented CLI install convention (the CHG-0028 checklist item said "decide the convention in TASK-0021").
+- **What Changed:**
+  - `package.json` — ADDED script `"emulators": "firebase emulators:start"` — resolves the **global** firebase-tools binary (PATH) via npm's command lookup; no new dependency
+  - `lib/emulator.ts` — CREATED: `parseHostPort()` (validates `host:port`, throws on malformed), `getFirestoreEmulatorTarget()` / `getAuthEmulatorTarget()` (null when unset = production default), `runOnce(key, fn)` (globalThis-flagged once-guard, HMR/Strict-Mode safe), `_resetEmulatorOnceForTests()`
+  - `lib/firebase.client.ts` — EDIT: exports `firestore = getFirestore(firebaseApp)`; when `FIRESTORE_EMULATOR_HOST` is set, calls `connectFirestoreEmulator(firestore, host, port)` exactly once via `runOnce("firestore", ...)` (calling it twice on one instance throws, so the guard is load-bearing, not cosmetic). Doc comment points client Auth-emulator wiring to `runOnce` + `connectAuthEmulator` for TASK-0022
+  - `lib/firebase.admin.ts` — EDIT: comment only — documents that the Admin SDK needs NO wiring: `FIRESTORE_EMULATOR_HOST` is read by `@google-cloud/firestore` (`build/src/index.js:614`) and `FIREBASE_AUTH_EMULATOR_HOST` by `firebase-admin/lib/auth/auth-api-request.js:2051` [VERIFIED in installed node_modules, R1.1]
+  - `lib/emulator.test.ts` — CREATED (colocated, ADR-0010): 12 tests — parse happy paths, null-when-unset, malformed host/port rejection, env getter behavior, `runOnce` once-per-key / independent keys / reset. LIMITATION noted in-file: the real `connectFirestoreEmulator` call is not unit-tested (importing the firebase client SDK in jsdom is disproportionate); the guard logic it depends on is fully covered, and emulator boot is verified via the CLI below
+  - `docs/guides/HOW_TO_FIREBASE.md` — CREATED: global install (`npm install -g firebase-tools`, verified 15.23.0), `npm run emulators`, UI at localhost:4000, which `.env` vars to uncomment, per-SDK wiring table, ⚠️ security note (emulator vars NEVER in production/Vercel — Admin SDK honors them automatically), `npx firebase` on-the-fly download documented as acceptable fallback
+  - `README.md` — Documentation Map: linked HOW_TO_FIREBASE under Guides
+  - `docs/SCHEMA_DATABASE.md` — §1a rule points at the new guide; §2 checklist item 3 marked done with the decided convention
+  - `docs/PROJECT_STATE.md` — §8 (TASK-0021 DONE), §9 journal, Last Updated header
+  - `docs/CHANGELOG_AI.md` — this entry
+- **DB / Infra Impact:** none (no collections/indexes/rules touched; dev-tooling + docs only). No new dependencies — **firebase-tools is a documented GLOBAL install only, never a dependency** (protects install weight for every clone/CI run; `npx firebase` works as a download-on-the-fly fallback).
+- **Breaking?:** no. With emulator vars unset (the default everywhere), `lib/firebase.client.ts` behaves identically to before plus one extra `getFirestore()` export.
+- **Verification:** RUN: `npx tsc --noEmit --incremental false` — PASS (0 errors). RUN: `npm run lint` — PASS (0 errors; 15 pre-existing warnings on `dev`, none from new files). RUN: `npm test` — PASS (31/31 across 5 files; +12 emulator tests). RUN: `firebase emulators:exec --only firestore "echo EMULATOR_SMOKE_OK" --project demo-boilerplate` — PASS (firebase-tools 15.23.0 global; emulator started, script exited 0, clean shutdown — proves CHG-0028 config still boots after these changes). NOT RUN: `next build` — KI-5 (Windows host type-check worker crash; CI covers builds). NOT RUN: `npm run test:e2e` — no UI change.
+- **Rollback Plan:** `git revert` this commit (removes the script, helpers, client wiring, guide, and docs edits).
+- **Follow-ups:** TASK-0022 (Firebase Auth — add the `connectAuthEmulator` call in the auth feature module per HOW_TO_FIREBASE §4), TASK-0023 (Firestore repository pattern — rules-unit-testing with `@firebase/rules-unit-testing` once real collections exist).
+- **Assumptions Made:** (1) TASK-0021's user-prompt scope overrides the stale §8 board row (precedent: CHG-0027/TASK-0017, CHG-0028/TASK-0020); the board row's per-project file scope was already delivered by CHG-0028. (2) `runOnce` flags live on `globalThis` so they survive Next dev HMR module re-evaluation; a full page reload re-runs init on a fresh JS context, which is correct. (3) Emulator vars stay read directly from `process.env`, not via `lib/env.ts` (carries forward CHG-0026's deliberate exclusion — local-dev-only concern, must never appear in production boot validation). (4) Client Auth-emulator connect is documented but not wired in code yet — no auth feature module exists (TASK-0022).
+- **Confidence:** High
+
 ## [CHG-0028] Firestore starter files: default-deny rules + empty indexes + Storage rules + firebase.json (emulators wired)
 - **Date:** 2026-11-19 19:45 (UTC+7)
 - **Type:** feature (infra/security baseline) + docs
