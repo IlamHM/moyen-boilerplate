@@ -40,6 +40,10 @@ database-debug.log*
 .env*
 !.env.example
 
+# AI session-internal logs (local-only, intentionally not tracked)
+docs/CHANGELOG_AI.md
+docs/guides/CONTEXTS_B_C_D.md
+
 # vercel
 .vercel
 

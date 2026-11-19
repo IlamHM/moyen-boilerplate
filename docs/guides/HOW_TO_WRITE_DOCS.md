@@ -15,7 +15,7 @@ Everything else in `docs/` ships with the template.
 ## 1. The Map (who lives where, and why)
 
 ```
-AGENT_MASTER_SKILL.md            Entry point: identity, prime directive, boot sequence.
+AGENTS.md                         Entry point: identity, prime directive, boot sequence.
                                  Kept intentionally THIN — everything lives in docs/.
 README.md                        Human-facing project intro: what this is, quickstart,
                                  docs map, contribution basics.
@@ -25,7 +25,7 @@ docs/
 ├── ARCHITECTURE.md              Context A rules + verified repo structure + config facts.
 ├── DESIGN.md                    Design system: pinned shadcn preset, tokens, fonts, theming.
 ├── PRD.md                       Product requirements of the boilerplate itself.
-├── SCHEMA_DATABASE.md           DB truth — "no DB yet" + template for when it's added.
+├── SCHEMA_DATABASE.md           DB truth: PostgreSQL setup (§1a) + Firebase alternative (§1b).
 ├── PROJECT_STATE.md             LIVING STATE: tech stack, ADRs, known issues, task board,
 │                                 active task journal, drift log. Updated EVERY session.
 └── CHANGELOG_AI.md              LIVING LOG: append-only, one CHG entry per change.
@@ -33,7 +33,7 @@ docs/
 └── guides/
     ├── HOW_TO_ADD_FEATURES.md   Feature workflow (branch → build → verify → log → merge).
     ├── HOW_TO_MODIFY_APP.md     Changing existing details (theme, fonts, layout, metadata).
-    ├── HOW_TO_ADD_TESTS.md      Testing setup (no runner yet) + priorities.
+    ├── HOW_TO_ADD_TESTS.md      Testing setup + priorities.
     ├── HOW_TO_DEPLOY.md         Deploy (Vercel default; no deployment configured yet).
     ├── HOW_TO_DEBUG.md          RCA loop + failure modes + this repo's quirks.
     ├── HOW_TO_WRITE_DOCS.md     This file — how to maintain all of the above.
