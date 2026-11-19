@@ -61,7 +61,7 @@ This repo currently declares **Context A** (UI-only; Firebase setup layer presen
 /lib                    # db client, auth, utils, env validation
 /server                 # server-only logic (services, repositories)
 /types
-/prisma (or /drizzle)   # schema + migrations
+/prisma (or /drizzle)   # PostgreSQL archive path only (`postgres-db` branch) — Firebase-only on `dev`/`main` (ADR-0015); Firestore per-project files (`firestore.rules`, `firestore.indexes.json`, `firebase.json`) live at repo root
 /tests
 ```
 
@@ -72,9 +72,9 @@ This repo currently declares **Context A** (UI-only; Firebase setup layer presen
 - **Mutations** via Server Actions or Route Handlers with: auth check → Zod validation → authorization check → transaction → cache revalidation (`revalidatePath` / `revalidateTag`).
 - **Single DB client instance** (global singleton pattern in dev to avoid connection exhaustion on hot reload). Use a connection pooler for serverless.
 - **Env validation** at boot (e.g., `@t3-oss/env-nextjs` or custom Zod) — fail fast if misconfigured.
-- **Migrations:** schema changes only via migration files (`prisma migrate`). Never edit prod DB by hand. Include indexes for foreign keys and frequent filters.
+- **Migrations (PostgreSQL archive path only, `postgres-db` branch):** schema changes via migration files. On `dev`/`main` there is **no ORM and no migrations** (ADR-0015) — Firestore schema is managed via `firestore.rules` + `firestore.indexes.json` (composite indexes for every multi-field query), never edited by hand in production without review.
 - **Caching awareness:** be explicit about `fetch` cache, `dynamic`, `revalidate`, and the dev vs production difference.
-- **Edge vs Node runtime:** the ORM/DB driver typically requires Node runtime; declare `export const runtime = "nodejs"` where needed.
+- **Edge vs Node runtime:** the Firebase Admin SDK requires the Node runtime; declare `export const runtime = "nodejs"` on any route handler that uses it.
 - **Maps:** Leaflet via `react-leaflet` (client-only). Pages load `components/map-view.tsx` through `next/dynamic` with `ssr: false` — Leaflet touches `window` at import time and cannot be server-rendered. Tiles: CARTO light/dark, theme-aware via `next-themes`. Use `L.divIcon` markers (avoids default-marker image asset bundling issues).
 - **Error handling:** `error.tsx`, `not-found.tsx`, `loading.tsx` per route group; typed result objects (`{ ok, data | error }`) for actions.
 
