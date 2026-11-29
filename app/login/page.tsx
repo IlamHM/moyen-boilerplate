@@ -4,6 +4,7 @@ import * as React from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { toast } from "sonner"
+import { isFirebaseConfigured, signInWithEmail, setDemoSession, clearDemoSession } from "@/lib/auth"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -49,7 +50,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Separator } from "@/components/ui/separator"
 import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
-import { ArrowRight, Eye, EyeOff, TriangleAlert } from "lucide-react"
+import { ArrowRight, Eye, EyeOff, Sparkles, TriangleAlert } from "lucide-react"
 
 const roles = [
   { label: "Admin", value: "admin" },
@@ -63,23 +64,54 @@ export default function LoginPage() {
   const [role, setRole] = React.useState("editor")
   const [otp, setOtp] = React.useState("")
   const [loading, setLoading] = React.useState(false)
+  const guardActive = isFirebaseConfigured()
 
-  function handleLogin(e: React.FormEvent) {
+  async function handleLogin(e: React.FormEvent) {
     e.preventDefault()
     setLoading(true)
+    if (guardActive) {
+      const form = e.target as HTMLFormElement
+      const email = (form.elements.namedItem("email") as HTMLInputElement).value
+      const password = (form.elements.namedItem("password") as HTMLInputElement).value
+      try {
+        await signInWithEmail(email, password)
+        clearDemoSession()
+        toast.success("Signed in")
+        router.push("/dashboard")
+      } catch {
+        toast.error("Sign-in failed", {
+          description: "Check your credentials and try again.",
+        })
+        setLoading(false)
+      }
+      return
+    }
     toast.success("Signed in (demo)", { description: `Role: ${role}` })
+    setTimeout(() => router.push("/dashboard"), 600)
+  }
+
+  // One-click demo access — no credentials, no Firebase round-trip. Marks a
+  // sessionStorage flag so the auth guard admits this tab in Mode B.
+  function handleDemoLogin() {
+    setDemoSession()
+    setLoading(true)
+    toast.success("Signed in with demo account")
     setTimeout(() => router.push("/dashboard"), 600)
   }
 
   return (
     <div className="flex min-h-svh flex-col items-center justify-center gap-4 p-4">
-      {/* Risk R-6: forks must not ship this page looking like real auth. */}
-      <Alert variant="destructive" className="w-full max-w-sm">
+      <Alert variant={guardActive ? "default" : "destructive"} className="w-full max-w-sm">
         <TriangleAlert />
-        <AlertTitle>DEMO ONLY — no real authentication</AlertTitle>
+        <AlertTitle>
+          {guardActive
+            ? "Auth guard active — Firebase sign-in required"
+            : "DEMO ONLY — no real authentication"}
+        </AlertTitle>
         <AlertDescription>
-          Any credentials work and nothing is verified or stored. Replace this
-          page with a real auth flow (e.g. Firebase Auth) before shipping.
+          {guardActive
+            ? "Firebase is configured. Enter valid credentials or use the demo account below."
+            : "Any credentials work and nothing is verified or stored. Replace this page with a real auth flow (e.g. Firebase Auth) before shipping."}
         </AlertDescription>
       </Alert>
       <Card className="w-full max-w-sm">
@@ -149,6 +181,20 @@ export default function LoginPage() {
               {loading ? <Spinner className="size-4" /> : null}
               {loading ? "Signing in…" : "Sign in"}
               {!loading && <ArrowRight />}
+            </Button>
+            <div className="relative flex items-center gap-2">
+              <Separator className="flex-1" />
+              <span className="text-xs text-muted-foreground">or</span>
+              <Separator className="flex-1" />
+            </div>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={loading}
+              onClick={handleDemoLogin}
+            >
+              <Sparkles />
+              Continue with demo account
             </Button>
           </form>
           <Separator className="my-4" />

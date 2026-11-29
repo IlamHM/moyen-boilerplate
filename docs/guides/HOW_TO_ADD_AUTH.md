@@ -14,6 +14,43 @@
 Use this guide when your forked project **needs authentication** — protected
 routes, per-user data, or server actions that must know who is calling.
 
+### Hybrid auth mode (installed, 2026-11-29)
+
+The boilerplate ships a working hybrid auth layer in `lib/auth.ts` +
+`components/auth-guard.tsx`. It auto-switches between two modes based on the
+public env config:
+
+| Mode | Trigger | Behavior |
+| ---- | ------- | -------- |
+| **A — showcase** | No `NEXT_PUBLIC_FIREBASE_*` vars set | All pages (incl. `/dashboard`) are browsable; login is demo-only. |
+| **B — guarded** | All 6 `NEXT_PUBLIC_FIREBASE_*` vars set (`.env.local` / `.env`) | `/dashboard` is wrapped in `AuthGuard`; anonymous users redirect to `/login`; email/password sign-in goes through Firebase Auth. |
+
+**How to switch:** create `.env.local` with the six public Firebase vars
+(see `.env.example`) and restart `npm run dev` — that's the entire switch.
+Delete the file (or leave the vars empty) to go back to Mode A.
+
+Notes:
+
+- `isFirebaseConfigured()` in `lib/auth.ts` is the single source of truth.
+  It reads literal `process.env.NEXT_PUBLIC_*` accesses because Next.js
+  inlines those at build time — a dynamic `process.env[key]` lookup would
+  always be `undefined` in the browser bundle.
+- The **demo account button** works in both modes. In Mode B it marks a
+  `sessionStorage` flag (`demo-auth`) so `AuthGuard` admits the tab without
+  a real Firebase user. Demo sessions must never reach real data — guard
+  real mutations accordingly when your project wires them up.
+- The Auth emulator is wired lazily (dynamic import) only in Mode B, via
+  `getAuthEmulatorTarget()` + `runOnce("auth", …)` — same once-guard pattern
+  as Firestore. Never eager-import `firebase.client` from `lib/auth.ts`;
+  Mode A has no env and `getPublicEnv()` would throw at import time
+  (regression covered by `lib/auth.test.ts`).
+- `useAuth()` has a 3s fallback: if the Firebase SDK hangs (unreachable
+  project / dummy keys), the guard treats the user as anonymous instead of
+  showing a spinner forever.
+- The rest of this guide covers the full recipe (provider, server
+  verification, rules) — the installed layer only covers client guard +
+  email/password sign-in; extend per project from §4b onward.
+
 **Prerequisites:**
 
 1. **Firebase Console** → your project → *Build → Authentication →
