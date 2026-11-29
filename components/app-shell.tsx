@@ -277,7 +277,7 @@ export function AppShell({
                   <TooltipTrigger asChild>
                     <MenubarTrigger
                       aria-label="View options"
-                      className="justify-center p-1 pointer-coarse:size-11 pointer-coarse:rounded-xl"
+                      className="justify-center p-1 pointer-coarse:min-w-11 pointer-coarse:size-11 pointer-coarse:rounded-xl"
                     >
                       <SlidersHorizontal className="size-4" />
                     </MenubarTrigger>

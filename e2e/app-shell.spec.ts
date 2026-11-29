@@ -6,7 +6,8 @@ test("theme choices persist and System follows the browser color scheme", async 
   await page.emulateMedia({ colorScheme: "light" })
   await page.goto("/dashboard")
 
-  const viewOptions = page.getByRole("button", { name: "View options" })
+  // MenubarTrigger exposes role="menuitem" (Radix Menubar), not "button".
+  const viewOptions = page.getByRole("menuitem", { name: "View options" })
   await viewOptions.click()
   await page.getByRole("menuitem", { name: "Theme" }).hover()
   await page.getByRole("menuitemradio", { name: "Dark" }).click()
@@ -29,7 +30,9 @@ test("theme choices persist and System follows the browser color scheme", async 
 
 test("collapsed brand and footer avatar remain square", async ({ page }) => {
   await page.goto("/dashboard")
-  await page.getByRole("button", { name: "Toggle Sidebar" }).click()
+  // The sidebar rail shares the "Toggle Sidebar" accessible name; target the
+  // header trigger explicitly via its data-slot.
+  await page.locator('[data-slot="sidebar-trigger"]').click()
 
   const brand = page.getByText("MB", { exact: true })
   const avatar = page.locator('[data-slot="avatar"]').filter({ hasText: "AP" })
@@ -57,7 +60,7 @@ test("icon controls expose keyboard-accessible tooltips and dashboard actions", 
     page.getByRole("link", { name: "Settings", exact: true })
   ).toHaveAttribute("href", "/settings")
 
-  const viewOptions = page.getByRole("button", { name: "View options" })
+  const viewOptions = page.getByRole("menuitem", { name: "View options" })
   await viewOptions.focus()
   await expect(
     page.getByRole("tooltip", { name: "View options" })
@@ -78,7 +81,7 @@ test("icon controls expose keyboard-accessible tooltips and dashboard actions", 
   await page.keyboard.press("Escape")
 
   const desktopControls = [
-    page.getByRole("button", { name: "Toggle Sidebar" }),
+    page.locator('[data-slot="sidebar-trigger"]'),
     viewOptions,
     notifications,
     page.getByRole("button", { name: "Search", exact: true }),
@@ -92,6 +95,9 @@ test("icon controls expose keyboard-accessible tooltips and dashboard actions", 
 
   const dashboardActions = page.getByRole("button", {
     name: "Dashboard actions",
+    // Radix Dialog aria-hides the rest of the page while open, so the
+    // trigger drops out of the a11y tree — includeHidden keeps it locatable.
+    includeHidden: true,
   })
   await expect(dashboardActions).toHaveAttribute("aria-haspopup", "dialog")
   await expect(dashboardActions).toHaveAttribute("aria-expanded", "false")
@@ -121,8 +127,8 @@ test("coarse-pointer icon targets are 44px without mobile overflow or overlap", 
   await page.goto("/dashboard")
 
   const controls = [
-    page.getByRole("button", { name: "Toggle Sidebar" }),
-    page.getByRole("button", { name: "View options" }),
+    page.locator('[data-slot="sidebar-trigger"]'),
+    page.getByRole("menuitem", { name: "View options" }),
     page.getByRole("button", { name: "Notifications" }),
     page.getByRole("button", { name: "Search", exact: true }),
     page.getByRole("button", { name: "Dashboard actions" }),
