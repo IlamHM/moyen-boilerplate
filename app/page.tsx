@@ -224,7 +224,9 @@ export default function Page() {
             <CarouselContent>
               {testimonials.map((t) => (
                 <CarouselItem key={t.name}>
-                  <Card>
+                  {/* Dark-on-light surface so the card reads against the white
+                      page background; dark mode keeps the default card token. */}
+                  <Card className="bg-muted ring-0 dark:bg-card dark:ring-foreground/10">
                     <CardContent className="flex flex-col items-center gap-4 pt-6 text-center">
                       <Avatar>
                         <AvatarFallback>{t.initials}</AvatarFallback>

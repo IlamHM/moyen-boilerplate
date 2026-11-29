@@ -120,19 +120,28 @@
   * {
     @apply border-border outline-ring/50;
   }
+  html {
+    @apply font-sans;
+    /* Overlay scroll-lock fix: `scrollbar-gutter: stable` reserves the gutter
+       only on the element that scrolls. The preset's overlays (cmdk
+       CommandDialog, Radix popups) scroll-lock <body>, and `overflow` on
+       <html> propagates to the viewport — so with the gutter reserved on
+       <html>, locking <body> collapses the gutter and shifts content sideways.
+       Move scrolling and the stable gutter to <body> so the lock keeps its
+       own reserved space. */
+    overflow: hidden;
+    scrollbar-gutter: auto;
+  }
   body {
-    @apply bg-background text-foreground;
+    background-color: var(--background);
+    color: var(--foreground);
+    height: 100dvh;
+    overflow-y: auto;
+    scrollbar-gutter: stable;
   }
   button:not(:disabled),
   [role="button"]:not(:disabled) {
     cursor: pointer;
-  }
-  html {
-    @apply font-sans;
-  }
-  /* Stable scrollbar gutter: prevents layout shift between short and long pages */
-  html {
-    scrollbar-gutter: stable;
   }
   * {
     scrollbar-width: thin;
