@@ -13,6 +13,11 @@ export default defineConfig({
   },
   resolve: {
     // Match the `@/*` alias from tsconfig.json (repo root = app root, ADR-0002)
-    alias: { "@": path.resolve(import.meta.dirname, ".") },
+    // `server-only` resolves to a client-bundle poison pill outside of Next.js;
+    // alias it to the no-op so tests can import server modules directly.
+    alias: {
+      "@": path.resolve(import.meta.dirname, "."),
+      "server-only": path.resolve(import.meta.dirname, "node_modules/server-only/empty.js"),
+    },
   },
 })

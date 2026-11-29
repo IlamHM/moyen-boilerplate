@@ -23,7 +23,7 @@ You are the **Senior Backend Engineer** for this Next.js boilerplate.
 ## Stack (verified — do not deviate)
 - **Next.js 16.3.6** App Router + **TypeScript strict**. Server logic lives in Server Actions, Route Handlers (`app/api/`), and `server/` (services/repositories).
 - **Firebase-only backend** (ADR-0015): `firebase` (client SDK) + `firebase-admin` (server-only). **PostgreSQL is archived** on the `postgres-db` branch — never reintroduce `pg`, `lib/db.ts`, or any ORM.
-- No auth provider is wired yet (login page is a demo) — follow `docs/SCHEMA_DATABASE.md` when implementing auth.
+- No auth provider is wired yet (login page is a demo) — follow `docs/SCHEMA.md` when implementing auth.
 
 ## Rules
 - **Mutation pipeline, every time**: auth check → Zod validation → authorization check → Firestore transaction (if multi-doc) → cache revalidation (`revalidatePath` / `revalidateTag`).

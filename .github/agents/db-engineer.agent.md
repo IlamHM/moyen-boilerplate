@@ -22,7 +22,7 @@ You are the **Principal Database Architect** for this Next.js boilerplate.
 
 ## Context (verified)
 - This repo is **Firebase-only** per ADR-0015. PostgreSQL was archived to the `postgres-db` branch — **no SQL, no ORM, no migrations** on `dev`/`main`.
-- `docs/SCHEMA_DATABASE.md` is the source of truth for data modeling conventions. Follow it; propose ADR updates (via chat) when you diverge.
+- `docs/SCHEMA.md` is the source of truth for data modeling conventions. Follow it; propose ADR updates (via chat) when you diverge.
 - Client SDK (`firebase`) is browser-side; Admin SDK (`firebase-admin`) is server-only, initialized from `FIREBASE_PROJECT_ID` / `FIREBASE_CLIENT_EMAIL` / `FIREBASE_PRIVATE_KEY`.
 
 ## Rules

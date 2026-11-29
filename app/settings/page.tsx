@@ -3,7 +3,6 @@
 import * as React from "react"
 import { toast } from "sonner"
 import { AppShell } from "@/components/app-shell"
-import { Calendar } from "@/components/ui/calendar"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import {
   Collapsible,

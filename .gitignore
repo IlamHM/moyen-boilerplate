@@ -51,4 +51,4 @@ next-env.d.ts
 .tmp/  
 *_out.txt  
 log*.txt  
-.clinerules
+.agents

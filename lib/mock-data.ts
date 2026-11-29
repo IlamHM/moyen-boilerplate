@@ -9,7 +9,7 @@ export type User = {
 /**
  * Shared mock data. Single source of truth for the users table (`/users`)
  * and the global search index (`components/global-search.tsx`).
- * Replace with a real data layer when one is installed (see docs/SCHEMA_DATABASE.md).
+ * Replace with a real data layer when one is installed (see docs/SCHEMA.md).
  */
 export const users: User[] = [
   { id: 1, name: "Ayu Pratama", email: "ayu@example.com", role: "Admin", status: "active" },

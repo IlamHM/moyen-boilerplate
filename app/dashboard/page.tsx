@@ -3,7 +3,19 @@
 import * as React from "react"
 import Link from "next/link"
 import { toast } from "sonner"
-import { Area, AreaChart, Bar, BarChart, CartesianGrid, Line, LineChart, Pie, PieChart, XAxis, YAxis } from "recharts"
+import {
+  Area,
+  AreaChart,
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Line,
+  LineChart,
+  Pie,
+  PieChart,
+  XAxis,
+  YAxis,
+} from "recharts"
 import { AppShell } from "@/components/app-shell"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -14,10 +26,15 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import { ChartContainer, ChartLegend, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/components/ui/chart"
+import {
+  ChartContainer,
+  ChartLegend,
+  ChartTooltip,
+  ChartTooltipContent,
+  type ChartConfig,
+} from "@/components/ui/chart"
 import { Checkbox } from "@/components/ui/checkbox"
 import {
-  Command,
   CommandDialog,
   CommandEmpty,
   CommandGroup,
@@ -41,13 +58,33 @@ import {
   ContextMenuSubTrigger,
   ContextMenuTrigger,
 } from "@/components/ui/context-menu"
-import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card"
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import {
+  HoverCard,
+  HoverCardContent,
+  HoverCardTrigger,
+} from "@/components/ui/hover-card"
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover"
 import { Progress } from "@/components/ui/progress"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Separator } from "@/components/ui/separator"
 import { Slider } from "@/components/ui/slider"
-import { ArrowUpRight, Funnel, Printer, Share2, Trash2 } from "lucide-react"
+import {
+  ArrowUpRight,
+  Ellipsis,
+  Funnel,
+  Printer,
+  Share2,
+  Trash2,
+} from "lucide-react"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
 
 const revenue = [
   { month: "Jan", desktop: 186, mobile: 80 },
@@ -79,7 +116,11 @@ const activity = [
   { id: 2, text: "Budi S. reviewed docs/RULES.md", time: "4h ago" },
   { id: 3, text: "Citra L. added the combobox component", time: "yesterday" },
   { id: 4, text: "System ran the nightly typecheck", time: "yesterday" },
-  { id: 5, text: "Ayu P. created branch feat/pages-kitchen-sink", time: "2d ago" },
+  {
+    id: 5,
+    text: "Ayu P. created branch feat/pages-kitchen-sink",
+    time: "2d ago",
+  },
 ]
 
 const stats = [
@@ -117,7 +158,9 @@ export default function DashboardPage() {
               <CardTitle className="text-2xl tabular-nums">{s.value}</CardTitle>
             </CardHeader>
             <CardContent>
-              <Badge variant={s.delta.startsWith("-") ? "destructive" : "secondary"}>
+              <Badge
+                variant={s.delta.startsWith("-") ? "destructive" : "secondary"}
+              >
                 {s.delta}
               </Badge>
             </CardContent>
@@ -131,9 +174,22 @@ export default function DashboardPage() {
             <CardTitle>Monthly revenue</CardTitle>
             <CardDescription>Desktop vs mobile, last 6 months</CardDescription>
           </div>
-          <Button variant="outline" size="sm" onClick={() => setCommandOpen(true)}>
-            Actions
-          </Button>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                variant="outline"
+                size="icon-sm"
+                aria-label="Dashboard actions"
+                aria-haspopup="dialog"
+                aria-expanded={commandOpen}
+                className="pointer-coarse:size-11"
+                onClick={() => setCommandOpen(true)}
+              >
+                <Ellipsis />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>Dashboard actions</TooltipContent>
+          </Tooltip>
         </CardHeader>
         <CardContent>
           <ChartContainer config={chartConfig} className="h-64 w-full">
@@ -154,7 +210,9 @@ export default function DashboardPage() {
         <Card>
           <CardHeader>
             <CardTitle>Growth trend</CardTitle>
-            <CardDescription>Actual sessions vs forecast, last 6 months</CardDescription>
+            <CardDescription>
+              Actual sessions vs forecast, last 6 months
+            </CardDescription>
           </CardHeader>
           <CardContent>
             <ChartContainer config={chartConfig} className="h-64 w-full">
@@ -224,7 +282,10 @@ export default function DashboardPage() {
           <CardDescription>Share of sessions this month</CardDescription>
         </CardHeader>
         <CardContent>
-          <ChartContainer config={chartConfig} className="mx-auto aspect-square max-h-64 w-full">
+          <ChartContainer
+            config={chartConfig}
+            className="mx-auto aspect-square max-h-64 w-full"
+          >
             <PieChart>
               <ChartTooltip content={<ChartTooltipContent hideLabel />} />
               <ChartLegend />
@@ -233,7 +294,6 @@ export default function DashboardPage() {
           </ChartContainer>
         </CardContent>
       </Card>
-
 
       <div className="grid gap-4 md:grid-cols-2">
         <Card>
@@ -245,9 +305,14 @@ export default function DashboardPage() {
             <ScrollArea className="h-48">
               <div className="flex flex-col gap-3">
                 {activity.map((a) => (
-                  <div key={a.id} className="flex items-start justify-between gap-4 text-sm">
+                  <div
+                    key={a.id}
+                    className="flex items-start justify-between gap-4 text-sm"
+                  >
                     <span>{a.text}</span>
-                    <span className="shrink-0 text-muted-foreground">{a.time}</span>
+                    <span className="shrink-0 text-muted-foreground">
+                      {a.time}
+                    </span>
                   </div>
                 ))}
               </div>
@@ -258,7 +323,9 @@ export default function DashboardPage() {
         <Card>
           <CardHeader>
             <CardTitle>Filters</CardTitle>
-            <CardDescription>Checkbox, slider, and popover controls</CardDescription>
+            <CardDescription>
+              Checkbox, slider, and popover controls
+            </CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-6">
             <div className="flex flex-col gap-2">
@@ -282,7 +349,12 @@ export default function DashboardPage() {
                 <span>Monthly budget</span>
                 <span className="text-muted-foreground">${budget[0]}k</span>
               </div>
-              <Slider value={budget} onValueChange={setBudget} max={100} step={5} />
+              <Slider
+                value={budget}
+                onValueChange={setBudget}
+                max={100}
+                step={5}
+              />
             </div>
             <Popover>
               <PopoverTrigger asChild>
@@ -293,8 +365,12 @@ export default function DashboardPage() {
               <PopoverContent className="w-56">
                 <p className="mb-2 text-sm font-medium">Quick views</p>
                 <div className="flex flex-col gap-2 text-sm">
-                  <Link href="/users" className="hover:underline">Open users</Link>
-                  <Link href="/settings" className="hover:underline">Open settings</Link>
+                  <Link href="/users" className="hover:underline">
+                    Open users
+                  </Link>
+                  <Link href="/settings" className="hover:underline">
+                    Open settings
+                  </Link>
                 </div>
               </PopoverContent>
             </Popover>
@@ -317,7 +393,9 @@ export default function DashboardPage() {
       <Card>
         <CardHeader>
           <CardTitle>Projects</CardTitle>
-          <CardDescription>Right-click a row for the context menu</CardDescription>
+          <CardDescription>
+            Right-click a row for the context menu
+          </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-2">
           {["Website redesign", "Mobile app", "API migration"].map((p, i) => (
@@ -333,7 +411,10 @@ export default function DashboardPage() {
                 <ContextMenuItem inset>
                   Open <ContextMenuShortcut>⌘O</ContextMenuShortcut>
                 </ContextMenuItem>
-                <ContextMenuItem inset onClick={() => toast.info("Copied link")}>
+                <ContextMenuItem
+                  inset
+                  onClick={() => toast.info("Copied link")}
+                >
                   Copy link
                 </ContextMenuItem>
                 <ContextMenuSeparator />
@@ -346,12 +427,17 @@ export default function DashboardPage() {
                   <ContextMenuSubContent>
                     <ContextMenuRadioGroup value="me">
                       <ContextMenuRadioItem value="me">Me</ContextMenuRadioItem>
-                      <ContextMenuRadioItem value="team">Team</ContextMenuRadioItem>
+                      <ContextMenuRadioItem value="team">
+                        Team
+                      </ContextMenuRadioItem>
                     </ContextMenuRadioGroup>
                   </ContextMenuSubContent>
                 </ContextMenuSub>
                 <ContextMenuSeparator />
-                <ContextMenuItem variant="destructive" onClick={() => toast.error("Deleted (demo)")}>
+                <ContextMenuItem
+                  variant="destructive"
+                  onClick={() => toast.error("Deleted (demo)")}
+                >
                   <Trash2 /> Delete
                 </ContextMenuItem>
               </ContextMenuContent>
@@ -365,7 +451,12 @@ export default function DashboardPage() {
         <CommandList>
           <CommandEmpty>No results found.</CommandEmpty>
           <CommandGroup heading="Quick actions">
-            <CommandItem onSelect={() => { setCommandOpen(false); toast.success("Report exported") }}>
+            <CommandItem
+              onSelect={() => {
+                setCommandOpen(false)
+                toast.success("Report exported")
+              }}
+            >
               <Printer /> Export report
               <CommandShortcut>⌘E</CommandShortcut>
             </CommandItem>
@@ -378,4 +469,3 @@ export default function DashboardPage() {
     </AppShell>
   )
 }
-

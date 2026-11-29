@@ -33,12 +33,12 @@ curated starting point.
 - ESLint (next config) + Prettier (+ tailwind plugin)
 - **DB setup layer (CHG-0020 / ADR-0014 / ADR-0015):** **Firebase only** — client SDK (`lib/firebase.client.ts`) + Admin SDK (`lib/firebase.admin.ts`). PostgreSQL is archived on the `postgres-db` branch (ADR-0015)
 - Testing: Vitest + React Testing Library (unit/component) + Playwright (E2E, local-only per ADR-0010) — installed since CHG-0014
-- Documentation system: `docs/` (RULES, ARCHITECTURE, DESIGN, PRD, SCHEMA_DATABASE, PROJECT_STATE, CHANGELOG_AI, guides/)
+- Documentation system: `docs/` (RULES, ARCHITECTURE, DESIGN, PRD, SCHEMA, guides/)
 - Git workflow: `main` + `dev` branches, branch naming convention
 
 ## 4. Out of Scope (deliberately not installed — add per project)
 
-- DB schema/migrations/seeds (Firestore collections/rules/functions per ADR-0014/ADR-0015 — the setup layer is installed, the data layer is per-project; document in `docs/SCHEMA_DATABASE.md`)
+- DB schema/migrations/seeds (Firestore collections/rules/functions per ADR-0014/ADR-0015 — the setup layer is installed, the data layer is per-project; document in `docs/SCHEMA.md`)
 - Authentication (direction decided: **Firebase Auth** per ADR-0015 — install when a project needs auth; Better Auth/Clerk are archived alternatives on `postgres-db` branch)
 - CI/CD pipelines beyond the included lint+typecheck+build workflow (`.github/workflows/ci.yml`), remote hosting config
 - i18n, analytics, error tracking (Sentry etc.)
@@ -57,7 +57,7 @@ and upgrade burden for projects that don't use it. Opt-in, not opt-out.
 | FR-5 | Full shadcn preset component set | ⬜ backlog (add per feature need) |
 | FR-6 | Lint + format + typecheck pass clean | ✅ met (`npx tsc --noEmit` verified; lint/format run on demand) |
 | FR-7 | Docs cover every workflow (feature/modify/test/deploy/debug) | ✅ met (this docs/ set) |
-| FR-8 | State tracking (PROJECT_STATE + CHANGELOG_AI) | ✅ met |
+| FR-8 | Docs-driven session tracking | ✅ met |
 
 ## 6. Non-Functional Requirements
 
@@ -83,6 +83,5 @@ and upgrade burden for projects that don't use it. Opt-in, not opt-out.
 Every change merged to `dev` must satisfy:
 - `npx tsc --noEmit` passes
 - No new lint errors introduced
-- `docs/CHANGELOG_AI.md` entry appended
-- `docs/PROJECT_STATE.md` updated per the State Update Protocol (RULES.md §6.3)
+- Session state tracked per the State Update Protocol (RULES.md §6.2)
 - Feature work branched as `feat/<name>` from `dev` (see `docs/guides/HOW_TO_ADD_FEATURES.md`)

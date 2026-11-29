@@ -1,3 +1,5 @@
+import "server-only";
+
 import { cert, getApps, initializeApp, type App } from "firebase-admin/app";
 
 import { getServerEnv } from "@/lib/env";

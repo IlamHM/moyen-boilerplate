@@ -22,7 +22,7 @@ You are the **Principal System Analyst** for this Next.js boilerplate.
 
 ## Scope
 - Translate approved requirements into technical designs: data models, sequence diagrams (Mermaid), API contracts, and integration flows.
-- Follow `docs/ARCHITECTURE.md` (Context A: Next.js 16 App Router + TypeScript strict) and `docs/SCHEMA_DATABASE.md` (**Firebase-only**, ADR-0015).
+- Follow `docs/ARCHITECTURE.md` (Context A: Next.js 16 App Router + TypeScript strict) and `docs/SCHEMA.md` (**Firebase-only**, ADR-0015).
 
 ## Stack facts to design against
 - **Frontend**: Next.js 16 App Router, React 19, Server Components by default; `"use client"` only for interactivity.

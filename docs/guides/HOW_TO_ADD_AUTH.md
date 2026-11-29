@@ -6,8 +6,8 @@
 > snippet is marked **adapt per project** — treat them as starting points,
 > not drop-in implementation.
 >
-> API names verified against installed `firebase@13.0.0`
-> (`@firebase/auth@1.13.7`) and `firebase-admin@14.5.0` type sources (R1.1).
+> API names verified against the installed `firebase` / `firebase-admin`
+> versions in `package.json` (R1.1) — re-check at implementation time.
 
 ## 1. When to use this
 
@@ -193,7 +193,13 @@ export async function verifyRequestUser(
 
 Pattern inside a server action / route handler: **auth check → Zod
 validation → authorization → mutation → `revalidatePath`/`revalidateTag`**
-(per ARCHITECTURE §4 mutation conventions).
+(per ARCHITECTURE §4 mutation conventions). The installed
+`server/mutations/pipeline.ts` accepts a verified principal from
+`authenticate`, then supplies that principal and transformed Zod output to
+`authorize` and the Firestore transaction. Do not pass raw credentials or
+client-supplied identity into authorization. The example action and route are
+disabled and return `not_configured`; they deliberately import no auth/Admin
+code until a project configures a real mutation.
 
 ```ts
 // features/<domain>/actions.ts — sketch, adapt per project
@@ -279,7 +285,7 @@ example blocks in `firestore.rules` (CHG-0028) become live. Exactly:
   `request.auth.uid == userId` so users only touch their own document.
 
 Uncomment + adapt per collection when your schema lands
-(SCHEMA_DATABASE.md §2 checklist). Until then the baseline stays
+(SCHEMA.md §2 checklist). Until then the baseline stays
 **default-deny** — auth being wired does not open any data on its own.
 The `uid` you verified server-side in §4b is the same identity rules see
 as `request.auth.uid` for direct client SDK reads/writes.
@@ -325,9 +331,9 @@ as `request.auth.uid` for direct client SDK reads/writes.
 - `lib/emulator.ts` — `getAuthEmulatorTarget()` / `runOnce()` helpers
 - [`HOW_TO_FIREBASE.md`](./HOW_TO_FIREBASE.md) — Emulator Suite dev loop
 - `firestore.rules` — default-deny skeleton + commented auth examples
-- `docs/SCHEMA_DATABASE.md` §1a — backend rules (client/admin separation,
+- `docs/SCHEMA.md` §1a — backend rules (client/admin separation,
   rules-as-authorization)
 - `docs/ARCHITECTURE.md` §4 — `runtime = "nodejs"` for Admin SDK routes,
   mutation conventions
-- ADR-0015 (`docs/PROJECT_STATE.md` §6) — Firebase Auth is the decided
+- ADR-0015 (Firebase-only backend decision) — Firebase Auth is the decided
   direction

@@ -36,7 +36,6 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from "@/components/ui/carousel"
-import { Empty, EmptyContent, EmptyDescription, EmptyTitle } from "@/components/ui/empty"
 import { Kbd, KbdGroup } from "@/components/ui/kbd"
 import { Progress } from "@/components/ui/progress"
 import { Separator } from "@/components/ui/separator"
@@ -60,7 +59,7 @@ const features = [
   {
     title: "Docs-first workflow",
     description:
-      "RULES, PROJECT_STATE, and CHANGELOG_AI docs keep every change auditable across sessions.",
+      "Docs-first RULES keep every change auditable across sessions.",
   },
 ]
 

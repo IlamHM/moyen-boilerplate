@@ -22,7 +22,7 @@ Next.js (App Router) deploys to Vercel using the repo's empty `next.config.ts` d
    ```
 2. In Vercel: "Add New Project" → import the fork. Framework preset auto-detects Next.js.
 3. Set the Production Branch: `main` (builds from `main`; `dev` → Preview deployments).
-4. Use **Node.js 20.x** (Next.js 16.3.6 requires Node **20.9.0 or newer**; CI also uses Node 20).
+4. Use **Node.js 20.x** (Next.js 16.4.6 requires Node **20.9.0 or newer**; CI also uses Node 20).
 5. Confirm the build settings against `package.json`: Install Command **`npm install`**
    (not `npm ci`, per the CHG-0024 user mandate), Build Command **`npm run build`**.
    The committed `package-lock.json` is used by npm. Next 16 uses Turbopack for `next build`
@@ -60,7 +60,7 @@ firebase deploy --project <your-project-id> --only firestore:rules,firestore:ind
 
 The committed rules are default-deny templates. Review and test project-specific access rules
 with the Emulator Suite before deployment; the current skeleton intentionally denies application
-reads/writes. See `docs/guides/HOW_TO_FIREBASE.md` for local testing and `docs/SCHEMA_DATABASE.md`
+reads/writes. See `docs/guides/HOW_TO_FIREBASE.md` for local testing and `docs/SCHEMA.md`
 for the per-project rules/index checklist.
 
 ### 2.3 Verification checklist
@@ -87,7 +87,7 @@ for the per-project rules/index checklist.
 |---|---|---|
 | Netlify | `@netlify/plugin-nextjs` | Verify current Next 16 support first |
 | Self-hosted / VPS | `npm run build && npm start` (Node 20.9+) behind reverse proxy | Matches installed Next.js deployment docs; full control, you manage SSL/scaling |
-| Docker | Add `output: "standalone"` to `next.config.ts`, then create a Dockerfile | Key verified in Next 16.3.6; current config is empty and no Dockerfile exists |
+| Docker | Add `output: "standalone"` to `next.config.ts`, then create a Dockerfile | Key verified in Next 16.4.6; current config is empty and no Dockerfile exists |
 
 > ⚠️ UNVERIFIED: adapter/plugin compatibility statements for Next.js 16 on non-Vercel hosts — check official docs at deploy time (R1.1).
 
@@ -108,7 +108,7 @@ dev (integration, living docs) ──release/vX.Y.Z-template──▶ PR ──�
 
 1. After a milestone is merged into `dev`, the AI prompts the user to start release prep (R7.15); the user decides.
 2. Cut a fresh branch: `git checkout dev && git checkout -b release/vX.Y.Z-template`.
-3. Run the template cleanup checklist on the release branch (RULES R7.17 steps 1–4: gitignore + untrack local-only AI logs, reset PROJECT_STATE to empty template, docs de-branding sweep).
+3. Run the template cleanup checklist on the release branch (RULES R7.17 steps 1–4: gitignore + untrack local-only AI logs, docs de-branding sweep).
 4. Fresh-clone install smoke test (RULES R7.17 step 5): clone the release branch into a temp dir, run `npm install` + `npx tsc --noEmit` in the clone (detached on this host per KI-7) — proves the template installs and typechecks from zero; then delete the temp clone.
 5. Commit + push, then **the user** opens the PR: `gh pr create --base main --head release/vX.Y.Z-template` (R7.19 — the AI never executes it).
 6. Watch CI on the PR; merge; delete the release branch. Tag optionally: `git tag vX.Y.Z && git push origin vX.Y.Z`.
