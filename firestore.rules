@@ -3,8 +3,8 @@ rules_version = '2';
 // ============================================================================
 // TEMPLATE — extend per project, test with Emulator Suite.
 // Baseline: default deny. Per-collection rules are added when a project
-// defines its schema (docs/SCHEMA_DATABASE.md §2 checklist, TASK-0021+).
-// Conventions (docs/SCHEMA_DATABASE.md §1a):
+// defines its schema (docs/SCHEMA.md §2 checklist, TASK-0021+).
+// Conventions (docs/SCHEMA.md §1a):
 //   - Security Rules are the real authorization layer — never trust the client.
 //   - Timestamps: request.time (server-side), never client time.
 //   - Validate field types/shapes in rules AND with Zod at the app boundary.

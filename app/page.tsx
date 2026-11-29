@@ -36,7 +36,6 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from "@/components/ui/carousel"
-import { Empty, EmptyContent, EmptyDescription, EmptyTitle } from "@/components/ui/empty"
 import { Kbd, KbdGroup } from "@/components/ui/kbd"
 import { Progress } from "@/components/ui/progress"
 import { Separator } from "@/components/ui/separator"
@@ -60,7 +59,7 @@ const features = [
   {
     title: "Docs-first workflow",
     description:
-      "RULES, PROJECT_STATE, and CHANGELOG_AI docs keep every change auditable across sessions.",
+      "Docs-first RULES keep every change auditable across sessions.",
   },
 ]
 
@@ -225,7 +224,9 @@ export default function Page() {
             <CarouselContent>
               {testimonials.map((t) => (
                 <CarouselItem key={t.name}>
-                  <Card>
+                  {/* Dark-on-light surface so the card reads against the white
+                      page background; dark mode keeps the default card token. */}
+                  <Card className="bg-muted ring-0 dark:bg-card dark:ring-foreground/10">
                     <CardContent className="flex flex-col items-center gap-4 pt-6 text-center">
                       <Avatar>
                         <AvatarFallback>{t.initials}</AvatarFallback>

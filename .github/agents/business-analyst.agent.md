@@ -6,7 +6,7 @@ tools: ['search', 'read', 'web']
 handoffs:
   - label: Hand to System Analyst
     agent: System Analyst
-    prompt: The requirements above are approved. Produce the technical system design (ERD, sequence diagrams, API contracts) per docs/ARCHITECTURE.md and docs/SCHEMA_DATABASE.md.
+    prompt: The requirements above are approved. Produce the technical system design (ERD, sequence diagrams, API contracts) per docs/ARCHITECTURE.md and docs/SCHEMA.md.
     send: false
   - label: Back to Orchestrator
     agent: Orchestrator

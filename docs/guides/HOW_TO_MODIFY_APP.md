@@ -46,7 +46,7 @@ File: `app/page.tsx`. The starter page is demo content — safe to replace entir
 
 - Minimal blast radius (RULES R1.5): touch only the files the change requires.
 - After any modification: `npx tsc --noEmit` must pass; visually verify both light and dark mode.
-- Theme-token changes are **not** logged in CHANGELOG as "chore" — they change the design system; note them as `type: chore` with a clear description, and update DESIGN.md if a token map/typography fact changed.
+- Theme-token changes change the design system — update DESIGN.md if a token map/typography fact changed.
 
 ## 3. When a "modification" is really a feature
 

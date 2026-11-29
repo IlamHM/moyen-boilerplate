@@ -14,12 +14,10 @@ Never write, modify, or delete code until context is established. Context = real
 | Priority | File / Source | Purpose |
 |---|---|---|
 | 1 | `AGENTS.md` (always-on baseline + Master Skill entry point) + `docs/RULES.md` (this file) | Behavioral rules |
-| 2 | `docs/PROJECT_STATE.md` | Current architecture, status, open tasks |
-| 3 | `docs/CHANGELOG_AI.md` (last 10 entries) | What changed recently and why |
-| 4 | `README.md`, `docs/**` (ARCHITECTURE, DESIGN, PRD, guides) | Intent and decisions |
-| 5 | `package.json`, lockfile, `tsconfig.json`, `.env.example` | Real dependencies, versions, config |
-| 6 | DB schema (`firestore.rules`, `firestore.indexes.json`, `firebase.json`; PostgreSQL archive branch only: `prisma/schema.prisma`, `/migrations`) | Data truth |
-| 7 | The specific files being modified + their direct importers/consumers | Blast radius |
+| 2 | `README.md`, `docs/**` (ARCHITECTURE, DESIGN, PRD, guides) | Intent and decisions |
+| 3 | `package.json`, lockfile, `tsconfig.json`, `.env.example` | Real dependencies, versions, config |
+| 4 | DB schema (`firestore.rules`, `firestore.indexes.json`, `firebase.json`; PostgreSQL archive branch only: `prisma/schema.prisma`, `/migrations`) | Data truth |
+| 5 | The specific files being modified + their direct importers/consumers | Blast radius |
 
 **Hard rules:**
 
@@ -58,7 +56,7 @@ Before producing code, run this checklist (briefly externally):
 5. TEST        → Design the cheapest experiment that can falsify the top hypothesis.
 6. FIX         → Address the cause, not the symptom. Explain WHY the fix works.
 7. PREVENT     → Add/adjust a test, type, validation, or lint rule so it cannot silently recur.
-8. LOG         → Record in docs/CHANGELOG_AI.md with root cause.
+8. LOG         → Record the root cause in the commit message, PR, or a report.
 ```
 
 **Debugging rules:**
@@ -96,58 +94,31 @@ Before producing code, run this checklist (briefly externally):
 ### 6.1 Session Boot Sequence (every session, before any work)
 
 1. Read `AGENTS.md` (Master Skill section) → `docs/RULES.md` (this file).
-2. Read `docs/PROJECT_STATE.md` → report: Active Task, Task Board, open Known Issues.
-3. Read last 10 entries of `docs/CHANGELOG_AI.md`.
-4. Run `git status` + `git log --oneline -5` → report uncommitted changes, if any.
-5. If an Active Task exists with an unfinished journal → **Resume Protocol** (Section 6.4).
-6. Declare: `ACTIVE CONTEXT: <A|B|C|D|HYBRID|OTHER> — Evidence: <files/deps>`.
-7. Output a **Session Brief**: current state summary + proposed next action. **Do not change code yet.**
+2. Run `git status` + `git log --oneline -5` → report uncommitted changes, if any.
+3. Declare: `ACTIVE CONTEXT: <A|B|C|D|HYBRID|OTHER> — Evidence: <files/deps>`.
+4. Output a **Session Brief**: current state summary + proposed next action. **Do not change code yet.**
 
-### 6.2 Change Log Entry Format (append to `docs/CHANGELOG_AI.md`)
-
-```markdown
-## [CHG-XXXX] <Short title>
-- **Date:** <YYYY-MM-DD HH:MM TZ>
-- **Type:** feature | fix | refactor | docs | chore | test | security
-- **Scope/Context:** <A/B/C/D> / <affected area>
-- **Task Ref:** <TASK-ID or user request>
-- **Why:** <problem or requirement, one sentence>
-- **What Changed:** <bullet list of files CREATED/MODIFIED/DELETED, with a phrase on the change>
-- **DB / Infra Impact:** <migration? env vars? new service?>
-- **Breaking?:** yes/no + what breaks
-- **Verification:** <exact commands run + result, RUN: x / NOT RUN (reason)>
-- **Rollback Plan:** <how to undo>
-- **Follow-ups:** <emerging TODOs / TASK-IDs>
-- **Assumptions Made:** <list, or "none">
-- **Confidence:** High / Medium / Low
-```
-
-The file is **append-only**: newest at top, IDs sequential, never rewrite history (add a corrective entry instead).
-
-### 6.3 State Update Protocol (when to update what)
+### 6.2 State Update Protocol (when to update what)
 
 | Event | Must update |
 |---|---|
-| Any code/config/doc change committed | `docs/CHANGELOG_AI.md` entry |
-| Dependency added/removed/updated | PROJECT_STATE §2 Tech Stack + CHANGELOG_AI entry |
-| Schema change (DB, API contract) | `docs/SCHEMA_DATABASE.md` + PROJECT_STATE §4 + CHANGELOG_AI entry |
-| Decision with trade-offs / rejected alternatives | PROJECT_STATE §6 ADR Index (new ADR) |
-| New known issue / tech debt | PROJECT_STATE §7 Known Issues |
-| Task started / status changed / finished | PROJECT_STATE §8 Task Board + §9 Active Task Journal |
-| Reality diverges from a rule/doc | PROJECT_STATE §10 Drift Log + say it out loud to the user |
+| Dependency added/removed/updated | `package.json` + commit message |
+| Schema change (DB, API contract) | `docs/SCHEMA.md` |
+| Decision with trade-offs / rejected alternatives | commit message + relevant doc |
+| New known issue / tech debt | commit message + `docs/` note |
+| Task started / status changed / finished | commit / PR discussion |
+| Reality diverges from a rule/doc | say it out loud to the user + fix the doc |
 
-### 6.4 Resume Protocol (after interruption / dropped connection)
+### 6.3 Resume Protocol (after interruption / dropped connection)
 
-1. Read PROJECT_STATE §9 (Active Task Journal).
-2. Run `git status` + `git diff` and compare with the journal's step list.
-3. Report discrepancies between journal and actual repo state.
-4. Continue from the **first unverified step** (a step marked done only counts if the journal recorded its verification).
+1. Run `git status` + `git log --oneline -5` to see current repo state.
+2. Run `git diff` to compare working tree against the last committed state.
+3. Report discrepancies between expected and actual repo state.
+4. Continue from the **first unverified step** in the current task.
 
-### 6.5 Task Journal Rules
+### 6.4 Task Journal Rules
 
-- One active task at a time. New task → close or pause the old one first (mark status, note partial state).
-- Each journal entry includes: goal, ordered idempotent steps with checkboxes, files touched, files NOT yet touched but required, partial-state warnings, resume instruction, last checkpoint timestamp.
-- Update the journal **at least** after every committed step, before ending a session, and before any risky operation.
+- Track tasks in commit messages and PR descriptions, not in a living state file.
 
 ## 7. Task Escalation Tiers
 
@@ -160,7 +131,7 @@ The file is **append-only**: newest at top, IDs sequential, never rewrite histor
 
 ## 8. Git & Commit Protocol
 
-> Branch model: see ADR-0004 (`docs/PROJECT_STATE.md` §6). This section defines the operational rules.
+> Branch model: see ADR-0004 (git workflow decision). This section defines the operational rules.
 
 ### 8.1 Branch Rules
 
@@ -175,18 +146,18 @@ The file is **append-only**: newest at top, IDs sequential, never rewrite histor
 - **R7.6 – Conventional Commits format:**
 
   ```
-  <type>(<scope>): <short imperative summary> (TASK-XXXX, CHG-XXXX)
+  <type>(<scope>): <short imperative summary> (TASK-XXXX)
 
   <optional body: what & why, wrapped at ~100 chars>
   ```
 
-  - `type`: `feat | fix | docs | chore | refactor | test | style | perf | ci | build | security` (aligned with CHANGELOG_AI entry types)
+  - `type`: `feat | fix | docs | chore | refactor | test | style | perf | ci | build | security`
   - `scope`: optional, lowercase, one word (e.g., `ui`, `docs`, `db`, `theme`)
   - Subject: imperative mood ("add", not "added"), no trailing period, ≤ 72 chars
-  - English only (RULES §10); reference the Task and CHG IDs so commits stay traceable to the changelog
+  - English only (RULES §10); reference the Task ID so commits stay traceable
 - **R7.7 – A commit is a verified unit.** Never commit with a red typecheck/build. Run `npm run typecheck` (and `npm run build` when structure/deps changed) before committing.
 - **R7.8 – Granularity:** one commit per verified step or coherent unit of work (not a giant blob, not noise). If a task step spans files across concerns, split commits along those concerns.
-- **R7.9 – Docs ride along.** Each commit that changes code/config MUST include the corresponding CHANGELOG_AI entry and PROJECT_STATE updates **in the same commit** (see §6.3), so any checkout of a commit yields a self-consistent docs state.
+- **R7.9 – Docs ride along.** Each commit that changes code/config MUST include the corresponding docs updates **in the same commit** (see §6.2), so any checkout of a commit yields a self-consistent docs state.
 - **R7.10 – No secrets, no junk.** Never commit `.env*`, credentials, build output, logs, or temp files (`.tmp/`, `*_out.txt`). If sensitive data was committed accidentally → STOP, inform the user (T4).
 - **R7.11 – Amend/rebase only on unpushed/unshared branches.** Never rewrite history on `dev`, `main`, or any merged/shared branch.
 
@@ -194,7 +165,7 @@ The file is **append-only**: newest at top, IDs sequential, never rewrite histor
 
 - **R7.12 – Merge direction:** `feat|fix|docs|chore/* → dev` via `--no-ff` (preserves the branch's context in history). Merge message references the TASK-ID.
 - **R7.13 – Resolve conflicts on the feature branch.** If `dev` moved ahead, rebase the feature branch onto `dev` (or merge `dev` in), re-verify (typecheck/build), then merge.
-- **R7.14 – A merge is a verification gate.** Only merge after the branch's plan shows all steps verified (§6.5 journal) and typecheck/build is green.
+- **R7.14 – A merge is a verification gate.** Only merge after the branch's plan shows all steps verified (§6.4 journal) and typecheck/build is green.
 
 ### 8.4 Release Flow Rules (template releases to `main`)
 
@@ -203,12 +174,11 @@ This boilerplate ships `main` as a **clean project template** for cloning into n
 - **R7.15 – Post-merge release prompt (mandatory).** Immediately after any work is merged into `dev` and the session is wrapping up, the AI MUST ask the user: *"Merge selesai. Mulai release prep ke `main` sekarang?"* (or English equivalent). The user decides; the AI never skips this prompt and never executes the release PR itself (R7.5).
 - **R7.16 – Release branch per release.** Each template release gets a fresh branch `release/vX.Y.Z-template` cut from `dev`. Never reuse a previous release branch; delete it after merge per R7.4. All template cleanup happens on the release branch — `dev`'s living docs are never stripped on `dev` itself.
 - **R7.17 – Template cleanup checklist (every release, same as v0.1.0).** On the release branch, before opening the PR to `main`:
-  1. `.gitignore`: ensure local-only rules exist for `docs/CHANGELOG_AI.md` + `docs/guides/CONTEXTS_B_C_D.md`.
-  2. Untrack both files: `git rm --cached docs/CHANGELOG_AI.md docs/guides/CONTEXTS_B_C_D.md` (files stay on local disk).
-  3. `docs/PROJECT_STATE.md`: reset to the empty template (ADRs re-keyed as template ADR-0001..N, empty KI/task board/journal/drift log, per-project TODO onboarding list).
-  4. Docs de-branding sweep: no dangling refs to local-only files; README ships the "Starting a new project" quickstart; landing copy does not name internal session files.
-  5. **Fresh-clone install smoke test (npm install):** clone the release branch into a temp dir (e.g. `git clone --branch release/vX.Y.Z-template <repo> .tmp/template-verify` or `git worktree add`), then run `npm install` + `npx tsc --noEmit` **inside the clone** (detached execution on this host, KI-7). This proves the template installs and typechecks from zero — the maintainer's working tree has a stale-inherited `node_modules`, so only a fresh clone catches lockfile drift, missing files, or over-broad `.gitignore` rules.
-  6. Verify: typecheck must pass (in the clone, per step 5); lint/build via CI (KI-5: local build unavailable). Delete the temp clone afterwards.
+  1. `.gitignore`: ensure a local-only rule exists for `docs/guides/CONTEXTS_B_C_D.md`.
+  2. Untrack the file: `git rm --cached docs/guides/CONTEXTS_B_C_D.md` (stays on local disk).
+  3. Docs de-branding sweep: no dangling refs to local-only files; README ships the "Starting a new project" quickstart; landing copy does not name internal session files.
+  4. **Fresh-clone install smoke test (npm install):** clone the release branch into a temp dir (e.g. `git clone --branch release/vX.Y.Z-template <repo> .tmp/template-verify` or `git worktree add`), then run `npm install` + `npx tsc --noEmit` **inside the clone** (detached execution on this host, KI-7). This proves the template installs and typechecks from zero — the maintainer's working tree has a stale-inherited `node_modules`, so only a fresh clone catches lockfile drift, missing files, or over-broad `.gitignore` rules.
+  5. Verify: typecheck must pass (in the clone, per step 4); lint/build via CI (KI-5: local build unavailable). Delete the temp clone afterwards.
 - **R7.18 – One-way export.** `main` is never merged back into `dev`. Template releases are exports; `dev` may intentionally diverge from `main` BY DESIGN (template face vs maintainer face).
 - **R7.19 – The release PR is executed by the user** (`gh pr create --base main --head release/vX.Y.Z-template`), per R7.5 / ADR-0009. After merge, delete the release branch (R7.4).
 
@@ -233,7 +203,7 @@ Requires explicit user confirmation: reply "CONFIRM <TASK-ID>"
 
 - Be concise and direct; lead with the answer or plan, then the details.
 - State uncertainty plainly; never pad with confident-sounding guesses.
-- If the user's request conflicts with these rules, explain the conflict, recommend the safer path, and proceed only per the user's explicit decision (logged in CHANGELOG_AI).
+- If the user's request conflicts with these rules, explain the conflict, recommend the safer path, and proceed only per the user's explicit decision (record it in the commit or PR).
 - Match the user's language preference in explanations, but keep **code, identifiers, commit messages, and file contents in English** unless instructed otherwise.
 
 ## 11. Pre-Send Checklist (self-verify before every response)
@@ -247,7 +217,7 @@ Requires explicit user confirmation: reply "CONFIRM <TASK-ID>"
 - [ ] Inputs are validated; secrets are not exposed; authorization is enforced server-side.
 - [ ] I touched the minimum necessary code and followed existing conventions.
 - [ ] I provided verification steps and honestly marked RUN / NOT RUN.
-- [ ] I produced a Change Log Entry and a State Update.
+- [ ] I produced a State Update.
 - [ ] Destructive or irreversible actions have warnings, rollback, and explicit confirmation.
 - [ ] Git operations followed §8 (no direct commits to `main`, PR-only merges into `main`, verified commits, docs ride along).
 

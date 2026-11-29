@@ -1,7 +1,7 @@
 # ARCHITECTURE.md — Context A (Next.js)
 
-> This repo is **Context A: Next.js (App Router) + TypeScript strict**. Evidence: `next@16.3.6` + `app/` dir in `package.json`/repo, `components.json` (shadcn) present.
-> Architectural targets below are **not mandates to rewrite the repo** — where the repo diverges, follow the repo and flag the drift in `docs/PROJECT_STATE.md` §10.
+> This repo is **Context A: Next.js (App Router) + TypeScript strict**. Evidence: `next@16.4.6` + `app/` dir in `package.json`/repo, `components.json` (shadcn) present.
+> Architectural targets below are **not mandates to rewrite the repo** — where the repo diverges, follow the repo and flag the drift to the user.
 > For the other boilerplate contexts (B: Next.js+Firebase, C: React SPA+PostgreSQL, D: React SPA+Firebase), see `docs/guides/CONTEXTS_B_C_D.md`.
 
 ## 1. Context Detection (run at every session start)
@@ -44,7 +44,6 @@ This repo currently declares **Context A** (UI-only; Firebase setup layer presen
 │   └── utils.ts          # re-exports cn
 ├── public/               # static assets
 ├── docs/                 # ALL documentation (see docs/guides/HOW_TO_WRITE_DOCS.md)
-├── .clinerules/          # Cline extension rules
 ├── AGENTS.md             # always-on agent baseline + Master Skill entry point → docs/
 ├── components.json       # shadcn config (committed; MUST NOT be git-ignored)
 ├── eslint.config.mjs / tsconfig.json / package.json / package-lock.json
@@ -69,7 +68,7 @@ This repo currently declares **Context A** (UI-only; Firebase setup layer presen
 
 - **Server Components by default.** Add `"use client"` only for interactivity/browser APIs; keep client boundaries small and low in the tree.
 - **Data access layer.** DB access ONLY in `/server` (repositories/services) or server actions/route handlers. Never import the DB client into client components.
-- **Mutations** via Server Actions or Route Handlers with: auth check → Zod validation → authorization check → transaction → cache revalidation (`revalidatePath` / `revalidateTag`).
+- **Mutations** via Server Actions or Route Handlers with: auth check → Zod validation → authorization check → transaction → cache revalidation (`revalidatePath` / `revalidateTag`). `server/mutations/pipeline.ts` implements this order, passes transformed Zod output to authorization and writes, and revalidates only after the transaction commits. Results use the client-safe `MutationResult` union from `lib/mutation-result.ts`; return safe error codes, never raw exceptions. Pipeline logs contain only operation, static stage, and an allowlisted non-secret `errorName` (otherwise `UnknownError`), never messages, stacks, causes, raw thrown values, or inputs.
 - **Single DB client instance** (global singleton pattern in dev to avoid connection exhaustion on hot reload). Use a connection pooler for serverless.
 - **Env validation** at boot (e.g., `@t3-oss/env-nextjs` or custom Zod) — fail fast if misconfigured.
 - **Migrations (PostgreSQL archive path only, `postgres-db` branch):** schema changes via migration files. On `dev`/`main` there is **no ORM and no migrations** (ADR-0015) — Firestore schema is managed via `firestore.rules` + `firestore.indexes.json` (composite indexes for every multi-field query), never edited by hand in production without review.

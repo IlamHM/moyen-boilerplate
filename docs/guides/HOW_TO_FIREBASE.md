@@ -1,12 +1,12 @@
 # HOW_TO_FIREBASE.md — Firebase local dev with the Emulator Suite
 
 > Scope: local development against the Firebase Emulator Suite. Data modeling
-> conventions live in `docs/SCHEMA_DATABASE.md`; rules/indexes skeletons are
+> conventions live in `docs/SCHEMA.md`; rules/indexes skeletons are
 > `firestore.rules` / `firestore.indexes.json` / `storage.rules` (CHG-0028).
 
 ## 1. Why
 
-`docs/SCHEMA_DATABASE.md` §1a mandates the Emulator Suite for local dev:
+`docs/SCHEMA.md` §1a mandates the Emulator Suite for local dev:
 **never develop against production data**. Emulators run Firestore, Auth, and
 Storage locally with zero cloud cost and full reset-ability.
 

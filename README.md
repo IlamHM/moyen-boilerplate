@@ -14,8 +14,8 @@ Firebase setup, quality tooling, and documentation for AI-assisted development.
    ```
 
 2. Copy [`.env.example`](./.env.example) to `.env` and fill in the Firebase values.
-   The public web-app values and server-only Admin SDK credentials are listed in
-   [`docs/PROJECT_STATE.md`](./docs/PROJECT_STATE.md#5-environment-variables-names-only).
+   The public web-app values and server-only Admin SDK credentials are documented
+   in [`.env.example`](./.env.example) itself.
 
    ```bash
    cp .env.example .env
@@ -38,8 +38,8 @@ Firebase setup, quality tooling, and documentation for AI-assisted development.
 | Included in this boilerplate | Add or customize per project |
 |---|---|
 | Next.js 16 + React 19 + TypeScript strict mode | [Firebase Auth](./docs/guides/HOW_TO_ADD_AUTH.md) |
-| Tailwind CSS v4 + 52 shadcn components + Lucide icons | [Firestore collections, indexes, and rules](./docs/SCHEMA_DATABASE.md) |
-| Recharts, TanStack Table, sonner, and Leaflet | [Storage rules and Cloud Functions](./docs/SCHEMA_DATABASE.md) |
+| Tailwind CSS v4 + 52 shadcn components + Lucide icons | [Firestore collections, indexes, and rules](./docs/SCHEMA.md) |
+| Recharts, TanStack Table, sonner, and Leaflet | [Storage rules and Cloud Functions](./docs/SCHEMA.md) |
 | Firebase client + Admin SDK setup and Zod env validation | [Deployment configuration and release flow](./docs/guides/HOW_TO_DEPLOY.md) |
 | Error boundaries and loading/not-found UI | Application-specific schema, features, and authorization |
 | Starter Firestore/Storage rules + Emulator Suite wiring | |
@@ -52,7 +52,6 @@ Firebase setup, quality tooling, and documentation for AI-assisted development.
 - [ ] Rename the project in [`package.json`](./package.json).
 - [ ] Point `origin` to your new repository: `git remote set-url origin <your-repository-url>`.
 - [ ] Create a Firebase Console project and fill `.env`; keep server credentials private.
-- [ ] Reset [`docs/PROJECT_STATE.md`](./docs/PROJECT_STATE.md) for the new project.
 - [ ] Replace the kitchen-sink demo pages with your application; the demo login is not authentication.
 - [ ] Review Firestore/Storage rules before deploying project-specific collections.
 
@@ -70,9 +69,8 @@ npm run emulators      # Firebase Emulator Suite
 
 ## Documentation Map
 
-Start with [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md),
-[`docs/RULES.md`](./docs/RULES.md), and
-[`docs/PROJECT_STATE.md`](./docs/PROJECT_STATE.md) for application context.
+Start with [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) and
+[`docs/RULES.md`](./docs/RULES.md) for application context.
 
 | File | Purpose |
 |---|---|
@@ -80,9 +78,7 @@ Start with [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md),
 | [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) | Architecture rules and repo structure |
 | [`docs/DESIGN.md`](./docs/DESIGN.md) | Design system, theme tokens, and fonts |
 | [`docs/PRD.md`](./docs/PRD.md) | Product requirements and scope |
-| [`docs/SCHEMA_DATABASE.md`](./docs/SCHEMA_DATABASE.md) | Firebase-only backend and Firestore guidance |
-| [`docs/PROJECT_STATE.md`](./docs/PROJECT_STATE.md) | Living stack, ADRs, tasks, and known issues |
-| [`docs/CHANGELOG_AI.md`](./docs/CHANGELOG_AI.md) | Append-only change log, newest first |
+| [`docs/SCHEMA.md`](./docs/SCHEMA.md) | Firebase-only backend and Firestore guidance |
 
 **Guides:**
 
@@ -100,8 +96,6 @@ Start with [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md),
 
 - [`AGENTS.md`](./AGENTS.md) is the always-on session baseline.
 - [`docs/RULES.md`](./docs/RULES.md) defines verification and root-cause-analysis rules.
-- [`docs/PROJECT_STATE.md`](./docs/PROJECT_STATE.md) and
-  [`docs/CHANGELOG_AI.md`](./docs/CHANGELOG_AI.md) preserve project state between sessions.
 
 Branch model: `main` (stable) ← `dev` (integration); feature and documentation
 branches start from `dev`.

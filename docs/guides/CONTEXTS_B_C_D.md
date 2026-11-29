@@ -1,149 +1,213 @@
-# CONTEXTS_B_C_D.md — Reference: Other Boilerplate Contexts
+﻿# CONTEXTS_B_C_D.md — Multi-Context Stack Guide
 
-> Verbatim reference extracted from the original AGENT_MASTER_SKILL.md (v1.0.0 §2.2–2.4).
-> This repo is Context A (see `docs/ARCHITECTURE.md`). These contexts are kept in full so
-> they can be refactored/adapted if a future project needs Context B, C, or D — or if this
-> boilerplate is forked into a different context.
+> **Status:** Only **Context A** (Next.js + Firebase) is implemented in this
+> working tree, per **ADR-0015**. Contexts B, C, and D are **documented options
+> for forks** — they are not installed, not configured, and must not be
+> introduced on `dev`/`main` (PostgreSQL was archived to the `postgres-db`
+> branch; do not reintroduce `pg`/`lib/db.ts` here).
 
-## Context B — Next.js + Firebase
+The boilerplate is designed so a fork can switch between four stack
+combinations by swapping well-defined layers. This guide explains what changes
+per context and what stays the same.
 
-> **Slimmed to a pointer (ADR-0015, CHG-0024):** the Firebase-on-Next.js setup
-> is now the **only** backend on `dev`/`main`. The canonical Firebase guidance
-> lives in **`docs/SCHEMA_DATABASE.md` §1a** (installed modules, env vars,
-> client/admin separation, security-rules-first, per-project files).
-> PostgreSQL was archived to the `postgres-db` branch — see §1b there.
-> Keep the rules below as the behavioral reference when working on a project
-> that chose the Firebase path.
+## Context Matrix
 
-**Intended use:** Rapid MVPs, realtime features, mobile-companion apps, apps where serverless-first and managed auth are priorities.
+| Context | Frontend | Backend / DB | Status in this repo |
+|---|---|---|---|
+| **A** | Next.js (App Router) | Firebase (client SDK + Admin SDK, Firestore) | **ACTIVE** — implemented |
+| **B** | React SPA (Vite) | Firebase (client SDK + Cloud Functions) | documented option |
+| **C** | Next.js (App Router) | PostgreSQL (raw `pg` driver; Prisma optional) | archived → `postgres-db` branch |
+| **D** | React SPA (Vite) | PostgreSQL (raw `pg` driver; Prisma optional) | documented option |
 
-**Stack baseline**
+---
 
-- Next.js (App Router), React, TypeScript (strict)
-- Firebase: Auth, Firestore (or Realtime DB if repo uses it), Storage, Cloud Functions, App Check
-- **Firebase Web SDK v9+ modular** on client; **Firebase Admin SDK** on server only
-- Validation: Zod; Styling: Tailwind CSS; Testing: Vitest/Jest + Firebase Emulator Suite
+## Context A — Next.js + Firebase (ACTIVE)
 
-**Reference structure**
+**Intended use:** Rapid MVPs, realtime features, serverless-first apps.
+
+**Stack:** Next.js (App Router), React 19, TypeScript strict, Firebase Web SDK
+(client) + Firebase Admin SDK (server), Firestore, Tailwind CSS v4, Zod.
+
+**Canonical structure (this repo):**
 
 ```
-/src
-  /app                    # routes, layouts, route handlers
-  /components
-  /features/<domain>
-  /lib
-    firebase.client.ts    # client SDK init (browser-safe config only)
-    firebase.admin.ts     # admin SDK init (server-only, service account via env)
-  /server                 # server-only helpers (verify ID token, privileged ops)
-/functions                # Cloud Functions (if used)
+app/                  # routes, layouts, route handlers
+components/           # UI components
+features/<domain>/    # feature modules
+lib/
+  firebase.client.ts  # client SDK init (browser-safe NEXT_PUBLIC_ config)
+  firebase.admin.ts   # Admin SDK init (server-only, service account env vars)
+  env.ts              # Zod env validation (server + client split)
+  emulator.ts         # Emulator Suite wiring (dev only)
+server/
+  firestore.ts        # privileged Firestore transaction helper (server-only)
+  mutations/pipeline.ts # auth → Zod → authorization → transaction pipeline
 firestore.rules
 firestore.indexes.json
 storage.rules
 firebase.json
 ```
 
-> **Drift note (this repo):** init modules live at `lib/firebase.client.ts` /
-> `lib/firebase.admin.ts` (repo root alias `@/*`, no `/src` prefix). The
-> per-project files (`firestore.rules`, `firebase.json`, `/functions`, ...) are
-> NOT in the boilerplate — create them only when a project adds Firestore
-> (SCHEMA_DATABASE.md §2 checklist).
+**Rules:** strict client/admin separation (`firebase-admin` never in client
+code, enforced by `import "server-only"` in `lib/firebase.admin.ts` and
+`server/firestore.ts`); Firestore Security Rules are the real authorization
+(default deny); service-account credentials only via server env vars
+(`FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY`,
+validated by `lib/env.ts`); compound queries need entries in
+`firestore.indexes.json`; use the Emulator Suite locally and never enable
+emulator env vars in production.
 
-**Architectural rules**
+**See:** `docs/SCHEMA.md`, `docs/guides/HOW_TO_FIREBASE.md`,
+`docs/guides/HOW_TO_ADD_AUTH.md`.
 
-- **Strict client/admin separation.** `firebase-admin` NEVER imported in client code. Service account credentials only via server env vars.
-- **Security Rules are the real backend authorization.** Every collection has explicit rules; default deny. Rules must be tested with the Emulator Suite. Never rely on client-side checks alone.
-- **Session handling:** verify Firebase ID tokens / session cookies server-side (Admin SDK) in route handlers, middleware, or server actions before privileged operations.
-- **Data modeling (NoSQL):** model for read patterns, not normalization. Denormalize deliberately; document duplicated fields and how they are kept in sync.
-- **Writes:** use `set(..., { merge: true })`, transactions, or batched writes for consistency; use deterministic document IDs or idempotency keys for retry-safety.
-- **Queries & indexes:** every compound query requires an entry in `firestore.indexes.json`. Avoid unbounded listeners and reads; paginate with cursors (`startAfter`).
-- **Realtime listeners:** always unsubscribe on cleanup; avoid duplicate listeners in React Strict Mode dev double-invoke.
-- **Cost awareness:** flag patterns that cause read amplification.
-- **Local dev:** use the Firebase Emulator Suite; never develop against production data.
-- **App Check** and API key restrictions recommended for production.
+---
 
-**Common pitfalls:** open security rules (`allow read, write: if true`), exposing admin credentials, missing composite indexes, hot document write contention (~1 write/sec/doc sustained), timestamp handling (`serverTimestamp()` vs client time), SSR auth state mismatch.
+## How to Switch Contexts
 
+Switching context = swapping the **data access layer**, the **env var set**,
+and the **authorization mechanism**. Everything above that layer (UI
+components, design tokens, testing setup, docs conventions) carries over.
 
-## Context C — React SPA + PostgreSQL
+### A → B (Next.js + Firebase → React SPA + Firebase)
 
-**Intended use:** Internal tools, admin panels, authenticated apps where SEO is irrelevant; clear separation between frontend and a dedicated API.
+Same backend; the frontend frame changes.
 
-**Stack baseline**
+- **Swap:** `app/` (App Router) → `src/` with React Router + Vite; delete
+  Next.js route handlers and Server Actions.
+- **Move privileged logic:** `lib/firebase.admin.ts` and `server/` cannot run
+  in an SPA — move admin operations into **Cloud Functions** (callable/HTTPS).
+  `lib/firebase.client.ts` becomes `src/lib/firebase.ts` (public config only).
+- **Keep:** `firestore.rules`, `firestore.indexes.json`, `storage.rules`,
+  `firebase.json`, `functions/` (if present).
+- **Env vars:** `NEXT_PUBLIC_*` → `VITE_*` (both are public; never put secrets
+  in either). Service-account env vars move to Cloud Functions config.
+- **Auth:** Firebase Auth on the client + custom claims; verify in Cloud
+  Functions, not in Next.js middleware/route handlers.
+- **Deployment:** Firebase Hosting with SPA rewrite (`** → /index.html`).
 
-- **Frontend:** React + Vite + TypeScript (strict), React Router, TanStack Query, Zod, Tailwind CSS
-- **Backend (separate service):** Node.js (Express / Fastify / NestJS — use what exists), PostgreSQL + ORM (Prisma/Drizzle/Knex)
-- Auth: JWT (short-lived access + rotating refresh via httpOnly cookie) or session cookies
-- Testing: Vitest + React Testing Library (FE); Vitest/Jest + Supertest (BE); Playwright (E2E)
+### A → C (Next.js + Firebase → Next.js + PostgreSQL)
 
-**Reference structure (monorepo or two repos)**
+Same frontend frame; the backend layer changes. (Historical implementation
+archived on the `postgres-db` branch.)
+
+- **Swap:** `lib/firebase.client.ts`, `lib/firebase.admin.ts`,
+  `server/firestore.ts`, `firestore.rules`, `firestore.indexes.json`,
+  `storage.rules`, `firebase.json` → a `server/db` pg layer:
+  `lib/db.ts` (`pg.Pool` singleton on `globalThis`, lazy connect, loud
+  `DATABASE_URL` guard). Prisma only if the project actually needs an ORM.
+- **Keep:** `app/` routing, `components/`, `features/`, Tailwind/shadcn UI.
+- **Authorization:** Firestore Security Rules → SQL constraints + application
+  authorization in the server layer (row-level checks in service code; RLS
+  optional). Default deny still applies.
+- **Env vars:** Firebase vars → `DATABASE_URL` (+ optional pooling vars).
+- **Auth:** Firebase Auth → a session/JWT solution (Better Auth was the
+  archived choice, ADR-0013).
+- **Deployment:** any Node host (Vercel with a pooled/external Postgres,
+  Docker, etc.); no Firebase project needed.
+
+### A → D (Next.js + Firebase → React SPA + PostgreSQL)
+
+Both layers change; this is the full split (frontend SPA + separate API).
+
+- **Swap:** `app/` → `src/` (Vite + React Router); `server/` + Firebase files
+  → a separate API service (`apps/api`, Express/Fastify/Nest) with
+  `route → service → repository` layering over the `pg` pool.
+- **Monorepo layout:** `apps/web` (SPA), `apps/api` (backend),
+  `packages/shared` (shared Zod schemas/types).
+- **API contract first:** define request/response schemas in
+  `packages/shared`; version the API (`/api/v1`); consistent JSON error shape.
+- **Auth:** JWT (short-lived access + rotating refresh in httpOnly cookie) or
+  session cookies; never tokens in `localStorage`. Enforce authorization on
+  every API endpoint — SPA route guards are UX only.
+- **Env vars:** `VITE_*` public on web; `DATABASE_URL` and secrets on the API
+  only. CORS + CSRF configuration required.
+- **Deployment:** SPA static host (with `index.html` fallback) + API service.
+
+---
+
+## Context B — React SPA + Firebase (reference)
+
+**Stack:** React + Vite + TypeScript strict, React Router, TanStack Query
+(optional) or custom hooks, Zod, Tailwind. Firebase Web SDK v9+ modular;
+Admin SDK only inside Cloud Functions. Emulator Suite for local dev.
+
+**Structure:**
 
 ```
-/apps
-  /web                    # React SPA
-    /src
-      /app (router, providers)
-      /features/<domain>  # api hooks, components, schemas
-      /components /lib /hooks /types
-  /api                    # backend service
-    /src
-      /modules/<domain>   # controller → service → repository
-      /middleware /config /db /utils
-    /migrations
-/packages
-  /shared                 # shared Zod schemas, types, constants
-```
-
-**Architectural rules**
-
-- **Layered backend:** `route/controller` (HTTP only) → `service` (business logic) → `repository` (DB). No SQL or ORM calls in controllers.
-- **API contract first.** Define request/response schemas in `/packages/shared` (or OpenAPI) and reuse for validation + types on both sides. Version the API (`/api/v1`).
-- **Server state via TanStack Query** (caching, retries, invalidation). Use local state/Context/Zustand only for UI state.
-- **Auth:** tokens never stored in `localStorage` if avoidable (XSS risk) — prefer httpOnly, Secure, SameSite cookies. Implement route guards in SPA **and** enforce authorization on every API endpoint.
-- **CORS & CSRF:** explicit allow-list origins; CSRF protection when using cookies.
-- **Error contract:** consistent JSON error shape `{ error: { code, message, details? } }` with correct HTTP status codes.
-- **Env separation:** `VITE_*` variables are public — never put secrets in them.
-- **Migrations & pooling:** same discipline as Context A; use connection pooling and graceful shutdown.
-- **Routing/code-splitting:** lazy-load routes; error boundaries at route level.
-- **Deployment awareness:** SPA needs fallback rewrite to `index.html`; API and web may differ in origin (CORS, cookie domain).
-
-**Common pitfalls:** secrets in `VITE_` vars, race conditions in `useEffect` fetching (use TanStack Query), stale closures, token refresh loops, CORS/cookie misconfiguration, duplicated types between FE/BE.
-
-## Context D — React SPA + Firebase
-
-**Intended use:** Lightweight apps, prototypes, realtime/collab tools, PWA-style apps with minimal backend ops.
-
-**Stack baseline**
-
-- React + Vite + TypeScript (strict), React Router, TanStack Query (optional with Firestore) or custom hooks, Zod, Tailwind CSS
-- Firebase: Auth, Firestore, Storage, Hosting, Cloud Functions (for privileged logic), App Check
-- Firebase Web SDK v9+ modular; Admin SDK only inside Cloud Functions
-- Testing: Vitest + React Testing Library + Firebase Emulator Suite
-
-**Reference structure**
-
-```
-/src
-  /app (router, providers, auth context)
-  /features/<domain>      # hooks, components, firestore access, schemas
-  /lib/firebase.ts        # init (public config)
-  /components /hooks /types
-/functions                # privileged logic: admin ops, webhooks, triggers, scheduled jobs
+src/
+  app/ (router, providers, auth context)
+  features/<domain>/   # hooks, components, firestore access, schemas
+  lib/firebase.ts      # init (public config only)
+functions/             # privileged logic: admin ops, webhooks, triggers
 firestore.rules
 firestore.indexes.json
 storage.rules
 firebase.json
 ```
 
-**Architectural rules**
+**Key rules:** no trusted logic in the client (payments, role assignment,
+cross-user writes → Cloud Functions); Security Rules + custom claims for
+RBAC, default-deny, emulator-tested; wrap Firestore calls in feature-level
+modules/hooks — no raw calls scattered in components; unsubscribe
+`onSnapshot` in cleanup; single `AuthProvider` with a loading gate; idempotent
+Cloud Functions (triggers can fire twice).
 
-- **No trusted logic in the client.** Anything involving payments, role assignment, cross-user writes, third-party secrets, or aggregation goes in **Cloud Functions** (callable/HTTPS/triggers).
-- **Security Rules + custom claims** for RBAC. Roles assigned only by trusted server code. Rules default-deny and are emulator-tested.
-- **Data access layer:** wrap Firestore calls in feature-level modules/hooks (`useXxx`, `xxxRepo`) — no raw Firestore calls scattered through components.
-- **Realtime hygiene:** unsubscribe `onSnapshot` in cleanup; handle loading/error/empty states; avoid subscribing to large collections.
-- **Auth state:** single `AuthProvider` handling `onAuthStateChanged`, with loading gate to prevent flicker/redirect loops.
-- **Offline & optimistic UI:** leverage Firestore offline persistence deliberately; reconcile optimistic updates on failure.
-- **Hosting:** Firebase Hosting with SPA rewrite (`** → /index.html`); environment-specific Firebase projects (`dev`, `staging`, `prod`) via `.firebaserc` aliases.
-- **Idempotent Cloud Functions:** triggers can fire more than once — use event IDs / transactions for dedupe.
-- **Cost & limits awareness:** flag read-heavy patterns, unbounded queries, and large documents (1 MiB limit).
+**Pitfalls:** trusting client-supplied roles, forgotten listener cleanup,
+auth redirect loops, missing composite indexes, service-account JSON in the
+repo, admin tasks from the browser.
 
-**Common pitfalls:** trusting client-supplied roles, forgetting to unsubscribe listeners, infinite auth redirect loops, missing indexes, putting service account JSON in the repo, doing admin tasks from the browser.
+## Context C — Next.js + PostgreSQL (reference)
+
+**Stack:** Next.js (App Router), React, TypeScript strict, `pg` driver with a
+pooled singleton (Prisma optional), Zod, Tailwind. Auth via session/JWT
+library.
+
+**Structure:**
+
+```
+app/                  # routes, layouts, route handlers
+lib/
+  db.ts               # pg.Pool singleton (globalThis, lazy connect)
+server/
+  db/                 # query helpers / repositories
+  mutations/          # server actions / route handlers
+migrations/           # forward-only, versioned, re-runnable
+```
+
+**Key rules:** raw SQL/`pg` queries only in the `server/db` layer (never in
+route handlers or components); migrations forward-only and idempotent;
+transactions for multi-step writes; connection pooling + graceful shutdown;
+validate all input with Zod at the boundary.
+
+**Pitfalls:** connection exhaustion in dev (hot reload without the
+`globalThis` singleton), string-concatenated SQL (use parameterized queries),
+missing indexes on foreign keys, `DATABASE_URL` leaking into client bundles.
+
+## Context D — React SPA + PostgreSQL (reference)
+
+**Stack:** React + Vite + TS strict (web) + Node API (Express/Fastify/Nest)
+with PostgreSQL. TanStack Query for server state. Shared Zod schemas in
+`packages/shared`.
+
+**Structure (monorepo):**
+
+```
+apps/
+  web/                # React SPA
+    src/features/<domain>/  # api hooks, components, schemas
+  api/                # backend service
+    src/modules/<domain>/   # controller → service → repository
+    migrations/
+packages/
+  shared/             # shared Zod schemas, types, constants
+```
+
+**Key rules:** layered backend (no SQL in controllers); API contract first;
+tokens in httpOnly cookies, never `localStorage`; explicit CORS allow-list +
+CSRF protection; consistent error contract
+`{ error: { code, message, details? } }`; lazy-loaded routes with error
+boundaries; SPA hosting needs `index.html` fallback rewrite.
+
+**Pitfalls:** secrets in `VITE_*` vars, `useEffect` fetch race conditions
+(use TanStack Query), token refresh loops, CORS/cookie misconfiguration,
+duplicated types between FE and BE.

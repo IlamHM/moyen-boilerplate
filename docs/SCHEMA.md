@@ -1,4 +1,4 @@
-# SCHEMA_DATABASE.md — Database Schema Documentation
+# SCHEMA.md — Database Schema Documentation
 
 ## 1. Current State
 
@@ -61,8 +61,8 @@ project-specific and must not be created speculatively in the boilerplate.
 - `lib/db.ts` — `pg.Pool` singleton on `globalThis`, lazy connect, loud
   `DATABASE_URL` guard
 - `.env.example` with `DATABASE_URL` reserved
-- Docs: SCHEMA_DATABASE §1a (old phased plan), PROJECT_STATE §2/§5/§6,
-  PRD §3/§4/§7, CONTEXTS_B_C_D.md Context B
+- Docs: SCHEMA.md §1a (old phased plan), PRD §3/§4/§7,
+  CONTEXTS_B_C_D.md Context B
 
 **To revive PostgreSQL in a project:**
 
@@ -78,7 +78,7 @@ Since Firebase is already the shipped backend, "adding a database" means
 **adding Firestore collections + rules** for a real project:
 
 1. **Decide Firestore vs Realtime Database** (default: Firestore — record the
-   choice as a new ADR in `docs/PROJECT_STATE.md` §6 if RTDB is chosen).
+   choice as a new ADR in `docs/RULES.md`-tracked decisions if RTDB is chosen).
 2. [x] Starter files exist (CHG-0028): `firebase.json` + `firestore.rules` +
    `firestore.indexes.json` + `storage.rules` at repo root — **default deny**.
    Per project: replace the commented example blocks with explicit
@@ -90,9 +90,8 @@ Since Firebase is already the shipped backend, "adding a database" means
    `FIRESTORE_EMULATOR_HOST` / `FIREBASE_AUTH_EMULATOR_HOST` automatically.
    See `docs/guides/HOW_TO_FIREBASE.md`.
 4. First collection: document it in §3 below (fields, indexes, access patterns).
-5. Update `docs/PROJECT_STATE.md` §2 (Tech Stack), §4 (Data Model), §5 (Env
-   Vars if new ones added).
-6. Append a CHG entry in `docs/CHANGELOG_AI.md` (type: feature; DB impact: yes).
+5. Update `docs/SCHEMA.md` (this file) and `.env.example` if new env vars are
+   added.
 
 ## 3. Template (fill per collection)
 
@@ -132,3 +131,9 @@ Since Firebase is already the shipped backend, "adding a database" means
 - Every compound query needs an index in `firestore.indexes.json`.
 - Validate all input at the boundary with Zod before it reaches Firestore
   (R3.7).
+- `server/firestore.ts` delegates transaction work to the shared Admin app via
+  `getFirestore(firebaseAdminApp).runTransaction(work)`. Use
+  `server/mutations/pipeline.ts` for the full mutation boundary; its
+  authentication, validation, authorization, commit, and revalidation stages
+  short-circuit in order and failures expose only safe typed error codes.
+  Exception logs contain operation, static stage, and sanitized error name only.
