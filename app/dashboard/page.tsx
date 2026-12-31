@@ -113,7 +113,7 @@ const traffic = [
 
 const activity = [
   { id: 1, text: "Ayu P. merged CHG-0004 into dev", time: "2h ago" },
-  { id: 2, text: "Budi S. reviewed docs/RULES.md", time: "4h ago" },
+  { id: 2, text: "Budi S. reviewed the project README", time: "4h ago" },
   { id: 3, text: "Citra L. added the combobox component", time: "yesterday" },
   { id: 4, text: "System ran the nightly typecheck", time: "yesterday" },
   {
