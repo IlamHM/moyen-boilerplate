@@ -47,6 +47,7 @@ describe("lib/emulator — env-guarded targets", () => {
   const ORIGINAL = { ...process.env }
 
   afterEach(() => {
+    vi.unstubAllEnvs()
     process.env = { ...ORIGINAL }
   })
 
@@ -68,6 +69,18 @@ describe("lib/emulator — env-guarded targets", () => {
   it("parses FIREBASE_AUTH_EMULATOR_HOST when set", () => {
     process.env.FIREBASE_AUTH_EMULATOR_HOST = "127.0.0.1:9099"
     expect(getAuthEmulatorTarget()).toEqual({ host: "127.0.0.1", port: 9099 })
+  })
+
+  it("ignores FIRESTORE_EMULATOR_HOST in production even when set", () => {
+    vi.stubEnv("NODE_ENV", "production")
+    vi.stubEnv("FIRESTORE_EMULATOR_HOST", "127.0.0.1:8080")
+    expect(getFirestoreEmulatorTarget()).toBeNull()
+  })
+
+  it("ignores FIREBASE_AUTH_EMULATOR_HOST in production even when set", () => {
+    vi.stubEnv("NODE_ENV", "production")
+    vi.stubEnv("FIREBASE_AUTH_EMULATOR_HOST", "127.0.0.1:9099")
+    expect(getAuthEmulatorTarget()).toBeNull()
   })
 })
 

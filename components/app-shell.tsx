@@ -3,7 +3,6 @@
 import * as React from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { toast } from "sonner"
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -19,8 +18,6 @@ import {
   MenubarContent,
   MenubarItem,
   MenubarMenu,
-  MenubarRadioGroup,
-  MenubarRadioItem,
   MenubarSeparator,
   MenubarShortcut,
   MenubarSub,
@@ -28,12 +25,6 @@ import {
   MenubarSubTrigger,
   MenubarTrigger,
 } from "@/components/ui/menubar"
-import {
-  NavigationMenu,
-  NavigationMenuItem,
-  NavigationMenuLink,
-  NavigationMenuList,
-} from "@/components/ui/navigation-menu"
 import { Separator } from "@/components/ui/separator"
 import {
   Sidebar,
@@ -45,7 +36,6 @@ import {
   SidebarHeader,
   SidebarInset,
   SidebarMenu,
-  SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarProvider,
@@ -61,9 +51,26 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover"
 import { ScrollArea } from "@/components/ui/scroll-area"
-import { Bell, ChartPie, Check, ChevronsUpDown, List, LogIn, LogOut, MapIcon, Settings, User, Users } from "lucide-react"
+import {
+  Bell,
+  ChartPie,
+  Check,
+  ChevronsUpDown,
+  LogIn,
+  LogOut,
+  MapIcon,
+  Settings,
+  SlidersHorizontal,
+  User,
+  Users,
+} from "lucide-react"
+import { ViewOptions } from "@/components/view-options"
 import { GlobalSearch } from "@/components/global-search"
 import {
   Tooltip,
@@ -82,10 +89,34 @@ const nav = [
 
 // Demo notifications (static mock; replace with a real data source later).
 const initialNotifications = [
-  { id: 1, title: "Deploy finished", body: "feat/flow-polish deployed to staging.", time: "5m ago", unread: true },
-  { id: 2, title: "New comment", body: "Budi S. commented on CHG-0014.", time: "1h ago", unread: true },
-  { id: 3, title: "Weekly report ready", body: "Your workspace summary is available.", time: "3h ago", unread: true },
-  { id: 4, title: "Backup completed", body: "Nightly backup finished without errors.", time: "yesterday", unread: false },
+  {
+    id: 1,
+    title: "Deploy finished",
+    body: "feat/flow-polish deployed to staging.",
+    time: "5m ago",
+    unread: true,
+  },
+  {
+    id: 2,
+    title: "New comment",
+    body: "Budi S. commented on CHG-0014.",
+    time: "1h ago",
+    unread: true,
+  },
+  {
+    id: 3,
+    title: "Weekly report ready",
+    body: "Your workspace summary is available.",
+    time: "3h ago",
+    unread: true,
+  },
+  {
+    id: 4,
+    title: "Backup completed",
+    body: "Nightly backup finished without errors.",
+    time: "yesterday",
+    unread: false,
+  },
 ]
 
 function Breadcrumbs({ page }: { page: string }) {
@@ -131,12 +162,16 @@ export function AppShell({
             <SidebarMenuItem>
               <SidebarMenuButton size="lg" asChild>
                 <Link href="/">
-                  <div className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+                  <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
                     MB
                   </div>
                   <div className="grid flex-1 text-left leading-tight">
-                    <span className="truncate font-semibold">My Boilerplate</span>
-                    <span className="truncate text-xs text-muted-foreground">Kitchen sink demo</span>
+                    <span className="truncate font-semibold">
+                      My Boilerplate
+                    </span>
+                    <span className="truncate text-xs text-muted-foreground">
+                      Kitchen sink demo
+                    </span>
                   </div>
                 </Link>
               </SidebarMenuButton>
@@ -194,7 +229,9 @@ export function AppShell({
                       <AvatarFallback>AP</AvatarFallback>
                     </Avatar>
                     <div className="grid flex-1 text-left leading-tight">
-                      <span className="truncate font-semibold">Ayu Pratama</span>
+                      <span className="truncate font-semibold">
+                        Ayu Pratama
+                      </span>
                       <span className="truncate text-xs text-muted-foreground">
                         ayu@example.com
                       </span>
@@ -230,27 +267,23 @@ export function AppShell({
       </Sidebar>
       <SidebarInset>
         <header className="flex h-16 shrink-0 items-center gap-2 border-b px-4">
-          <SidebarTrigger className="-ml-1" />
+          <SidebarTrigger className="-ml-1 pointer-coarse:size-11" />
           <Separator orientation="vertical" className="mr-2 h-4" />
           <Breadcrumbs page={title} />
           <div className="ml-auto flex items-center gap-2">
-            <NavigationMenu>
-              <NavigationMenuList>
-                <NavigationMenuItem>
-                  <NavigationMenuLink asChild>
-                    <Link href="/users" className="text-sm">Users</Link>
-                  </NavigationMenuLink>
-                </NavigationMenuItem>
-                <NavigationMenuItem>
-                  <NavigationMenuLink asChild>
-                    <Link href="/settings" className="text-sm">Settings</Link>
-                  </NavigationMenuLink>
-                </NavigationMenuItem>
-              </NavigationMenuList>
-            </NavigationMenu>
-            <Menubar>
+            <Menubar className="pointer-coarse:size-11 pointer-coarse:p-0">
               <MenubarMenu>
-                <MenubarTrigger>View</MenubarTrigger>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <MenubarTrigger
+                      aria-label="View options"
+                      className="justify-center p-1 pointer-coarse:min-w-11 pointer-coarse:size-11 pointer-coarse:rounded-xl"
+                    >
+                      <SlidersHorizontal className="size-4" />
+                    </MenubarTrigger>
+                  </TooltipTrigger>
+                  <TooltipContent>View options</TooltipContent>
+                </Tooltip>
                 <MenubarContent>
                   <MenubarItem inset>
                     Reload <MenubarShortcut>⌘R</MenubarShortcut>
@@ -261,11 +294,7 @@ export function AppShell({
                   <MenubarSub>
                     <MenubarSubTrigger inset>Theme</MenubarSubTrigger>
                     <MenubarSubContent>
-                      <MenubarRadioGroup value="system">
-                        <MenubarRadioItem value="light">Light</MenubarRadioItem>
-                        <MenubarRadioItem value="dark">Dark</MenubarRadioItem>
-                        <MenubarRadioItem value="system">System</MenubarRadioItem>
-                      </MenubarRadioGroup>
+                      <ViewOptions />
                     </MenubarSubContent>
                   </MenubarSub>
                 </MenubarContent>
@@ -273,14 +302,24 @@ export function AppShell({
             </Menubar>
             {/* Notification popover: unread badge + dropdown list below the trigger */}
             <Popover>
-              <PopoverTrigger asChild>
-                <Button variant="ghost" size="icon" aria-label="Notifications" className="relative">
-                  <Bell />
-                  {unreadCount > 0 && (
-                    <span className="absolute top-1.5 right-1.5 flex size-2 rounded-full bg-destructive" />
-                  )}
-                </Button>
-              </PopoverTrigger>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <PopoverTrigger asChild>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      aria-label="Notifications"
+                      className="relative pointer-coarse:size-11"
+                    >
+                      <Bell />
+                      {unreadCount > 0 && (
+                        <span className="absolute top-1.5 right-1.5 flex size-2 rounded-full bg-destructive pointer-coarse:top-2.5 pointer-coarse:right-2.5" />
+                      )}
+                    </Button>
+                  </PopoverTrigger>
+                </TooltipTrigger>
+                <TooltipContent>Notifications</TooltipContent>
+              </Tooltip>
               <PopoverContent align="end" className="w-80 p-0">
                 <div className="flex items-center justify-between border-b px-4 py-3">
                   <p className="text-sm font-semibold">Notifications</p>
@@ -309,9 +348,15 @@ export function AppShell({
                           }
                         />
                         <div className="min-w-0 flex-1">
-                          <p className="truncate text-sm font-medium">{n.title}</p>
-                          <p className="line-clamp-2 text-xs text-muted-foreground">{n.body}</p>
-                          <p className="mt-1 text-xs text-muted-foreground/70">{n.time}</p>
+                          <p className="truncate text-sm font-medium">
+                            {n.title}
+                          </p>
+                          <p className="line-clamp-2 text-xs text-muted-foreground">
+                            {n.body}
+                          </p>
+                          <p className="mt-1 text-xs text-muted-foreground/70">
+                            {n.time}
+                          </p>
                         </div>
                       </div>
                     ))}
@@ -322,7 +367,7 @@ export function AppShell({
             <GlobalSearch />
           </div>
         </header>
-        <div className="flex flex-1 flex-col gap-4 p-4">
+        <div className="flex flex-1 flex-col gap-4 p-4 motion-safe:animate-in motion-safe:duration-300 motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-1">
           <div>
             <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
             <p className="text-sm text-muted-foreground">{description}</p>
@@ -333,4 +378,3 @@ export function AppShell({
     </SidebarProvider>
   )
 }
-

@@ -2,7 +2,14 @@
 
 import * as React from "react"
 import { useRouter } from "next/navigation"
-import { Calendar, ChartPie, MapIcon, Search, Settings, User, Users } from "lucide-react"
+import {
+  ChartPie,
+  MapIcon,
+  Search,
+  Settings,
+  User,
+  Users,
+} from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
   Command,
@@ -15,7 +22,11 @@ import {
   CommandSeparator,
 } from "@/components/ui/command"
 import { Kbd, KbdGroup } from "@/components/ui/kbd"
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
 import { users } from "@/lib/mock-data"
 
 /**
@@ -150,9 +161,10 @@ export function GlobalSearch() {
       list.push(entry)
       byGroup.set(entry.group, list)
     }
-    return GROUP_ORDER
-      .filter((g) => byGroup.has(g))
-      .map((g) => ({ group: g, entries: byGroup.get(g)! }))
+    return GROUP_ORDER.filter((g) => byGroup.has(g)).map((g) => ({
+      group: g,
+      entries: byGroup.get(g)!,
+    }))
   }, [index])
 
   const run = (entry: SearchEntry) => {
@@ -168,6 +180,7 @@ export function GlobalSearch() {
             variant="ghost"
             size="icon"
             aria-label="Search"
+            className="pointer-coarse:size-11"
             onClick={() => setOpen(true)}
           >
             <Search />

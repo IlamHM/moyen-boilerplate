@@ -42,11 +42,17 @@ export function parseHostPort(value: string | undefined): EmulatorHostPort | nul
 
 /** Validated `FIRESTORE_EMULATOR_HOST`, or null when unset (production). */
 export function getFirestoreEmulatorTarget(): EmulatorHostPort | null {
+  if (process.env.NODE_ENV === "production") {
+    return null;
+  }
   return parseHostPort(process.env.FIRESTORE_EMULATOR_HOST);
 }
 
 /** Validated `FIREBASE_AUTH_EMULATOR_HOST`, or null when unset (production). */
 export function getAuthEmulatorTarget(): EmulatorHostPort | null {
+  if (process.env.NODE_ENV === "production") {
+    return null;
+  }
   return parseHostPort(process.env.FIREBASE_AUTH_EMULATOR_HOST);
 }
 

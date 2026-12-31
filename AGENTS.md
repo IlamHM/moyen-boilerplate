@@ -8,15 +8,10 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
-# Project Context (read before any task)
+# Project guidance
 
-This repo's **application context, rules, decisions, and living state** all live in the [`docs/`](./docs/) folder. At session start (and whenever you need context), read:
-
-1. [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) — active context declaration, repo structure, architecture rules.
-2. [`docs/RULES.md`](./docs/RULES.md) — behavioral rules (verify-don't-guess, RCA, commit/merge/release rules).
-3. [`docs/PROJECT_STATE.md`](./docs/PROJECT_STATE.md) — living state: tech stack, ADR index, task board, known issues.
-4. `docs/CHANGELOG_AI.md` — local-only append-only log; if absent in a fresh clone, there is no prior history. Create it from `docs/RULES.md` §6.2 when logging the first change.
-
-Supporting docs: [`docs/PRD.md`](./docs/PRD.md) (product scope), [`docs/SCHEMA_DATABASE.md`](./docs/SCHEMA_DATABASE.md) (backend/DB: **Firebase-only**, ADR-0015), [`docs/DESIGN.md`](./docs/DESIGN.md) (design system), and [`docs/guides/`](./docs/guides/) (how-to workflows).
-
-**Backend:** this repo is Firebase-only (client SDK + Admin SDK). PostgreSQL was archived to the `postgres-db` branch per ADR-0015 — do not reintroduce `pg`/`lib/db.ts` on `dev`/`main`.
+Read [README.md](./README.md) for setup, architecture, and verification.
+Firebase is the only shipped backend; keep Admin credentials server-side and
+never commit secrets. Verify changes against the actual code and run relevant
+checks. After three unsuccessful attempts without new information, stop and
+report the blocker, options, and recommendation.

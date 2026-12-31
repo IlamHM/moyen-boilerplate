@@ -1,113 +1,136 @@
-# My Boilerplate — Next.js Master Boilerplate
+# My Boilerplate — Next.js Starter
 
-A reusable **Next.js 16 (App Router) starter** with a pinned shadcn design system,
-Firebase setup, quality tooling, and documentation for AI-assisted development.
+A reusable **Next.js 16 App Router** starter for building TypeScript applications.
+It combines a UI showcase, an optional Firebase integration layer, testing and
+CI tooling, and practical starting points for a new project.
 
-## Starting a new project
+## Stack and examples
 
-1. Fork this repository, then clone your fork:
+- Next.js 16.4.6, React 19.3.1, TypeScript, Tailwind CSS v4, and a pinned
+  shadcn/ui preset (`b27Gdmim`).
+- Recharts, TanStack Table, Leaflet, Lucide icons, and Sonner; light/dark themes.
+- Firebase client and Admin SDK initializers with Zod environment validation;
+  Firebase is the only backend setup shipped here.
+- ESLint, Prettier, Vitest, React Testing Library, Playwright, and
+  [GitHub Actions CI](./.github/workflows/ci.yml).
+
+Explore the landing page at `/`, the login at `/login`, charts at `/dashboard`,
+the map at `/map`, and the example `/users` and `/settings` pages. These are
+starter UI and sample data, not a complete production application.
+
+## Quickstart
+
+Prerequisites: **Node.js 24.12.0 (LTS)** and npm. The lockfile's optional
+32-bit Windows sharp package requires Node 20; use 64-bit Windows or another
+supported platform. CI currently uses Node 20, below some dependency engine
+requirements.
+
+1. Fork the repository and clone your fork, or use an existing clone:
 
    ```bash
    git clone <your-fork-url>
    cd <your-fork-directory>
    npm install
-   ```
-
-2. Copy [`.env.example`](./.env.example) to `.env` and fill in the Firebase values.
-   The public web-app values and server-only Admin SDK credentials are listed in
-   [`docs/PROJECT_STATE.md`](./docs/PROJECT_STATE.md#5-environment-variables-names-only).
-
-   ```bash
-   cp .env.example .env
    npm run dev
    ```
 
-   Open http://localhost:3000.
+2. Open [http://localhost:3000](http://localhost:3000). With the Firebase
+   public configuration absent, the showcase is browsable without Firebase or
+   an env file. The login is a demo, not authentication.
 
-3. Optional: run the Firebase Emulator Suite using the global `firebase-tools` CLI.
-   See [Firebase local development](./docs/guides/HOW_TO_FIREBASE.md) for emulator
-   environment variables and SDK behavior. Never enable emulator variables in production.
+### Authentication and Firebase (optional)
 
-   ```bash
-   npm install --global firebase-tools
-   npm run emulators
-   ```
+When all six public Firebase variables are configured, the login uses Firebase
+email/password sign-in and the **dashboard** client guard redirects anonymous
+users. The demo button still bypasses that guard using a tab-local demo session.
+This is **not a security boundary**: do not connect demo sessions to real data;
+implement server-side authentication and authorization for your own application.
+Other example pages are not automatically protected by the dashboard guard.
 
-## What's included vs. per-project
+For Firebase features, copy [`.env.example`](./.env.example) to `.env` and fill
+the values needed by the SDKs you use. The six `NEXT_PUBLIC_*` values are public
+web configuration; Admin SDK credentials are server-only and must never be
+committed or exposed to the browser. The Firebase initializers validate their
+respective variables when loaded. Restart the development server after env
+changes. Obtain the six public values from your Firebase web app configuration;
+for the Admin SDK use `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, and
+`FIREBASE_PRIVATE_KEY` from a service account. Follow `.env.example` for the
+escaped private-key format. Use the Admin SDK only on the server (Node runtime),
+and enforce authentication and authorization before accessing real data.
 
-| Included in this boilerplate | Add or customize per project |
-|---|---|
-| Next.js 16 + React 19 + TypeScript strict mode | [Firebase Auth](./docs/guides/HOW_TO_ADD_AUTH.md) |
-| Tailwind CSS v4 + 52 shadcn components + Lucide icons | [Firestore collections, indexes, and rules](./docs/SCHEMA_DATABASE.md) |
-| Recharts, TanStack Table, sonner, and Leaflet | [Storage rules and Cloud Functions](./docs/SCHEMA_DATABASE.md) |
-| Firebase client + Admin SDK setup and Zod env validation | [Deployment configuration and release flow](./docs/guides/HOW_TO_DEPLOY.md) |
-| Error boundaries and loading/not-found UI | Application-specific schema, features, and authorization |
-| Starter Firestore/Storage rules + Emulator Suite wiring | |
-| Vitest + React Testing Library + Playwright | |
-| [GitHub Actions CI](./.github/workflows/ci.yml) + ESLint + Prettier | |
-| Documentation and AI-assistant conventions | |
+For optional local Firebase development, install the Firebase CLI separately
+and satisfy its Emulator Suite prerequisites (including Java for Firestore),
+then start the configured emulators with a demo project:
 
-## First-fork checklist
+```bash
+npm run emulators -- --project demo-boilerplate
+```
 
-- [ ] Rename the project in [`package.json`](./package.json).
-- [ ] Point `origin` to your new repository: `git remote set-url origin <your-repository-url>`.
-- [ ] Create a Firebase Console project and fill `.env`; keep server credentials private.
-- [ ] Replace the starter values in [`docs/PROJECT_STATE.md`](./docs/PROJECT_STATE.md) with the new project's reality.
-- [ ] Replace the kitchen-sink demo pages with your application; the demo login is not authentication.
-- [ ] Review Firestore/Storage rules before deploying project-specific collections.
+The config includes Auth, Firestore, Storage, and an emulator UI at
+http://localhost:4000. The committed Firestore and Storage rules are
+**default-deny templates**, not application rules. Test and adapt them before
+deployment. For local Admin Firestore and Auth, set the respective
+`FIRESTORE_EMULATOR_HOST` and `FIREBASE_AUTH_EMULATOR_HOST` values shown in
+`.env.example`; the Admin SDK reads them automatically. The client initializer
+attempts Firestore emulator connection when its host is available; non-public
+environment variables may not be available in browser bundles. Client Auth
+and Storage require explicit emulator wiring. Verify every browser connection
+before using it, and use a `demo-` project to avoid accidental live access.
+Never set emulator variables in production.
 
-## Common commands
+## Commands
 
 ```bash
 npm run dev            # development server
 npm run build          # production build
+npm run start          # serve a production build
 npm run lint           # ESLint
-npx tsc --noEmit       # typecheck
-npm test               # unit/component tests
-npm run test:e2e       # Playwright E2E tests (local)
-npm run emulators      # Firebase Emulator Suite
+npm run typecheck      # TypeScript without emitting files
+npm test               # Vitest unit/component tests
+npm run test:watch     # Vitest watch mode
+npm run test:e2e       # Playwright tests
+npm run test:e2e:ui    # Playwright UI
+npm run emulators      # Firebase Emulator Suite (requires Firebase CLI)
 ```
 
-## Documentation Map
+Unit tests are colocated `*.test.ts(x)` files; Playwright specs live in `e2e/`.
+For a first E2E run, install browser binaries with `npx playwright install`.
+Playwright starts the dev server on port 3000 (or reuses it locally) and runs
+Chromium, Firefox, and WebKit locally. CI runs lint, typecheck, unit tests, and
+build, but not Playwright.
 
-Start with [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md),
-[`docs/RULES.md`](./docs/RULES.md), and
-[`docs/PROJECT_STATE.md`](./docs/PROJECT_STATE.md) for application context.
+## Customize your fork
 
-| File | Purpose |
+- Rename the project in [`package.json`](./package.json), update metadata,
+  theme and layout, and replace the sample pages and data. Keep interactive
+  client components small and server-only data access outside client bundles.
+- If using Firebase, create a project, configure the appropriate env values,
+  and implement project-specific Auth, Firestore indexes, and security rules.
+- Choose and configure a hosting provider; none is connected by this starter.
+  Configure the Node version and required secrets there, run `npm install` and
+  `npm run build`, and monitor deployment logs and application health. Firebase
+  rules and indexes are deployed separately; review and test them first. Keep
+  the previous application deployment and reviewed rules available for rollback.
+- A cloned fork already has its own `origin`; change it only if your clone
+  points elsewhere and you deliberately want to retarget it.
+
+## Project map
+
+| Path | Purpose |
 |---|---|
-| [`docs/RULES.md`](./docs/RULES.md) | Assistant behavior, verification, state, and change protocols |
-| [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) | Architecture rules and repo structure |
-| [`docs/DESIGN.md`](./docs/DESIGN.md) | Design system, theme tokens, and fonts |
-| [`docs/PRD.md`](./docs/PRD.md) | Product requirements and scope |
-| [`docs/SCHEMA_DATABASE.md`](./docs/SCHEMA_DATABASE.md) | Firebase-only backend and Firestore guidance |
-| [`docs/PROJECT_STATE.md`](./docs/PROJECT_STATE.md) | Living stack, ADRs, tasks, and known issues |
-| `docs/CHANGELOG_AI.md` | Local-only append-only change log; create it when logging the first change |
+| [`app/`](./app/) | App Router pages, layouts, and route handlers |
+| [`components/`](./components/) | Shared components and shadcn UI |
+| [`features/`](./features/), [`hooks/`](./hooks/) | Feature modules and shared hooks |
+| [`lib/`](./lib/), [`server/`](./server/) | Utilities, Firebase setup, and server-side logic |
+| [`public/`](./public/) | Static assets |
+| [`e2e/`](./e2e/) | Playwright tests |
 
-**Guides:**
-
-- [Adding features](./docs/guides/HOW_TO_ADD_FEATURES.md) — branch, build, verify, log, merge
-- [Firebase local development](./docs/guides/HOW_TO_FIREBASE.md) — emulators, env vars, SDK wiring
-- [Adding Firebase Auth](./docs/guides/HOW_TO_ADD_AUTH.md) — client, provider, guards, login, rules
-- [Modifying app details](./docs/guides/HOW_TO_MODIFY_APP.md) — theme, fonts, layout, metadata
-- [Adding tests](./docs/guides/HOW_TO_ADD_TESTS.md) — Vitest, React Testing Library, Playwright
-- [Deploying](./docs/guides/HOW_TO_DEPLOY.md) — Vercel, alternatives, release flow
-- [Debugging](./docs/guides/HOW_TO_DEBUG.md) — root-cause analysis and repo quirks
-- [Writing and maintaining docs](./docs/guides/HOW_TO_WRITE_DOCS.md) — documentation conventions
-
-## Working with AI assistants
-
-- [`AGENTS.md`](./AGENTS.md) is the always-on session baseline.
-- [`docs/RULES.md`](./docs/RULES.md) defines verification and root-cause-analysis rules.
-- [`docs/PROJECT_STATE.md`](./docs/PROJECT_STATE.md) and a locally created
-  `docs/CHANGELOG_AI.md` preserve project state between sessions.
-
-Branch model: `main` (stable) ← `dev` (integration); feature and documentation
-branches start from `dev`.
+[`AGENTS.md`](./AGENTS.md) is the AI-assistant baseline. The branch model uses `main` for stable releases
+and `dev` for integration; feature and documentation branches start from `dev`.
 
 ## Adding shadcn components
 
-Use only the pinned preset (`b27Gdmim`, ADR-0001), never random registries:
+Use the pinned preset, not an arbitrary registry:
 
 ```bash
 npx shadcn@latest add <component-name>
