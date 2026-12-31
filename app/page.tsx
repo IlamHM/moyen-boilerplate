@@ -59,7 +59,7 @@ const features = [
   {
     title: "Docs-first workflow",
     description:
-      "Docs-first RULES keep every change auditable across sessions.",
+      "A clear project workflow keeps every change auditable across sessions.",
   },
 ]
 
